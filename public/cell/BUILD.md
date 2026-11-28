@@ -1,7 +1,8 @@
 # Cell demo publication
 
-Source: `alife-institute/webgpu_collab_stringed_entities`, branch `feat/chase`,
-commit `1785c38` (staging only; production still serves `89c1fa0`).
+Source: `alife-institute/webgpu_collab_stringed_entities`, branch
+`feat/nucleus-links`, commit `8f2b5a1` (staging only; production still serves
+`89c1fa0`).
 
 `/cell/` publishes the source build's `colony.html`. It now opens on a chase by
 smell. One large cell (the hunter) finds one small cell (the prey) by its scent
@@ -20,6 +21,14 @@ In the chase also the two scents, which are released at membranes, spread
 around the cells and fade, and what each cell reads of them around its own
 membrane. Nobody is told where anybody is.
 
+New on this build: the nucleus of a large cell is tied to its actin network by
+links that shorten, as motor links do, and that is what carries it. Before, the
+nucleus lay against the trailing membrane and was pushed along. Nothing says
+where it should sit: in a crawling cell it now rides a quarter of the way from
+the rear (0.24 of the cell's length, against 0.13), with about 9 units of cell
+behind it. How many links there are and how hard they pull are our numbers, not
+measurements; `?links=0` shows the cells of before.
+
 Imposed, and labelled on the page and in the source: how a cell turns its front
 once it has read a side; the prey's two gaits and its stop once a third of it
 is wrapped; that a running prey turns along what it leans on; resting cells
@@ -32,17 +41,18 @@ membranes of two cells from staying crossed. Everything is 2D mechanics with
 uncalibrated time, not microscopy.
 
 Source notes, checks and evidence: `docs/PHAGOCYTOSIS.md`,
-`docs/PHAGOCYTOSIS-SOURCES.md`, `docs/COLONY.md` and `evidence/chase/3080f3e/`
-in the source repository. The commits after `3080f3e` changed page text, notes,
-evidence and the moment at which the picture of the scent is taken, not what
-the cells do. Checked on `3080f3e`: the page as it opens for 4000 steps in three seeds and for 20,000
-steps in one (no runtime errors or faults, no membrane of one cell inside
-another at any sampled step), the six-cup page for 3000 steps, the ten-cell
-page for 600 steps, the single-cell page, and a live phone-sized run; on
-`1785c38` the page as it opens for 4000 steps and a live phone-sized run. The live
-rate at phone size was about 24 steps per second on an Intel UHD 630, and the
-first capture takes 1800 to 2700 steps; performance varies by device. No Tailscale connection or server-side simulation
-is required.
+`docs/PHAGOCYTOSIS-SOURCES.md`, `docs/COLONY.md`, `evidence/nucleus-links/` and
+`evidence/chase/` in the source repository. The build is that of commit
+`365d446`; the two commits after it changed check scripts, notes and evidence.
+Checked on it: the page as it opens for 4000 steps in three seeds and for 3600
+steps in a phone-sized window (no runtime errors, faults or residuals; up to 16
+membrane vertices of one cell inside another at a sampled round while a cup
+closes), the six-cup page for 2000 steps in four seeds, the ten-cell page for
+2000 steps, the single-cell page, and a live phone-sized run. The 20,000-step
+run was made before the links (`3080f3e`) and has not been repeated. The live
+rate at phone size was 22 to 23 steps per second on an Intel UHD 630, as
+before, and the first capture takes 2000 to 2800 steps; performance varies by
+device. No Tailscale connection or server-side simulation is required.
 
 To update, build the source repository and copy **all** `dist/*.bundle.js`
 files (including worker dependencies), `colony.html` as `index.html`, and
