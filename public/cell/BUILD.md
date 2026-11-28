@@ -1,7 +1,7 @@
 # Cell demo publication
 
 Source: `alife-institute/webgpu_collab_stringed_entities`, branch
-`feat/nucleus-links`, commit `8f2b5a1` (staging only; production still serves
+`feat/nucleus-links`, commit `69922a4` (staging only; production still serves
 `89c1fa0`).
 
 `/cell/` publishes the source build's `colony.html`. It now opens on a chase by
@@ -22,12 +22,14 @@ around the cells and fade, and what each cell reads of them around its own
 membrane. Nobody is told where anybody is.
 
 New on this build: the nucleus of a large cell is tied to its actin network by
-links that shorten, as motor links do, and that is what carries it. Before, the
-nucleus lay against the trailing membrane and was pushed along. Nothing says
-where it should sit: in a crawling cell it now rides a quarter of the way from
-the rear (0.24 of the cell's length, against 0.13), with about 9 units of cell
-behind it. How many links there are and how hard they pull are our numbers, not
-measurements; `?links=0` shows the cells of before.
+links that shorten, as motor links do, and a membrane of the cell that presses
+on the nucleus shares the overlap with it instead of being held off a body that
+does not move. Before, the nucleus lay against the trailing membrane and was
+pushed along. Nothing says where it should sit: in a crawling cell it now rides
+a quarter of the way from the rear (0.25 of the cell's length, against 0.13),
+with about 10 units of cell behind it. How many links there are and how hard
+they pull are our numbers, not measurements; `?links=0` shows the cells of
+before.
 
 Imposed, and labelled on the page and in the source: how a cell turns its front
 once it has read a side; the prey's two gaits and its stop once a third of it
@@ -43,16 +45,17 @@ uncalibrated time, not microscopy.
 Source notes, checks and evidence: `docs/PHAGOCYTOSIS.md`,
 `docs/PHAGOCYTOSIS-SOURCES.md`, `docs/COLONY.md`, `evidence/nucleus-links/` and
 `evidence/chase/` in the source repository. The build is that of commit
-`365d446`; the two commits after it changed check scripts, notes and evidence.
-Checked on it: the page as it opens for 4000 steps in three seeds and for 3600
-steps in a phone-sized window (no runtime errors, faults or residuals; up to 16
-membrane vertices of one cell inside another at a sampled round while a cup
-closes), the six-cup page for 2000 steps in four seeds, the ten-cell page for
-2000 steps, the single-cell page, and a live phone-sized run. The 20,000-step
-run was made before the links (`3080f3e`) and has not been repeated. The live
-rate at phone size was 22 to 23 steps per second on an Intel UHD 630, as
-before, and the first capture takes 2000 to 2800 steps; performance varies by
-device. No Tailscale connection or server-side simulation is required.
+`71bc204`; the commit after it changed notes and evidence. Checked on it: the
+page as it opens for 4000 steps in three seeds and for 3600 steps in a
+phone-sized window in seven (every cup closes; no runtime errors, faults or
+residuals; up to 20 membrane vertices of one cell inside another at a sampled
+round while a cup closes), the six-cup page for 2000 steps in four seeds, the
+ten-cell page for 2000 steps, the single-cell page, and a live phone-sized run.
+The 20,000-step run was made before the links (`3080f3e`) and has not been
+repeated. The live rate at phone size was 21 to 23 steps per second on an Intel
+UHD 630, as before, and the first capture takes 2000 to 2900 steps; performance
+varies by device. No Tailscale connection or server-side simulation is
+required.
 
 To update, build the source repository and copy **all** `dist/*.bundle.js`
 files (including worker dependencies), `colony.html` as `index.html`, and
