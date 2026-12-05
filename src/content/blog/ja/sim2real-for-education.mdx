@@ -1,0 +1,21 @@
+---
+title: "教室のSim2Real：脚を一本だけ動かしてみる"
+description: "Sesameの関節がどう動くかを予想し、実機と見比べる授業案。"
+date: 2026-12-05
+image: "/images/sim2real-education/aps-ii-course.jpg"
+tags: ["education", "robotics"]
+---
+
+組み立てアニメーションで脚が胴体から離れたところで、一時停止する。脚を一本選んでみよう。サーボが時計回りに回ると、足先はどちらへ動くだろう。軸の先から見る人と、モーターの裏から見る人では、「時計回り」の向きが逆になる。
+
+<video controls playsinline preload="none" poster="/images/sim2real-education/sesame-hero-poster.jpg" style="width:100%;height:auto" aria-label="Sesame assembly animation"><source src="/images/sim2real-education/sesame-hero-1080p.mp4" type="video/mp4" /></video>
+
+[APS‑II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/)でシミュレーションと実機をつなぐなら、ここから始めたい。まず足先の出発点と予想する軌跡を紙に描き、どちら側から見た図かを書き添える。次に[Sesameの組み立てガイド](https://aps.chibatech.dev/ii/sesame-build/?lang=ja)で機体を回し、反対側から同じ動きを確かめる。
+
+![製作中のSesameの脚の取り付け部と、配線が集まる胴体を描いたベクター図。](/images/sim2real-education/bench-details.svg)
+
+*制作スタジオで共有された写真をもとにした図。左では脚の付け根を、右ではリンクが動く空間を配線とどう分け合っているかを見てほしい。*
+
+実機では、小さく一度だけ動かして図と比べる。出発点がずれていたか、逆向きに動いたか、それとも途中で止まったか。出発点ならホーンの取り付け角度、逆向きなら座標の取り方、途中で止まるなら関節の周囲に余裕があるかを調べたい。仮定を一つだけ直し、もう一度動かす前に次の軌跡を描く。紙に残しておけば、隣の人も「ここが違う」と指で示せる。
+
+[展示「AI is Not Magic」](https://loftwork.com/en/event/20261201_ai-is-not-magic2/)の問いは、AIが人間の経験をどう広げられるかだ。この演習で持ち帰ってほしいのは、完成した動画よりも、実機の何を見て予想を変えたのかが書き込まれた一枚の図だ。
