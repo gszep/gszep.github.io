@@ -7,19 +7,36 @@ tags: ["education", "robotics"]
 ---
 
 import SesameHero from "../../../components/interactive/SesameHero.astro";
+import StudioNotes from "../../../components/interactive/StudioNotes.astro";
+
+<StudioNotes lang="ja" left={[0]} right={[1]}>
 
 「目を二つにして」。Sesameのアニメーションでは、これでロボットの顔が変わる。「脚をあと二本足して」となると話は違う。脚の付け根も、振り出すための空間も、配線の通り道も要る。立ち姿では六本ともきれいに収まっていても、歩き始めたら隣の脚とぶつからないだろうか。
 
+</StudioNotes>
+
 <SesameHero lang="ja" />
+
+<StudioNotes lang="ja" left={[2, 3]} right={[6]}>
 
 私が「バイブ・ハードウェア」に惹かれるのは、何気ない一言から設計が始まり、次の会話ではもう動く機体を前に議論できるからだ。[Sesameの組み立てガイド](https://aps.chibatech.dev/ii/sesame-build/?lang=ja)の二つの変形はあらかじめ用意したものだ。[APS‑II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/)で実現したいのは、その場で初めて出た案も試せること。「六本脚でも元の胴体を使える？」という問いに、少し長い胴体の案を並べてみる。どちらも、まだモーターの到着を待つ必要はない。
 
+</StudioNotes>
+
+<StudioNotes lang="ja" left={[8]} right={[9, 10]}>
+
 たとえば、脚を端まで動かしてもフレームには当たらないのに、ケーブルの差し込み口がバッテリーの真下に隠れてしまうとする。画面上で差し込み口を数ミリずらせば、胴体を丸ごと刷り直さずに済むかもしれない。実際に指が入ってプラグを抜けるかは、その一角だけを出力すれば確かめられる。手に取って初めて分かった寸法を、また設計に戻す。
 
-![制作中のSesameの脚の取り付け部と胴体の配線を描いたベクター図。](/images/sim2real-education/bench-details.svg)
+</StudioNotes>
 
-*制作スタジオで共有された写真から描いた脚の取り付け部と配線。*
+<StudioNotes lang="ja" left={[12]} right={[11, 13]}>
 
 工房に持ち込む頃には、シミュレーションで決めたことが、フレームと脚のプリント用データや、調達するサーボ、コネクター、ねじの部品表に反映されていてほしい。いずれは基板のレイアウトもそこで検討し、製造業者に発注して、部品が実装された状態で受け取れるようにしたい。そうなれば「この差し込み口を少しずらそう」という会話が、机の上の一台にまで届く。
 
+</StudioNotes>
+
+<StudioNotes lang="ja" left={[4]} right={[5, 7]}>
+
 二案目を試すたびに部品をもう一組買わずに済むなら、スタジオで形になるアイデアはどう変わるだろう。[展示「AI is Not Magic」](https://loftwork.com/en/event/20261201_ai-is-not-magic2/)の先に想像しているのは、ちょっと変わったロボットを思いついた人が、その面白さを残したまま、本物の一台を持ち帰れるような工房だ。
+
+</StudioNotes>

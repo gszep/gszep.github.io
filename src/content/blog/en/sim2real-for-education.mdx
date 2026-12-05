@@ -7,19 +7,36 @@ tags: ["education", "robotics"]
 ---
 
 import SesameHero from "../../../components/interactive/SesameHero.astro";
+import StudioNotes from "../../../components/interactive/StudioNotes.astro";
+
+<StudioNotes lang="en" left={[0]} right={[1]}>
 
 “Give it two eyes.” In the Sesame animation, that changes the face. “Add two more legs” is a bigger ask. Those legs need somewhere to attach, room to swing, and a path for their wires. Six feet might fit neatly around the body when the robot is standing still. What happens when two of them try to pass each other?
 
+</StudioNotes>
+
 <SesameHero lang="en" />
+
+<StudioNotes lang="en" left={[2, 3]} right={[6]}>
 
 This is what interests me about *vibe hardware*: a design can begin with a sentence, and the next thing we discuss can be a moving assembly. The sequence in our [Sesame build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) shows two prepared variations. What I want for [APS‑II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/) is the freedom to ask a question we didn’t prepare for. Could the six-legged version keep the original body? A second design with a longer body would give us something to compare before either one costs a spool of filament or a week waiting for motors.
 
+</StudioNotes>
+
+<StudioNotes lang="en" left={[8]} right={[9, 10]}>
+
 A simulation earns its keep when it gives us a reason to change the drawing. Suppose a leg clears the frame through its whole stride, but the socket for its cable sits under the battery. Moving the socket a few millimetres in the model could save a second print. Whether a hand can actually get in there to unplug it is a good reason to print just that corner of the chassis first. What we learn from that small piece goes back into the model.
 
-![Two vector studies of the leg mounts and wiring in Sesame builds.](/images/sim2real-education/bench-details.svg)
+</StudioNotes>
 
-*Leg mounts and wiring, drawn from photographs in the builder studio.*
+<StudioNotes lang="en" left={[12]} right={[11, 13]}>
 
 By the time a design reaches the workshop, the decisions made in simulation should travel with it: printable files for the frame and legs, and a parts list specifying which servos, connectors and fasteners to procure. One day I’d like that handoff to include a reviewed PCB layout we could send to a manufacturer and receive as an assembled board. Then a change as ordinary as moving that socket could carry all the way from the conversation to the hardware on the table.
 
+</StudioNotes>
+
+<StudioNotes lang="en" left={[4]} right={[5, 7]}>
+
 For a design studio, the interesting question is which ideas get built when trying a second version no longer means buying a second set of parts. That’s the possibility behind our [*AI is Not Magic* exhibition](https://loftwork.com/en/event/20261201_ai-is-not-magic2/). I’d like someone to arrive with an odd idea for a robot and leave with a machine that still bears the oddness of that first idea.
+
+</StudioNotes>
