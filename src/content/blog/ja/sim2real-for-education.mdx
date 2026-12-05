@@ -1,6 +1,6 @@
 ---
 title: "教育におけるバイブ・ハードウェアとSim2Real"
-description: "言葉から生まれたロボットの形を、部品の調達や3Dプリントの前に、シミュレーションで何度も練り直す。"
+description: "自作ロボットが最初のスケッチからもう歩けたら、何が変わるだろう。机に部品がそろうずっと前に、一言の注文や一本の線から設計が始まる。"
 date: 2026-12-05
 image: "/images/sim2real-education/aps-ii-course.jpg"
 openingFilm:
@@ -15,7 +15,9 @@ import StudioNotes from "../../../components/interactive/StudioNotes.astro";
 
 <StudioNotes lang="ja" right={[1]}>
 
-「目を二つにして」。Sesameのアニメーションでは、これでロボットの顔が変わる。「脚をあと二本足して」となると話は違う。脚の付け根も、振り出すための空間も、配線の通り道も要る。立ち姿では六本ともきれいに収まっていても、歩き始めたら隣の脚とぶつからないだろうか。
+冒頭の展示映像では、兜をかぶった小さなロボットがカメラを見返している。映っているのは設計の終着点で、余白のスケッチにはその出発点が見える。2027年、自作ロボットの最初の下描きがもう歩けるようになったら面白い。まだ形を描いているうちに、作り手が思い浮かべたちょっと風変わりな歩き方を試して、この体で本当にそんなふうに歩けるのか確かめられる。
+
+Sesameは、[Antidisciplinary Project Studio II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/)の授業で使っている小さな四足ロボットだ。下にあるのはそのデジタルツインで、脚を動かすモーターも、そこにつながる配線も、実機に合わせてある。最初の注文が届く前に、ひと踊りする。
 
 </StudioNotes>
 
@@ -23,7 +25,7 @@ import StudioNotes from "../../../components/interactive/StudioNotes.astro";
 
 <StudioNotes lang="ja" left={[2, 3]} right={[6]}>
 
-私が「バイブ・ハードウェア」に惹かれるのは、何気ない一言から設計が始まり、次の会話ではもう動く機体を前に議論できるからだ。[Sesameの組み立てガイド](https://aps.chibatech.dev/ii/sesame-build/?lang=ja)の二つの変形はあらかじめ用意したものだ。[APS‑II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/)で実現したいのは、その場で初めて出た案も試せること。「六本脚でも元の胴体を使える？」という問いに、少し長い胴体の案を並べてみる。どちらも、まだモーターの到着を待つ必要はない。
+設計は一言の注文からでも、一枚のスケッチからでも始まる。[組み立てガイド](https://aps.chibatech.dev/ii/sesame-build/?lang=ja)の二つのプロンプトで再生されるのは、あらかじめ用意した変更だ。いずれはデジタルツインに直接描き込んで、その線自体をプロンプトにしたい。「つま先を反らせて」と書くこともできる。でも、今ある足に一本の線を重ねれば、どこから反らせるのか、どれくらいきつく曲げるのか、先端をどこに持っていきたいのかまで伝わる。自分の引いた線のままロボットを歩かせて、そのカーブで足運びがどう変わるのかを見てみたい。私が「バイブ・ハードウェア」に惹かれるのはそこだ。
 
 </StudioNotes>
 
