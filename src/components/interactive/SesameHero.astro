@@ -1,25 +1,15 @@
 ---
-const {lang='en'}=Astro.props;
-const ja=lang==='ja';
-const guide=`https://aps.chibatech.dev/ii/sesame-build/?hero=banner&lang=${lang}`;
+const {lang='en'}=Astro.props; const ja=lang==='ja';
 ---
-<figure class="sesame">
-  <!-- Key the guide's warm paper clear colour to the surrounding page. The
-       geometry, lighting, animation clock and camera remain in the live guide. -->
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-    <filter id="sesame-paper" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-      <feFlood flood-color="#f6f5f2" result="paper" />
-      <feBlend in="SourceGraphic" in2="paper" mode="difference" />
-      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  42 42 42 0 -0.5" />
-      <feComposite in="SourceGraphic" operator="in" />
-    </filter>
-  </defs></svg>
-  <iframe src={guide} title={ja?'Sesameの組み立て：回転できる3Dモデル':'Sesame assembly: interactive 3D model'} allow="autoplay; fullscreen" allowfullscreen></iframe>
-  <figcaption>{ja?'Sesameの4本脚と6本脚のモデル。':'Sesame, in its four- and six-legged forms.'} <a href={guide}>{ja?'ガイドを開く':'Open the guide'}</a></figcaption>
+<figure class="sesame-lite" data-ja={ja?'1':'0'}>
+  <canvas tabindex="0" aria-label={ja?'Sesameの立体モデル。矢印キーで回転。':'Interactive Sesame assembly. Drag or use arrow keys to rotate.'}></canvas>
+  <span class="loading" role="status">{ja?'組み立てモデルを読み込み中…':'Loading the assembly…'}</span>
+  <figcaption><span class="phase"></span><button type="button" class="play" hidden></button> <a href={`https://aps.chibatech.dev/ii/sesame-build/?lang=${lang}`}>{ja?'組み立てガイド':'Full build guide'}</a></figcaption>
 </figure>
 <style>
-  .sesame{margin:1.5rem 0;background:transparent}
-  .sesame iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;filter:url(#sesame-paper)}
-  .sesame figcaption{font-size:.875rem;margin-top:.5rem}
-  @media(max-width:640px) and (orientation:portrait){.sesame iframe{aspect-ratio:9/16;max-height:80svh}}
+.sesame-lite{position:relative;margin:2rem 0}.sesame-lite canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:grab;background:transparent}.sesame-lite canvas:active{cursor:grabbing}.loading{position:absolute;inset:45% 0 auto;text-align:center}.sesame-lite figcaption{display:flex;align-items:center;gap:1rem;font: .8rem/1.4 system-ui;color:var(--post-caption)}.phase{flex:1}.play{color:inherit;min-height:40px}.sesame-lite [hidden]{display:none}@media(max-width:640px) and (orientation:portrait){.sesame-lite canvas{aspect-ratio:9/13;max-height:72svh}}
 </style>
+<script>
+import { start } from './sesame-lite.js';
+for(const figure of document.querySelectorAll('.sesame-lite')) start(figure);
+</script>
