@@ -7,6 +7,7 @@ const blog = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     image: z.string().optional(),
+    openingFilm: z.object({ src: z.string(), poster: z.string(), label: z.string() }).optional(),
     imagePosition: z.string().default('50% 50%'),
     tags: z.array(z.string()).default([]),
     order: z.number().default(0),

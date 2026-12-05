@@ -1,0 +1,48 @@
+---
+title: "Vibe hardware and sim2real in education"
+description: "What kinds of robots will we see when anyone can build the simulator as well as the machine?"
+date: 2026-12-05
+image: "/images/sim2real-education/aps-ii-course.jpg"
+openingFilm:
+  src: /images/sim2real-education/exhibition-lineup.mp4
+  poster: /images/sim2real-education/exhibition-poster.jpg
+  label: "A camera pan across the students’ final robots at the APS-II exhibition."
+tags: ["education", "robotics"]
+---
+
+import SesameHero from "../../../components/interactive/SesameHero.astro";
+import StudioNotes from "../../../components/interactive/StudioNotes.astro";
+
+<StudioNotes lang="en" right={[1]}>
+
+I expect a Cambrian explosion in DIY robotics in 2027 as sim2real becomes commonplace: anyone could try out a design in simulation and take the tested design to the workbench. Imagine giving your agent a couple of sketches, a few sentences about what your robot is for, and a library of thousands of designs to draw from. You might borrow a joint from a camera mount and a soft fingertip from a fruit picker. The agent could work those ideas into a design of your own, stress-test it, and show you which version meets your requirements before you order a motor.
+
+</StudioNotes>
+
+Sesame is a small four-legged robot we use in [our course](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/) at ChibaTech’s new School for Design and Science. Below is its digital twin: a model of the physical robot, down to the motors that turn its legs and the wires that feed them. It does a little dance before the first design prompt arrives.
+
+<SesameHero lang="en" />
+
+<StudioNotes lang="en" left={[2, 3]} right={[6]}>
+
+A design can begin with a sentence or a sketch. The two prompts in our [build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) play back changes we prepared in advance. One day I’d like to draw directly on the twin and have the sketch itself become the prompt. I could write “make room for my thumb under the lid,” but if I trace the notch on the shell, that one line says where I’ll reach in, how wide the opening should be, and which screw I’m trying to avoid. With *vibe hardware*, I’d like that line to survive all the way to the part I hold in my hand.
+
+</StudioNotes>
+
+<StudioNotes lang="en" left={[8]} right={[9, 10]}>
+
+A simulation earns its keep when it gives us a reason to change the drawing. Suppose I lift the battery out of Sesame’s frame on screen and discover that it catches on a cable plug. Moving the socket a few millimetres in the model could save a second print. Whether my fingers can actually get in there to unplug it is a good reason to print just that corner of the chassis first. What I learn from that small piece goes back into the model.
+
+</StudioNotes>
+
+<StudioNotes lang="en" left={[12]} right={[11, 13]}>
+
+By the time a design reaches the workshop, the decisions made in simulation should travel with it: printable files for the frame and legs, and a parts list specifying which servos, connectors and fasteners to procure. One day I’d like that handoff to include a reviewed PCB layout we could send to a manufacturer and receive as an assembled board. Then a change as ordinary as moving that socket could carry all the way from the conversation to the hardware on the table.
+
+</StudioNotes>
+
+<StudioNotes lang="en" left={[4]} right={[5, 7]}>
+
+For a design studio, the interesting question is which ideas get built when trying a second version no longer means buying a second set of parts. That’s the possibility behind our [*AI is Not Magic* exhibition](https://loftwork.com/en/event/20261201_ai-is-not-magic2/). I’d like someone to arrive with an odd idea for a robot and leave with a machine that still bears the oddness of that first idea.
+
+</StudioNotes>
