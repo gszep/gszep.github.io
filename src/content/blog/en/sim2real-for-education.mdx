@@ -1,6 +1,6 @@
 ---
-title: "Sim2Real in the classroom: ask one leg to move"
-description: "A teaching exercise with Sesame: predict what one joint will do, then let the physical robot disagree."
+title: "Vibe hardware: two more legs before the first print"
+description: "A prompt can change the shape of a robot. Sim2Real lets us work out what else has to change before we buy parts or send a design to the printer."
 date: 2026-12-05
 image: "/images/sim2real-education/aps-ii-course.jpg"
 tags: ["education", "robotics"]
@@ -8,16 +8,18 @@ tags: ["education", "robotics"]
 
 import SesameHero from "../../../components/interactive/SesameHero.astro";
 
-Pause the build animation just as the legs separate from the body. Pick one leg. If its servo turns clockwise, which way will the foot go? Two people can point in opposite directions and both have a sensible answer: one is looking from the shaft, the other from the back of the motor.
+“Give it two eyes.” In the Sesame animation, that changes the face. “Add two more legs” is a bigger ask. Those legs need somewhere to attach, room to swing, and a path for their wires. Six feet might fit neatly around the body when the robot is standing still. What happens when two of them try to pass each other?
 
 <SesameHero lang="en" />
 
-That is where I would start a sim-to-real lesson in [APS‑II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/). Have each builder sketch the foot’s starting position and predicted path. Mark the viewing side on the sketch. Then use the [interactive Sesame build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) to turn the assembly around and check the prediction from the other side.
+This is what interests me about *vibe hardware*: a design can begin with a sentence, and the next thing we discuss can be a moving assembly. The sequence in our [Sesame build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) shows two prepared variations. What I want for [APS‑II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/) is the freedom to ask a question we didn’t prepare for. Could the six-legged version keep the original body? A second design with a longer body would give us something to compare before either one costs a spool of filament or a week waiting for motors.
 
-![Two close-up vector studies of Sesame builds: the leg attachments and the crowded chassis.](/images/sim2real-education/bench-details.svg)
+A simulation earns its keep when it gives us a reason to change the drawing. Suppose a leg clears the frame through its whole stride, but the socket for its cable sits under the battery. Moving the socket a few millimetres in the model could save a second print. Whether a hand can actually get in there to unplug it is a good reason to print just that corner of the chassis first. What we learn from that small piece goes back into the model.
 
-*Two details traced from photographs shared in the builder studio. Follow a leg back to its mounting point on the left; on the right, look for the space a moving linkage has to share with wiring.*
+![Two vector studies of the leg mounts and wiring in Sesame builds.](/images/sim2real-education/bench-details.svg)
 
-At the bench, compare one small movement with the drawing. Did the foot start somewhere else, travel in the opposite direction, or stop short? Those observations suggest different checks: the horn’s mounting angle, the direction convention, or clearance around the joint. Ask the builder to change one assumption and predict the next movement **before** trying again. A convincing animation is easy to agree with; a prediction drawn on paper gives a classmate something specific to challenge.
+*Leg mounts and wiring, drawn from photographs in the builder studio.*
 
-Our [*AI is Not Magic* exhibition page](https://loftwork.com/en/event/20261201_ai-is-not-magic2/) asks how AI can expand human experience. For this exercise my answer is modest: use the model to make a disagreement visible while there is still time to look closely at the machine. The useful thing to take home is the annotated sketch showing what changed your mind.
+By the time a design reaches the workshop, the decisions made in simulation should travel with it: printable files for the frame and legs, and a parts list specifying which servos, connectors and fasteners to procure. One day I’d like that handoff to include a reviewed PCB layout we could send to a manufacturer and receive as an assembled board. Then a change as ordinary as moving that socket could carry all the way from the conversation to the hardware on the table.
+
+For a design studio, the interesting question is which ideas get built when trying a second version no longer means buying a second set of parts. That’s the possibility behind our [*AI is Not Magic* exhibition](https://loftwork.com/en/event/20261201_ai-is-not-magic2/). I’d like someone to arrive with an odd idea for a robot and leave with a machine that still bears the oddness of that first idea.
