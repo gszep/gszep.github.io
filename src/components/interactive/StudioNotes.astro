@@ -4,7 +4,7 @@ const names=[['Wheel and linkage studies','車輪とリンク機構のスケッ�
 ---
 <div class="studio-row">
   <div class="studio-copy"><slot /></div>
-  {[[left, 'left'], [right, 'right']].map(([ids, side]) => (
+  {[[left, 'left'], [right, 'right']].filter(([ids]) => ids.length).map(([ids, side]) => (
     <div class={`studio-rail ${side}`}>
       {ids.map((id: number) => (
         <a href={`/images/sim2real-education/notes/${id}.svg`}>
