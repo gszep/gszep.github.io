@@ -15,9 +15,10 @@ interface Props {
   tags?: string[];
   lang?: Locale;
   image?: string;
+  openingFilm?: { src: string; poster: string; label: string };
 }
 
-const { title, date, slug, description, tags = [], lang = 'en', image } = Astro.props;
+const { title, date, slug, description, tags = [], lang = 'en', image, openingFilm } = Astro.props;
 const site = getSite(lang);
 const dateLocale = lang === 'ja' ? 'ja-JP' : 'en-US';
 const formattedDate = date.toLocaleDateString(dateLocale, {
@@ -46,7 +47,13 @@ const jsonLd = JSON.stringify({
   <Nav lang={lang} />
   <main>
     <article class="post">
-      <header class="l-body pt-32 pb-8">
+      {openingFilm && (
+        <video class="opening-film" width="1280" height="720" autoplay muted playsinline loop
+          preload="metadata" poster={openingFilm.poster} aria-label={openingFilm.label}>
+          <source src={openingFilm.src} type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+        </video>
+      )}
+      <header class:list={['l-body pb-8', openingFilm ? 'pt-10' : 'pt-32']}>
         <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">{title}</h1>
         {description && (
           <p class="text-gray-600 dark:text-gray-400 text-lg leading-relaxed mb-4">{description}</p>
@@ -73,3 +80,6 @@ const jsonLd = JSON.stringify({
   <Footer lang={lang} />
   <script type="application/ld+json" set:html={jsonLd} />
 </Base>
+<style>
+  .opening-film { display:block; margin-top:4rem; width:100%; height:auto; aspect-ratio:16/9; }
+</style>
