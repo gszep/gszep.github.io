@@ -6,9 +6,11 @@ image: "/images/sim2real-education/aps-ii-course.jpg"
 tags: ["education", "robotics"]
 ---
 
+import SesameHero from "../../../components/interactive/SesameHero.astro";
+
 Pause the build animation just as the legs separate from the body. Pick one leg. If its servo turns clockwise, which way will the foot go? Two people can point in opposite directions and both have a sensible answer: one is looking from the shaft, the other from the back of the motor.
 
-<video controls playsinline preload="none" poster="/images/sim2real-education/sesame-hero-poster-en.jpg" style="width:100%;height:auto" aria-label="Sesame assembly animation"><source src="/images/sim2real-education/sesame-hero-1080p-en.mp4" type="video/mp4" /></video>
+<SesameHero lang="en" />
 
 That is where I would start a sim-to-real lesson in [APS‑II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/). Have each builder sketch the foot’s starting position and predicted path. Mark the viewing side on the sketch. Then use the [interactive Sesame build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) to turn the assembly around and check the prediction from the other side.
 

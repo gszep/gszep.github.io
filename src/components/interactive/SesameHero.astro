@@ -1,0 +1,25 @@
+---
+const {lang='en'}=Astro.props;
+const ja=lang==='ja';
+const guide=`https://aps.chibatech.dev/ii/sesame-build/?hero=banner&lang=${lang}`;
+---
+<figure class="sesame">
+  <!-- Key the guide's warm paper clear colour to the surrounding page. The
+       geometry, lighting, animation clock and camera remain in the live guide. -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+    <filter id="sesame-paper" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feFlood flood-color="#f6f5f2" result="paper" />
+      <feBlend in="SourceGraphic" in2="paper" mode="difference" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  42 42 42 0 -0.5" />
+      <feComposite in="SourceGraphic" operator="in" />
+    </filter>
+  </defs></svg>
+  <iframe src={guide} title={ja?'Sesameの組み立て：回転できる3Dモデル':'Sesame assembly: interactive 3D model'} allow="autoplay; fullscreen" allowfullscreen></iframe>
+  <figcaption>{ja?'ドラッグで回転、ピンチで拡大。スペースキーで一時停止。':'Drag to rotate, pinch to zoom, or press Space in the viewer to pause.'} <a href={guide}>{ja?'ガイドを開く':'Open the guide'}</a></figcaption>
+</figure>
+<style>
+  .sesame{margin:1.5rem 0;background:transparent}
+  .sesame iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;filter:url(#sesame-paper)}
+  .sesame figcaption{font-size:.875rem;margin-top:.5rem}
+  @media(max-width:640px) and (orientation:portrait){.sesame iframe{aspect-ratio:9/16;max-height:80svh}}
+</style>

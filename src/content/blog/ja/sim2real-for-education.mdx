@@ -6,9 +6,11 @@ image: "/images/sim2real-education/aps-ii-course.jpg"
 tags: ["education", "robotics"]
 ---
 
+import SesameHero from "../../../components/interactive/SesameHero.astro";
+
 組み立てアニメーションで脚が胴体から離れたところで、一時停止する。脚を一本選んでみよう。サーボが時計回りに回ると、足先はどちらへ動くだろう。軸の先から見る人と、モーターの裏から見る人では、「時計回り」の向きが逆になる。
 
-<video controls playsinline preload="none" poster="/images/sim2real-education/sesame-hero-poster.jpg" style="width:100%;height:auto" aria-label="Sesame assembly animation"><source src="/images/sim2real-education/sesame-hero-1080p.mp4" type="video/mp4" /></video>
+<SesameHero lang="ja" />
 
 [APS‑II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/)でシミュレーションと実機をつなぐなら、ここから始めたい。まず足先の出発点と予想する軌跡を紙に描き、どちら側から見た図かを書き添える。次に[Sesameの組み立てガイド](https://aps.chibatech.dev/ii/sesame-build/?lang=ja)で機体を回し、反対側から同じ動きを確かめる。
 
