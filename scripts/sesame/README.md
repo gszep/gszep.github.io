@@ -1,12 +1,12 @@
 # Article assembly
 
-The binary draw lists are baked from the APS builder's seated hardware and final prompt poses (APS commit `e02ea22dbd0e72dac322f2efb8bab8a1eb77b9c2`). Only the three removable covers move independently in the article: the electrical harness, its plugs and the motors remain together. Source colours come from the guide. Geometry is prepared offline; article readers do not run the guide or a physics solver.
+The display geometry, articulated motion, OLED artwork and prompt timing are baked from the APS builder (APS commit `e02ea22dbd0e72dac322f2efb8bab8a1eb77b9c2`). The original MuJoCo showcase worker runs once **offline** with a deterministic dance-first seed. Reader interaction uses a transparent WebGL player, not a simulation worker or embedded guide.
 
-From the blog checkout, with Node 24 and a Python environment containing numpy, scipy and fast-simplification:
+Run from the blog checkout with Node 24 and Python with numpy, scipy and fast-simplification:
 
 ```sh
 node --max-old-space-size=7168 scripts/sesame/capture.mjs /path/to/aps/docs/ii/sesame-build /path/to/scratch
 python scripts/sesame/mesh.py /path/to/scratch
 ```
 
-Stage 0 contains shared hardware. Stages 1 and 2 contain only additional draw batches. Each batch has a stage visibility mask, a removable-cover group, quantised positions/normals, guide RGB, indices and a hull used for fitting the complete assembly during rotation.
+The exporter samples the base build, rise/dance/sit, two-eye variant and six-leg variant, then deduplicates motion tracks. Batches retain mesh colour, skin weights, stretch, OLED visibility and prompt highlights. Each chapter fetches its additional geometry before its cue. The player replays the same tracks backwards on the return loop.
