@@ -10,11 +10,41 @@ draft: false
 import RecoveryOutcomes from '../../../components/interactive/RecoveryOutcomes.astro';
 import RecoveryOutcomeSources from '../../../components/interactive/RecoveryOutcomeSources.astro';
 
-*Revised 7 November 2026. Observations below are dated; this is not a live service-status report.*
+*Updated 5 December 2026 (JST). The November follow-up uses published notices, not live tests. The original pilot and figure retain their earlier dates.*
 
 On 4 November, at 11:29 JST, FabCafe's homepage returned HTTP 503: a maintenance page instead of the usual website. Its notice attributed the precautionary suspension to a critical PHP vulnerability. The same page said its physical locations remained open and events were continuing as scheduled.<sup><a href="#ref-1">1</a></sup>
 
 Calling FabCafe “down” would lose the most useful distinction. The website was unavailable at that observation; the operator said the cafés were operating. Neither statement dates the website's outage onset or proves what happened between our checks.
+
+After the 7 November revision, [Loftwork reported that FabCafe Tokyo co-hosted an event on 11 November](https://loftwork.com/en/event/event-report-localhost-lounge/). That answers one question about the venue: the event took place. We found no dated operator notice establishing when the homepage returned.
+
+## A site visitor and a contract holder got access back on different days
+
+For one service, we now have both ends of the story. Noda [announced a precautionary suspension](https://www.noda-co.jp/news/2026/detail/20261023165043.html) of its online colour simulator from 23 October. Its [4 December follow-up](https://www.noda-co.jp/news/2026/detail/20261204093601.html) says customers could use the simulator again on **3 December**, after inspection and patching. Neither notice reports an intrusion.
+
+WebARENA suspended parts of its SuiteX and SuiteS hosting services from 00:42 JST on 20 November while it assessed the new PHP fixes. Its [service-by-service account](https://help.arena.ne.jp/hc/ja/articles/45144096244119) records customer websites reopening at 04:00 or 07:41 that morning, depending on the server group. Contract holders had to wait until **12:30 on 24 November** for the contract-management screen. The 3 December update concerned fee relief, not another outage. The provider attributes the suspension to a precaution, not an intrusion; its reopening times are not tests of every customer's application.
+
+The contract screen did not stay open. [WebARENA dated a second suspension](https://help.arena.ne.jp/hc/ja/articles/45294707367191) to around 18:04 on 25 November. Customers could no longer manage payments or cancellations there, but existing SuiteX/S sites and mail continued. On 28 November there was no reopening estimate. This notice cited a vulnerability without naming PHP. Geography matters too: the [October SuiteX notice](https://help.arena.ne.jp/hc/ja/articles/44408280593303), updated 3 December, still listed overseas web access as restricted. A domestic reopening time does not date the return of overseas access.
+
+### Which PHP problems were actually exploited?
+
+There was real evidence of exploitation, but its date matters. In a [12 November advisory](https://blog.checkpoint.com/security/security-advisory-active-exploitation-of-php2shell-and-local-privilege-escalation/), Check Point attributed initial access in incidents it investigated to the **October** PHP flaws. Its observations ran from 30 October to 4 November; they do not measure new compromises in Japan after 7 November. The [PHP maintainers' 19 November security releases](https://www.php.net/archive/2026.php#2026-11-19-4) were a separate round of fixes, including one for an issue disclosed on 23 October. [JPCERT/CC's 20 November update](https://www.jpcert.or.jp/at/2026/at260033.html) said it had not confirmed real-world exploitation of the *newly disclosed* flaws at that point. [IPA asked operators to prepare on 19 November](https://www.ipa.go.jp/security/security-alert/2026/pre-alert20261119.html) and [on 20 November](https://www.ipa.go.jp/security/security-alert/2026/alert20261120.html) advised checking each issue against the local configuration or the supplier's guidance. Neither agency was counting Japanese victims.
+
+### What a November disclosure can tell a user
+
+At Waseda University, a PHP review **uncovered** a breach; the university did not identify PHP as the route in. Its [9 November report](https://www.waseda.jp/top/en/news/90064) dates the unauthorized access to **31 August** and confirms that a third party obtained 3,342 records, not necessarily 3,342 people's data. The university suspended alumni access to services including email and certificate requests through Waseda IDs. By its [4 December status update](https://support.waseda.jp/it/s/notice/a0mRC00000FnxG2YAJ/?language=ja), students and staff could use Waseda Mail, but alumni still could not sign in. Alumni **could request certificates online**, using [a different email address to register](https://support.waseda.jp/it/s/notice/a0mRC00000GD2E5YAL?language=ja). That restored a task, not the original login.
+
+For customers of blastmail, the [operator's 24 November postmortem](https://blastmail.jp/notice/unauthorized-access/) dates the intrusion to 20–21 October and the restart of its mail service in a new environment to around 15:00 JST on 11 November. The [accompanying findings](https://blastmail.jp/notice/unauthorized-access/measures/) say the external integration API was withheld pending changes and review. The investigator assessed exploitation of an API software flaw with high confidence; the operator did not identify it as a PHP core flaw. Customers sending mail and customers relying on an integration therefore had different answers to “is it back?” We did not verify a subsequent API reopening date.
+
+One comparison from the original pilot: [Mitsubishi UFJ NICOS reported](https://info.cr.mufg.jp/info/down2.php?attach_id=1107&seq=11213&category=2&page=2) that some merchants could not accept its cards during system maintenance from about 00:45 to 02:15 JST on 30 November and that card use there had resumed. This is a payment interruption with a stated maintenance cause, not evidence of PHP exploitation or of recovery of the corporate statement service discussed below.
+
+### Is Japan getting worse?
+
+Some users really did lose access again. But one November investigation uncovered an August breach; another dated the attack to October. A billing update and a reopening both generate notices without adding an incident. These selected reports give us neither the same set of Japanese services observed in both periods nor comparable counts of newly compromised services. They support a repeat disruption at one host, not a nationwide rise or decline.
+
+Two changes would make the next warning more useful. First, hosting providers and customers should agree **who owns the upgrade** before a warning arrives. WebARENA reported applying fixes to its older runtime while the move to PHP 8 on older servers had no date. A customer needs both the provider's fix confirmation and a named owner for migration. Second, operators and sector coordinators should record the incident date separately from the notice date, and publish a reopening time or an explicit unknown for each user task. A customer who can send mail still needs to know whether their integration can send it for them.
+
+## What the earlier pilot measured
 
 A security response involves several kinds of work: understanding local exposure, correcting advice, helping people act and assigning what remains. Those records matter. **Recovery asks a further question: which function can people use again, for whom, and since when?**
 
