@@ -1,6 +1,6 @@
 ---
 title: "Vibe hardware and sim2real in education"
-description: "What if the first draft of a homemade robot could walk? A design can begin with a sentence or a sketch, long before there are parts on the workbench."
+description: "What kinds of robots will students invent when they can build the simulator as well as the machine?"
 date: 2026-12-05
 image: "/images/sim2real-education/aps-ii-course.jpg"
 openingFilm:
@@ -15,7 +15,9 @@ import StudioNotes from "../../../components/interactive/StudioNotes.astro";
 
 <StudioNotes lang="en" right={[1]}>
 
-In the exhibition film above, a little robot in a samurai helmet looks back at the camera. The film catches the end of a design process; the drawings in the margins give you a glimpse of the beginning. What I’d like to see in DIY robotics in 2027 is a first draft that can already walk. While the robot is still a sketch, its maker could try out the peculiar gait they have in mind and see whether the body they’ve drawn can pull it off.
+I expect a Cambrian explosion in DIY robotics in 2027 as sim2real becomes commonplace: anyone could try out a design in simulation and take the tested design to the workbench. Imagine giving your agent a couple of sketches, a few sentences about what your robot is for, and a library of thousands of designs to draw from. You might borrow a joint from a camera mount and a soft fingertip from a fruit picker. The agent could work those ideas into a design of your own, stress-test it, and show you which version meets your requirements before you order a motor.
+
+Say the sketch is a hand that can pick up a ripe strawberry. A rigid-body model can tell you whether the joints will close around it; a soft-body model can show where a fingertip presses hardest into the fruit. For a hand that spends an afternoon picking, I’d also want to know how long the battery lasts and where the heat goes. If the motor sits beside a magnetic position sensor, it’s worth simulating whether its field will throw off the reading. If no simulator answers the question that matters to your particular robot, you and your agent could build one. A few real strawberries on the workbench would soon tell you how well you’d modelled a bruise.
 
 Sesame is the small four-legged robot we use in [Antidisciplinary Project Studio II](https://sds.chibatech.dev/courses/practical-antidisciplinary-problem-solving-ii/). Below is its digital twin: a model of the physical robot, down to the motors that turn its legs and the wires that feed them. It does a little dance before the first design prompt arrives.
 
@@ -25,13 +27,13 @@ Sesame is the small four-legged robot we use in [Antidisciplinary Project Studio
 
 <StudioNotes lang="en" left={[2, 3]} right={[6]}>
 
-A design can begin with a sentence or a sketch. The two prompts in our [build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) play back changes we prepared in advance. One day I’d like to draw directly on the twin and have the sketch itself become the prompt. I could write “give it a foot that curls up at the toe,” but a single line drawn over the existing foot shows where the bend starts, how tight the curve is, and exactly where I want the tip to land. That’s what interests me about *vibe hardware*: I could keep my line, set the robot walking, and see what that particular curve does to its stride.
+A design can begin with a sentence or a sketch. The two prompts in our [build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) play back changes we prepared in advance. One day I’d like to draw directly on the twin and have the sketch itself become the prompt. I could write “make room for my thumb under the lid,” but if I trace the notch on the shell, that one line says where I’ll reach in, how wide the opening should be, and which screw I’m trying to avoid. With *vibe hardware*, I’d like that line to survive all the way to the part I hold in my hand.
 
 </StudioNotes>
 
 <StudioNotes lang="en" left={[8]} right={[9, 10]}>
 
-A simulation earns its keep when it gives us a reason to change the drawing. Suppose a leg clears the frame through its whole stride, but the socket for its cable sits under the battery. Moving the socket a few millimetres in the model could save a second print. Whether a hand can actually get in there to unplug it is a good reason to print just that corner of the chassis first. What we learn from that small piece goes back into the model.
+A simulation earns its keep when it gives us a reason to change the drawing. Suppose I lift the battery out of Sesame’s frame on screen and discover that it catches on a cable plug. Moving the socket a few millimetres in the model could save a second print. Whether my fingers can actually get in there to unplug it is a good reason to print just that corner of the chassis first. What I learn from that small piece goes back into the model.
 
 </StudioNotes>
 
