@@ -2,14 +2,34 @@
 const {left=[],right=[],lang='en'}=Astro.props;
 const names=[['Wheel and linkage studies','車輪とリンク機構のスケッチ'],['Walking body shapes','歩く機体の形状案'],['Two views of a robot character','ロボットのキャラクターを二方向から描いた案'],['Robots sharing a circular space','円形の空間を共有するロボット'],['Yopparai agent concept','酔っぱらいエージェントの構想'],['Inputs and outputs','入力と出力の構想'],['Horned walking robot','角のある歩行ロボット'],['A many-eyed companion','たくさんの目を持つ相棒'],['Servo leads and printed brackets','サーボの配線とブラケット'],['Red chassis parts and a controller','赤いフレーム部品と制御基板'],['Battery, servos and frame','バッテリー、サーボ、フレーム'],['A pink frame kit','ピンクのフレームキット'],['Blue linkages and electronics','青いリンク部品と電子部品'],['Orange brackets and servos','オレンジのブラケットとサーボ']];
 ---
-<div class="studio-row"><div class="studio-copy"><slot /></div>{[[left,'left'],[right,'right']].map(([ids,side])=><div class={`studio-rail ${side}`}>{ids.map((id:number)=><a href={`/images/sim2real-education/notes/${id}.svg`}><img loading="lazy" src={`/images/sim2real-education/notes/${id}.svg`} alt={names[id][lang==='ja'?1:0]} /><small><span class="number">{lang==='ja'?'図':'Fig.'} {String(id+1).padStart(2,'0')}</span> {names[id][lang==='ja'?1:0]}</small></a>)}</div>)}</div>
+<div class="studio-row">
+  <div class="studio-copy"><slot /></div>
+  {[[left, 'left'], [right, 'right']].map(([ids, side]) => (
+    <div class={`studio-rail ${side}`}>
+      {ids.map((id: number) => (
+        <a href={`/images/sim2real-education/notes/${id}.svg`}>
+          <img loading="lazy" src={`/images/sim2real-education/notes/${id}.svg`} alt={names[id][lang === 'ja' ? 1 : 0]} />
+        </a>
+      ))}
+    </div>
+  ))}
+</div>
 <style>
-.studio-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1rem;margin:clamp(1.6rem,4vw,3.2rem) 0}
-.studio-copy{grid-column:1/-1;min-width:0}.studio-rail{display:grid;align-content:start;gap:1.25rem;min-width:0}
-.studio-rail a{display:block;color:var(--post-caption);text-decoration:none}.studio-rail a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-.studio-rail img{display:block;margin:0;width:100%;height:clamp(100px,24vw,155px);object-fit:contain;background:transparent;color-scheme:light}
-.studio-rail small{display:block;margin:.45rem 0 0;padding-top:.35rem;font:normal .77rem/1.4 system-ui,sans-serif}
-.number{font:normal .68rem/1.4 ui-monospace,monospace;white-space:nowrap;margin-right:.25em;color:var(--post-heading)}
-@media(min-width:1100px){.studio-row{width:min(calc(100vw - 4rem),1230px);margin-left:50%;transform:translateX(-50%);grid-template-columns:minmax(0,1fr) 668px minmax(0,1fr);column-gap:clamp(2rem,4vw,4.5rem);align-items:start}.studio-copy{grid-column:2;grid-row:1}.studio-rail{grid-row:1}.left{grid-column:1}.right{grid-column:3;padding-top:1.75rem}.studio-rail img{height:138px}}
-:global(.dark) .studio-rail img{color-scheme:dark}.studio-rail img{border:0;box-shadow:none;border-radius:0}
+  .studio-row { display: grid; gap: 1.2rem; margin-block: 2rem; }
+  .studio-copy, .studio-rail { min-width: 0; }
+  .studio-rail { display: grid; align-content: start; gap: 1.5rem; }
+  .studio-rail a { display: block; width: 100%; margin-inline: auto; }
+  .studio-rail a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .studio-rail img { display: block; margin: 0; width: 100%; height: auto; max-height: 75svh; object-fit: contain; border: 0; border-radius: 0; box-shadow: none; background: transparent; color-scheme: light; }
+  :global(.dark) .studio-rail img { color-scheme: dark; }
+  @media (min-width: 1040px) {
+    .studio-row { width: min(calc(100vw - 2rem), 1640px); margin-left: 50%; transform: translateX(-50%); grid-template-columns: minmax(0, 1fr) 668px minmax(0, 1fr); gap: clamp(1.25rem, 2.4vw, 3rem); align-items: start; }
+    .studio-copy { grid-column: 2; grid-row: 1; }
+    .studio-rail { grid-row: 1; gap: .65rem; }
+    .left { grid-column: 1; }
+    .right { grid-column: 3; padding-top: 1.5rem; }
+    .studio-rail img { max-height: clamp(11rem, 18vw, 18rem); }
+    .left img { object-position: right center; }
+    .right img { object-position: left center; }
+  }
 </style>

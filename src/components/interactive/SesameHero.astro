@@ -4,10 +4,10 @@ const {lang='en'}=Astro.props; const ja=lang==='ja';
 <figure class="sesame-lite" data-ja={ja?'1':'0'}>
   <canvas tabindex="0" aria-label={ja?'Sesameの立体モデル。矢印キーで回転。':'Interactive Sesame assembly. Drag or use arrow keys to rotate.'}></canvas>
   <span class="loading" role="status">{ja?'組み立てモデルを読み込み中…':'Loading the assembly…'}</span>
-  <figcaption><span class="phase"></span><button type="button" class="play" hidden></button> <a href={`https://aps.chibatech.dev/ii/sesame-build/?lang=${lang}`}>{ja?'組み立てガイド':'Full build guide'}</a></figcaption>
+  <figcaption><span class="phase"></span><a href={`https://aps.chibatech.dev/ii/sesame-build/?lang=${lang}`}>{ja?'組み立てガイド':'Full build guide'}</a></figcaption>
 </figure>
 <style>
-.sesame-lite{position:relative;margin:2rem 0}.sesame-lite canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:grab;background:transparent}.sesame-lite canvas:active{cursor:grabbing}.loading{position:absolute;inset:45% 0 auto;text-align:center}.sesame-lite figcaption{display:flex;align-items:center;gap:1rem;font: .8rem/1.4 system-ui;color:var(--post-caption)}.phase{flex:1}.play{color:inherit;min-height:40px}.sesame-lite [hidden]{display:none}@media(max-width:640px) and (orientation:portrait){.sesame-lite canvas{aspect-ratio:9/13;max-height:72svh}}
+.sesame-lite{position:relative;margin:2rem 0}.sesame-lite canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:pan-y;cursor:grab;background:transparent}.sesame-lite canvas:active{cursor:grabbing}.loading{position:absolute;inset:45% 0 auto;text-align:center}.sesame-lite figcaption{display:flex;align-items:center;gap:1rem;font: .8rem/1.4 system-ui;color:var(--post-caption)}.phase{flex:1}.sesame-lite [hidden]{display:none}@media(max-width:640px) and (orientation:portrait){.sesame-lite canvas{aspect-ratio:9/13;max-height:72svh}}
 </style>
 <script>
 import { start } from './sesame-lite.js';

@@ -1,24 +1,68 @@
-"""Bake only display geometry; run with sim2real checkout as argv[1]. Units mm.
-Sesame by Dorian Todd and contributors, Apache-2.0. Variant CAD: Henkaku Center.
+"""Pack the posed, coloured draw lists from capture.mjs. Requires NumPy, SciPy and fast-simplification.
+Each wire stays on its seated electronics; only the removable covers lift away.
 """
+import hashlib, json, gzip, struct, sys
+from collections import defaultdict
 from pathlib import Path
-import json,numpy as np,trimesh,sys,xml.etree.ElementTree as ET
-root=Path(sys.argv[1]);out=Path('public/images/sim2real-education'); meshes={};states=[]
-def add(key,path,transform):
- if key in meshes:return
- m=trimesh.load(path,force='mesh',process=False);v=transform(np.asarray(m.vertices));clusters,inv=np.unique(np.round(v/1.65).astype(int),axis=0,return_inverse=True);inv=inv.ravel();avg=np.stack([np.bincount(inv,weights=c)/np.bincount(inv) for c in v.T],axis=1);f=inv[m.faces];f=f[(f[:,0]!=f[:,1])&(f[:,0]!=f[:,2])&(f[:,1]!=f[:,2])];_,idx=np.unique(np.sort(f,axis=1),axis=0,return_index=True);f=f[idx];ids,ix=np.unique(f,return_inverse=True);meshes[key]=[np.round(avg[ids]*10).astype(int).ravel().tolist(),ix.ravel().tolist()]
-for stage,suffix in enumerate(['','-two-eyes','-two-eyes-six-legs']):
- folder=root/'assets/printing'/('internal-frame-s3'+suffix);data=json.loads((folder/'assembly.json').read_text());state=[]
- for j,n in enumerate(['internal-frame','bottom-cover','head-cover','head-lid']):
-  key=str(stage)+n;add(key,folder/(n+'.stl'),lambda v:v);state.append([key,[0,0,0],[0,0,[0,-32,30,50][j]],j])
- for window in data['head_fit'].get('display_windows',[data['head_fit']['display_window']]):
-  centre=np.array(window['centre_mm']);normal=np.array(window['normal']);up=np.cross(normal,[0,1,0]);right=np.array([0,1,0]);
-  for kind,(tag,hw,hh,offset) in enumerate([('screen',11.0,6.0,.3),('pupil',2.1,3.4,.65)],start=6):
-   verts=[centre+normal*offset+right*hw*a+up*hh*b for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)]];key=str(stage)+tag+str(round(centre[1]));meshes[key]=[np.round(np.array(verts)*10).astype(int).ravel().tolist(),[0,1,2,0,2,3]];state.append([key,[0,0,0],[0,0,30],kind])
- tree=ET.parse(root/'models/internal-frame-s3.xml');lookup={m.get('name'):m.get('file') for m in tree.findall('.//asset/mesh')}
- for id,(x,y) in data['hip_shaft_xy_mm'].items():
-  side=1 if y>0 else -1;pair=('front' if id[1]!='2' else 'back')+('_left' if side==1 else '_right');
-  for lower in [False,True]:
-   name=pair+('_lower' if lower else '_upper');geom=tree.find(f'.//geom[@name="{name}_visual"]');pos=np.fromstring(geom.get('pos'),sep=' ')*1000;axes=np.fromstring(geom.get('xyaxes'),sep=' ').reshape(2,3);rot=np.vstack([axes,np.cross(*axes)]);ang=-side*.95 if lower else 0;c,s=np.cos(ang),np.sin(ang);tilt=np.array([[1,0,0],[0,c,s],[0,-s,c]]);add(name,root/'assets'/lookup[name],lambda v:(v@rot+pos)@tilt);state.append([name,[x,y+(side*36.86 if lower else 0),-2],[.25*x,side*(35 if lower else 18),-9 if lower else 0],5 if lower else 4])
- states.append(state)
-(out/'assembly-lite.json').write_text(json.dumps({'meshes':meshes,'states':states},separators=(',',':')));print('packed triangles',sum(len(x[1])//3 for x in meshes.values()))
+import numpy as np
+from fast_simplification import simplify
+from scipy.spatial import cKDTree, ConvexHull
+
+src = Path(sys.argv[1]); out = Path('public/images/sim2real-education'); bank = {}
+for stage in range(3):
+    data = (src/f'{stage}.bin').read_bytes(); parts = json.loads((src/f'{stage}.json').read_text())
+    for p in parts:
+        n=p['n']; pose=p['pose']; get=lambda key,dtype,count: np.frombuffer(data,dtype,count,p[key])
+        v=get('pos','<f4',3*n).reshape(-1,3); normal=get('normal','<f4',3*n).reshape(-1,3); rgb=get('rgb','u1',3*n).reshape(-1,3)
+        ix=get('index','<u4',p['k']).reshape(-1,3); b=pose['bend']; t=pose['tint']; w=get('weight','u1',n)[:,None]/255
+        # Settled designs have no residual scaling, hinge rotation or stretch.
+        assert pose['scale']==1 and not (pose.get('rotation') or pose.get('rotationZ'))
+        if b[3]<=-1e6: assert abs(b[1])<.00001
+        world=v+pose['offset']; other=p['other']
+        if other:
+            assert not (other.get('rotation') or other.get('rotationZ')) and other['scale']==1
+            world=world*(1-w)+(v-b[:3]+other['offset'])*w
+        if t[3]: rgb=np.rint(rgb*(1-t[3])+np.array(t[:3])*255*t[3]).astype('u1')
+        kind=p['kind']; group=next((i for i,s in enumerate(['head-lid','head-cover','bottom-cover'],1) if kind.endswith(s)),0)
+        # Keep the eye pixels and connector colours; coarsen large CAD tessellations only.
+        cell=.48 if n>25000 else .30 if n>5000 else .14
+        ribbon=kind in ('frame-harness','variant-ribbon','legs-ribbon','legs-new-ribbon')
+        sweep=ribbon or (kind in ('head-wire','variant-oled1-wire','frame-battery-wire','variant-battery-wire','legs-battery-wire') and ix[0,2]==16 and n%16==0)
+        if sweep:
+            # Sample the authored cross-sections, including both endpoints and the plug fan-out.
+            rows=n//(56 if ribbon else 16); assert rows*(56 if ribbon else 16)==n
+            rings=np.unique([*range(0,rows,4),rows-1]); faces=[]
+            for strand in range(3 if ribbon else 1):
+                ring=strand*rows*16+rings[:,None]*16+np.arange(0,16,2)
+                a=ring[:-1];c=ring[1:];b1=np.roll(a,-1,1);d=np.roll(c,-1,1)
+                faces.extend([np.stack([a,b1,c],2).reshape(-1,3),np.stack([b1,d,c],2).reshape(-1,3)])
+            ix=np.concatenate(faces)
+        elif len(ix)>250 and not (group or 'frame' in kind or kind in ('mounted-upper','mounted-lower','legs-leg')) and np.all(rgb==rgb[0]):
+            # Weld coincident CAD corners before reducing coplanar/curved faces.
+            unique,remap=np.unique(np.round(world,4),axis=0,return_inverse=True); f=remap.ravel()[ix]
+            nv,nf=simplify(unique,f.astype(np.int32),target_count=max(120,int(len(f)*.22)))
+            if len(nf):
+                # Recompute normals across smooth faces but keep true CAD creases sharp.
+                tris=nv[nf];fn=np.cross(tris[:,1]-tris[:,0],tris[:,2]-tris[:,0]);fn/=np.maximum(1e-12,np.linalg.norm(fn,axis=1)[:,None]);world=tris.reshape(-1,3); flat=np.repeat(fn,3,axis=0)
+                old=cKDTree(v+pose['offset']).query(world)[1];nn=normal[old];normal=np.where((np.sum(nn*flat,axis=1)>.86)[:,None],nn,flat);rgb=np.broadcast_to(rgb[0],world.shape);ix=np.arange(len(world)).reshape(-1,3)
+        keys=np.column_stack((np.rint(world/cell),rgb,np.rint(normal*2))).astype('<i2'); _,first,inv=np.unique(keys,axis=0,return_index=True,return_inverse=True)
+        f=inv.ravel()[ix];f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])];
+        if not len(f):continue
+        used,f=np.unique(f,return_inverse=True);sel=first[used]; f=f.reshape(-1,3).astype('<u4');q=np.rint(world[sel]*48).astype('<i2');norm=np.rint(np.clip(normal[sel],-1,1)*127).astype('i1');col=rgb[sel]
+        key=hashlib.sha256(q.tobytes()+norm.tobytes()+col.tobytes()+f.tobytes()+bytes([group])).digest()
+        if key not in bank:bank[key]=[0,group,q,norm,col,f]
+        bank[key][0]|=1<<stage
+
+for stage in range(3):
+    buckets=defaultdict(list)
+    for mask,group,*geo in bank.values():
+        if (mask & -mask)==1<<stage:buckets[mask,group].append(geo)
+    header=[]; blob=bytearray()
+    for (mask,group),geos in sorted(buckets.items()):
+        count=0;faces=[]
+        for q,_,_,f in geos:faces.append(f+count);count+=len(q)
+        indices=np.concatenate(faces).ravel().astype('<u4');cloud=np.concatenate([g[0] for g in geos]);hull=cloud[ConvexHull(cloud).vertices] if np.linalg.matrix_rank(cloud-cloud[0])==3 else cloud
+        header.append([mask,group,count,len(indices),hull.tolist()])
+        for k in range(3):blob.extend(np.concatenate([g[k] for g in geos]).tobytes())
+        blob.extend(indices.tobytes())
+    h=json.dumps(header,separators=(',',':')).encode();h+=b' '*(-len(h)%4); path=out/f'sesame-{stage}.mesh.gz';path.write_bytes(gzip.compress(struct.pack('<I',len(h))+h+blob,6,mtime=0));print(path.name,path.stat().st_size, 'bytes',sum(x[3]//3 for x in header),'new triangles')
