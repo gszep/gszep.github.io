@@ -25,7 +25,7 @@ Sesame is a small four-legged robot we use in [our course](https://sds.chibatech
 
 <StudioNotes lang="en" left={[2, 3]} right={[6]}>
 
-A design can begin with a sentence or a sketch. The two prompts in our [build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) play back changes we prepared in advance. One day I’d like to draw directly on the twin and have the sketch itself become the prompt. I could write “make room for my thumb under the lid,” but if I trace the notch on the shell, that one line says where I’ll reach in, how wide the opening should be, and which screw I’m trying to avoid. With *vibe hardware*, I’d like that line to survive all the way to the part I hold in my hand.
+A design can begin with a sentence or a sketch. [Zoo’s Zookeeper](https://zoo.dev/docs/faq) can already turn either into an editable CAD model and work on a selected face of an existing part. The two prompts in our [Sesame build guide](https://aps.chibatech.dev/ii/sesame-build/?lang=en) replay changes we prepared in advance. What I want in the studio is to draw straight onto Sesame’s shell. I could write “make room for my thumb under the lid,” but one pencil line shows where my thumb goes, how wide the notch should be, and which screw I want to keep. I’d like to lift the lid on the twin, try that edit, and print the lid I just tried.
 
 </StudioNotes>
 
@@ -37,7 +37,7 @@ A simulation earns its keep when it gives us a reason to change the drawing. Sup
 
 <StudioNotes lang="en" left={[12]} right={[11, 13]}>
 
-By the time a design reaches the workshop, the decisions made in simulation should travel with it: printable files for the frame and legs, and a parts list specifying which servos, connectors and fasteners to procure. One day I’d like that handoff to include a reviewed PCB layout we could send to a manufacturer and receive as an assembled board. Then a change as ordinary as moving that socket could carry all the way from the conversation to the hardware on the table.
+The same idea applies to the electronics. With [text-to-cad’s KiCad tools](https://github.com/earthtojake/text-to-cad/blob/main/skills/pcb/SKILL.md), an agent can move that socket on the circuit board, reroute the copper traces, run design-rule checks, and export a 3D model of the revised board to check against the enclosure. Once I’ve reviewed the layout, I can send its manufacturing files, parts list, and placement data to [JLCPCB](https://jlcpcb.com/help/article/how-do-i-place-a-pcba-order) and order the board fully assembled. For Sesame, I’d want the printable frame and legs, the list of servos and fasteners to buy, and the board order all to come from the same revision. Then the plug I can reach on screen is the one I can reach on the workbench.
 
 </StudioNotes>
 
