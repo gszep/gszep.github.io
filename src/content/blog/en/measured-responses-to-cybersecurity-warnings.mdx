@@ -1,133 +1,20 @@
 ---
-title: "What has actually recovered?"
+title: "Who controls the patch window?"
 date: 2026-10-24
 image: "/images/recovery-city.jpg"
 imagePosition: "50% 50%"
-description: "Documented response work, restored service and security containment are different outcomes. What public records can—and cannot—tell us about recovery."
+description: "AI is widening the search for software flaws. The October PHP release shows where the power to fix one still sits."
 tags: ["cybersecurity", "ai", "policy", "resilience"]
 draft: false
 ---
-import RecoveryOutcomes from '../../../components/interactive/RecoveryOutcomes.astro';
-import RecoveryOutcomeSources from '../../../components/interactive/RecoveryOutcomeSources.astro';
+import PatchWindow from '../../../components/interactive/PatchWindow.astro';
 
-*Updated 5 December 2026 (JST). The November follow-up uses published notices, not live tests. The original pilot and figure retain their earlier dates.*
+When PHP released its October 2026 security update, several research teams had independently traced failures to the same flaw. The first clue was already two years old. A core developer had spotted it while following up on a German-funded audit; the maintainers had considered several repairs and kept running into the same choice: which change could they make without breaking software that depended on PHP? What finally changed their priority was evidence of the flaw’s impact. What made a fix possible was funding enough people who knew the code to work on it full time. That is the distinction in the [PHP Foundation’s account](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/): finding another way a system can fail and having the authority to change it are different capabilities.
 
-On 4 November, at 11:29 JST, FabCafe's homepage returned HTTP 503: a maintenance page instead of the usual website. Its notice attributed the precautionary suspension to a critical PHP vulnerability. The same page said its physical locations remained open and events were continuing as scheduled.<sup><a href="#ref-1">1</a></sup>
+<PatchWindow lang="en" />
 
-Calling FabCafe “down” would lose the most useful distinction. The website was unavailable at that observation; the operator said the cafés were operating. Neither statement dates the website's outage onset or proves what happened between our checks.
+Faster discovery matters because the offensive gains appear to be concentrated in flaws that are already public. In [Google Threat Intelligence Group’s dataset](https://cloud.google.com/blog/topics/threat-intelligence/vulnerability-discovery-and-exploitation-trends-in-the-ai-era), monthly disclosures rose from 5,045 in January 2026 to 10,740 in August. The group also recorded 141 distinct flaws both disclosed and exploited in those eight months, versus 127 in all of 2025. Google attributes much of the growth to faster exploitation of known, high-risk flaws. Its counts cannot isolate how much AI contributed. On the defensive side, PHP’s team was using AI to validate and group incoming reports, while experienced maintainers still had to decide what could safely ship.
 
-After the 7 November revision, [Loftwork reported that FabCafe Tokyo co-hosted an event on 11 November](https://loftwork.com/en/event/event-report-localhost-lounge/). That answers one question about the venue: the event took place. We found no dated operator notice establishing when the homepage returned.
+A patch has two audiences. For defenders it is a repair; for everyone else its publication is evidence that the old code has a weakness. On 21 October a distributor shipped fixed PHP images at 07:41 UTC, six hours and nineteen minutes before the coordinated release. Its customers had an update path while other distributors were still preparing theirs. This does not tell us who installed the fix or who was attacked. It shows why the *order* of release matters: the first public copy changes what everyone can know, but it only changes what some people can run. [Release chronology](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/)
 
-## A site visitor and a contract holder got access back on different days
-
-For one service, we now have both ends of the story. Noda [announced a precautionary suspension](https://www.noda-co.jp/news/2026/detail/20261023165043.html) of its online colour simulator from 23 October. Its [4 December follow-up](https://www.noda-co.jp/news/2026/detail/20261204093601.html) says customers could use the simulator again on **3 December**, after inspection and patching. Neither notice reports an intrusion.
-
-WebARENA suspended parts of its SuiteX and SuiteS hosting services from 00:42 JST on 20 November while it assessed the new PHP fixes. Its [service-by-service account](https://help.arena.ne.jp/hc/ja/articles/45144096244119) records customer websites reopening at 04:00 or 07:41 that morning, depending on the server group. Contract holders had to wait until **12:30 on 24 November** for the contract-management screen. The 3 December update concerned fee relief, not another outage. The provider attributes the suspension to a precaution, not an intrusion; its reopening times are not tests of every customer's application.
-
-The contract screen did not stay open. [WebARENA dated a second suspension](https://help.arena.ne.jp/hc/ja/articles/45294707367191) to around 18:04 on 25 November. Customers could no longer manage payments or cancellations there, but existing SuiteX/S sites and mail continued. On 28 November there was no reopening estimate. This notice cited a vulnerability without naming PHP. Geography matters too: the [October SuiteX notice](https://help.arena.ne.jp/hc/ja/articles/44408280593303), updated 3 December, still listed overseas web access as restricted. A domestic reopening time does not date the return of overseas access.
-
-### Which PHP problems were actually exploited?
-
-There was real evidence of exploitation, but its date matters. In a [12 November advisory](https://blog.checkpoint.com/security/security-advisory-active-exploitation-of-php2shell-and-local-privilege-escalation/), Check Point attributed initial access in incidents it investigated to the **October** PHP flaws. Its observations ran from 30 October to 4 November; they do not measure new compromises in Japan after 7 November. The [PHP maintainers' 19 November security releases](https://www.php.net/archive/2026.php#2026-11-19-4) were a separate round of fixes, including one for an issue disclosed on 23 October. [JPCERT/CC's 20 November update](https://www.jpcert.or.jp/at/2026/at260033.html) said it had not confirmed real-world exploitation of the *newly disclosed* flaws at that point. [IPA asked operators to prepare on 19 November](https://www.ipa.go.jp/security/security-alert/2026/pre-alert20261119.html) and [on 20 November](https://www.ipa.go.jp/security/security-alert/2026/alert20261120.html) advised checking each issue against the local configuration or the supplier's guidance. Neither agency was counting Japanese victims.
-
-### What a November disclosure can tell a user
-
-At Waseda University, a PHP review **uncovered** a breach; the university did not identify PHP as the route in. Its [9 November report](https://www.waseda.jp/top/en/news/90064) dates the unauthorized access to **31 August** and confirms that a third party obtained 3,342 records, not necessarily 3,342 people's data. The university suspended alumni access to services including email and certificate requests through Waseda IDs. By its [4 December status update](https://support.waseda.jp/it/s/notice/a0mRC00000FnxG2YAJ/?language=ja), students and staff could use Waseda Mail, but alumni still could not sign in. Alumni **could request certificates online**, using [a different email address to register](https://support.waseda.jp/it/s/notice/a0mRC00000GD2E5YAL?language=ja). That restored a task, not the original login.
-
-For customers of blastmail, the [operator's 24 November postmortem](https://blastmail.jp/notice/unauthorized-access/) dates the intrusion to 20–21 October and the restart of its mail service in a new environment to around 15:00 JST on 11 November. The [accompanying findings](https://blastmail.jp/notice/unauthorized-access/measures/) say the external integration API was withheld pending changes and review. The investigator assessed exploitation of an API software flaw with high confidence; the operator did not identify it as a PHP core flaw. Customers sending mail and customers relying on an integration therefore had different answers to “is it back?” We did not verify a subsequent API reopening date.
-
-One comparison from the original pilot: [Mitsubishi UFJ NICOS reported](https://info.cr.mufg.jp/info/down2.php?attach_id=1107&seq=11213&category=2&page=2) that some merchants could not accept its cards during system maintenance from about 00:45 to 02:15 JST on 30 November and that card use there had resumed. This is a payment interruption with a stated maintenance cause, not evidence of PHP exploitation or of recovery of the corporate statement service discussed below.
-
-### Is Japan getting worse?
-
-Some users really did lose access again. But one November investigation uncovered an August breach; another dated the attack to October. A billing update and a reopening both generate notices without adding an incident. These selected reports give us neither the same set of Japanese services observed in both periods nor comparable counts of newly compromised services. They support a repeat disruption at one host, not a nationwide rise or decline.
-
-Two changes would make the next warning more useful. First, hosting providers and customers should agree **who owns the upgrade** before a warning arrives. WebARENA reported applying fixes to its older runtime while the move to PHP 8 on older servers had no date. A customer needs both the provider's fix confirmation and a named owner for migration. Second, operators and sector coordinators should record the incident date separately from the notice date, and publish a reopening time or an explicit unknown for each user task. A customer who can send mail still needs to know whether their integration can send it for them.
-
-## What the earlier pilot measured
-
-A security response involves several kinds of work: understanding local exposure, correcting advice, helping people act and assigning what remains. Those records matter. **Recovery asks a further question: which function can people use again, for whom, and since when?**
-
-<figure id="recovery-outcomes-hero">
-  <RecoveryOutcomes lang="en" />
-  <figcaption>Functions returned at different times, while others remained available or unresolved. Each row includes its date and evidence: eight selected functions, not eight incidents or a recovery success rate.</figcaption>
-</figure>
-
-## Useful information gives someone a next step
-
-Debian's xz advisory distinguished stable releases from affected development branches, making a broad warning locally useful.<sup><a href="#ref-2">2</a></sup><sup><a href="#ref-3">3</a></sup> Apache explicitly explained why earlier Log4j mitigations were insufficient; its archived guidance retained class removal as a fallback, rather than discrediting every remedy.<sup><a href="#ref-4">4</a></sup> These are useful contributions, not measurements of how many users became protected.
-
-Heartbleed supplies stronger action evidence. Researchers sent contacts lists of vulnerable hosts and recovery guidance. After eight days, 39.5% of early-notified contacts had at least one listed host patched, versus 26.8% of those not yet notified.<sup><a href="#ref-5">5</a></sup> That is a measured contact-level difference of 12.7 percentage points. It is neither a percentage of fully secured hosts nor a trial showing that assistance beats a general warning.
-
-May First's PHP notice shows another form of help: it reports patching its shared webservers, including older PHP, and links instructions while encouraging members to change versions.<sup><a href="#ref-6">6</a></sup> Its maintenance commitment is qualified by members' needs and its capability.<sup><a href="#ref-7">7</a></sup> We can describe the help without claiming that every member followed it or that every site was recovered.
-
-## The website and the service can recover separately
-
-We ran a bounded Japan pilot: twelve provider–function pairs across internet access, banking/payments, energy, flights, rail and messaging/comms, for 20 October–3 November. Official news came first; notices guided endpoint checks and archive lookups. Providers without usable evidence stayed in the sample.
-
-Three units yielded scoped historical operator reports: DOCOMO voice services, TEPCO electricity supply in part of Chiba, and JR East train operations on some Chiba lines.<sup><a href="#ref-8">8</a></sup><sup><a href="#ref-9">9</a></sup><sup><a href="#ref-10">10</a></sup> Nine lacked adequate evidence for the selected function. None of the twelve had an independently verified present function state. **Unknown did not mean unavailable—or normal.** The retained pilot notices did not explicitly establish a PHP link; this is not evidence that PHP caused no disruption.
-
-The function boundary changes the reading. Mitsubishi UFJ NICOS reported returning its members-only WEB login page to its normal presentation from 26 October and resuming some functions. It did not individually name corporate purchasing-card statement retrieval.<sup><a href="#ref-11">11</a></sup> That notice cannot settle whether statements were available, still less whether card payments worked.
-
-Kansai Transmission & Distribution reported suspending website functions, including part of its outage-information service, and restoring them in a same-date notice on 22 October.<sup><a href="#ref-12">12</a></sup> An app was offered as an alternative information channel. These are records of website disruption and recovery, not electricity-supply failure and restoration.
-
-Even a “normal” label needs checking. Some inspected pages contained hidden or default status templates populated by JavaScript. Reading their unrendered HTML as a live all-clear would have created false normality in our results.
-
-## The first archived error is not the start of an outage
-
-For a named endpoint, we look for the last observed success, first observed failure, last observed failure and first observed recovery. Those observations can bound transitions. They do not prove continuous downtime between captures, and a missing notice is not a successful service test.
-
-Operator reports can provide better clocks. DOCOMO describes a scoped voice disruption on 28 October from around 16:30 to around 17:29 JST.<sup><a href="#ref-8">8</a></sup> That supports a reported interval of roughly an hour, not an independently measured 59-minute outage for every subscriber. Its separate Okinawa restoration notice warns that temporary recovery could still leave some areas with difficulty or slower data speeds.<sup><a href="#ref-13">13</a></sup>
-
-Archives helped recover JR East's notices, but not a complete service history. Two sampled pages carried a weather-related train-suspension banner. A separate software-related digital-services notice appeared in the later sample and expressly excluded train-operation effects.<sup><a href="#ref-10">10</a></sup> The observations must not be joined into one PHP outage or one continuous duration.
-
-## Stopping a service does not settle containment
-
-Binance's initial account of its 29 October incident adds a separate example. It says suspending withdrawals and shutting hot-wallet services did not invalidate malicious authorisations already recorded on-chain. The team needed a separate procedure to revoke those permissions.<sup><a href="#ref-14">14</a></sup>
-
-That is Binance's initial account, published on 3 November, not an independent forensic finding. It does not establish a PHP connection or a time when normal customer withdrawal service was restored. The operational distinction is important: a service can be suspended while a compromised capability remains usable. Containment, restoring customer access and establishing security require different evidence. Binance is an illustration separate from the Japan pilot.
-
-## If you run the systems, report the function you checked
-
-Keep the notice you acted on, its version and the time. If advice changes, preserve what it replaced. A current page may no longer show the instructions someone followed earlier.
-
-Find the person who controls each layer before the next warning. The build pipeline, the configuration file, the managed database and the customer's application may sit with different people.
-
-Route a practical obstacle to someone who can address it: a vendor, distributor, colleague or support community. State the boundary of that help rather than assuming a published procedure was used successfully.
-
-Report the checkpoints separately: patch installed, permissions revoked, harmful activity contained, function restored, exceptions remaining. For restoration, name the function, affected users or region, observation time and evidence. A successful webpage load cannot substitute for a transaction or delivery check; neither alone proves that a compromised capability has been removed.
-
-Distinguish a workaround from restoration of the original channel. Say when an outcome is operator-reported, directly observed or still unknown. Missing completion evidence is not proof that no work happened.
-
-## Ask what people can do again
-
-The next useful sentence after “we responded” names something a person can do again. Can they retrieve the statement, reach the service or use the original channel? If we cannot yet answer, that is the next gap to investigate.
-
-## Evidence and scope
-
-The Japan pilot used dated public notices and archival captures for twelve preselected critical provider–function pairs, two per sector, over 20 October–3 November 2026. Three yielded scoped historical reports; nine target functions remained unknown, and all twelve present states were independently unverified. This is a purposeful pilot, not a national sample. The figure's selected illustrations, including FabCafe and Binance, are separate from the pilot roster.
-
-Search coverage, access restrictions, client-rendered pages and incomplete archives limit what can be established. An archive error may belong to the archive rather than the original site. Event, notice, capture and retrieval times are distinct. No end-user transaction, message-delivery or physical-service tests were performed; the records make no current-availability claim.
-
-## Figure sources
-
-<RecoveryOutcomeSources lang="en" />
-
-## Sources
-
-<ol class="refs">
-  <li id="ref-1">FabCafe, <a href="https://fabcafe.com/">homepage maintenance notice</a>, observed 4 November 2026 at 11:29 JST with HTTP 503. The notice attributes website suspension to a PHP vulnerability and says venues/events continue. This endpoint observation does not establish onset, continuous duration, physical operations independently, or every locale's website availability.</li>
-  <li id="ref-2">xz backdoor, <a href="https://www.openwall.com/lists/oss-security/2024/03/29/4">oss-security disclosure</a>, 29 March 2024, naming build and distribution conditions.</li>
-  <li id="ref-3">Debian, <a href="https://www.debian.org/security/2024/dsa-5649">DSA-5649</a>, stable not known affected; testing and unstable affected.</li>
-  <li id="ref-4">Apache Log4j, <a href="https://web.archive.org/web/20211220000136/https://logging.apache.org/log4j/2.x/security.html">archived security page</a>, 20 December 2021 capture. Names earlier mitigations as insufficient and retains class removal as a fallback.</li>
-  <li id="ref-5">Durumeric et al., <em>The Matter of Heartbleed</em>, IMC 2014, <a href="https://jhalderm.com/pub/papers/heartbleed-imc14.pdf">author-hosted PDF</a>. Comparison is early-notified contacts against not-yet-notified contacts; contact-level outcome means at least one listed host patched, not a fully secured host.</li>
-  <li id="ref-6">May First, <a href="https://status.mayfirst.org/2026/16/">PHP upgrade notice</a>, 21 October 2026, reporting webserver work between 14:00 and 15:00 UTC. Encouragement to move sites forward, not a requirement; operator statement, not independent runtime verification. Member outcomes are not measured.</li>
-  <li id="ref-7">May First, <a href="https://mayfirst.coop/membership-options/membership-agreement/">membership agreement</a>, assigning shared equipment and software maintenance to the cooperative, as members' needs and its capability allow, and site-specific software to members.</li>
-  <li id="ref-8">NTT DOCOMO, <a href="https://www.docomo.ne.jp/info/network/kanto/pages/261028_01_m.html">28 October 2026 voice-service restoration report</a>. Approximate 16:30–17:29 JST interval, scoped possible impact across named eastern areas; emergency calls affected for some users. Cause under confirmation; no PHP attribution.</li>
-  <li id="ref-9">TEPCO Power Grid, <a href="https://www.tepco.co.jp/pg/emergency/pdf/261027j0101.pdf">27 October 2026 emergency notice</a>. Twenty households in difficult-access areas of Chiba still without power at 12:00 after Typhoon 25. Snapshot, not a restoration clock; the September peak is outside the study window and is not onset.</li>
-  <li id="ref-10">JR East homepage captures of <a href="https://web.archive.org/web/20261020070813id_/https://www.jreast.co.jp/">20 October</a> and <a href="https://web.archive.org/web/20261028200332id_/https://www.jreast.co.jp/">29 October JST</a>. Both carry the weather-related Chiba train banner. The separate software-related group-service notice is present in the later sample and says train operation is unaffected by that issue. Its earlier absence is not evidence of successful service.</li>
-  <li id="ref-11">Mitsubishi UFJ NICOS, <a href="https://info.cr.mufg.jp/info/down2.php?attach_id=1091&amp;seq=11195&amp;category=2&amp;page=2">26 October 2026 WEB-service resumption notice</a>. Login-page presentation and some functions; corporate purchasing-card statement retrieval is not separately named. Generic software-vulnerability attribution, not an explicit PHP identification.</li>
-  <li id="ref-12">Kansai Transmission &amp; Distribution, 22 October 2026 <a href="https://www.kansai-td.co.jp/corporate/information/2026/pdf/20261022_1_01.pdf">website-function suspension</a> and <a href="https://www.kansai-td.co.jp/corporate/information/2026/pdf/20261022_3_01.pdf">restoration notice</a>. Sequential start from 00:00, no end hour; not electricity-supply interruption/restoration. Software is not named as PHP.</li>
-  <li id="ref-13">NTT DOCOMO, <a href="https://www.docomo.ne.jp/info/network/kanto/pages/261023_00_m.html">Okinawa typhoon-related voice/data report</a>, updated 27 October 2026. Reported restoration retains possible difficulty or reduced speeds under temporary recovery; not an unqualified all-clear or a confirmed continuing outage for every user.</li>
-  <li id="ref-14">Binance Blog, <a href="https://www.binance.com/en/square/post/384312159834579">initial incident account</a>, 3 November 2026, also linked to the <a href="https://www.binance.com/en/blog/community/3229153443759566763">canonical blog</a>. Operator account, not independent forensic validation or a current withdrawal-availability statement.</li>
-</ol>
+For Japan, the geopolitical question is which of those clocks it can move. [JPCERT/CC’s October advisory](https://www.jpcert.or.jp/at/2026/at260033.html) could put reliable information into Japanese operators’ hands. It could not put a tested build into their distributors’ repositories. Germany exercised a different kind of influence by funding the upstream audit, years before any national alert. My reading is that a middle power can gain leverage at either end of the release: by sustaining the engineers who decide the common fix, or by shortening the distance from that fix to the software its own institutions actually run. A tally of national incidents captures neither.

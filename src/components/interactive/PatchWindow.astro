@@ -1,0 +1,19 @@
+---
+const ja=Astro.props.lang==='ja';
+const t=(en:string,jp:string)=>ja?jp:en;
+const reports=[['2024','German-funded audit follow-up','ドイツが支えた監査の追跡調査'],['2026 · AUG','Calif','Calif'],['2026','OpenAI / Wiz','OpenAI / Wiz']];
+---
+<figure class="patch-map" aria-labelledby="patch-heading">
+  <div class="eyebrow">{t('FIG. 01  /  PHP, OCTOBER 2026','図 01  /  PHP、2026年10月')}</div>
+  <h2 id="patch-heading">{t('Many ways to find it. One place to fix it.','発見の入口はいくつもある。修正を決める場所は一つ。')}</h2>
+  <div class="three">{reports.map(([date,en,jp])=><div><small>{date}</small><b>{ja?jp:en}</b></div>)}</div>
+  <svg viewBox="0 0 360 36" preserveAspectRatio="none" aria-hidden="true"><path d="M60 0 C60 24 180 7 180 36 M180 0V36 M300 0 C300 24 180 7 180 36"/></svg>
+  <div class="knot"><small>{t('SHARED DECISION','共通の判断')}</small><strong>{t('PHP maintainers','PHPのメンテナー')}</strong><span>{t('Choose a compatible repair across supported versions.','サポート対象の各版で互換性を保つ修正を選ぶ。')}</span></div>
+  <svg viewBox="0 0 360 36" preserveAspectRatio="none" aria-hidden="true"><path d="M180 0 C180 22 90 11 90 36 M180 0 C180 22 270 11 270 36"/></svg>
+  <div class="two"><div><small>21 OCT · 07:41 UTC</small><b>{t('Chainguard ships fixed images','Chainguardが修正版を配布')}</b><span>{t('One distributor can deliver code.','一つの配布経路で更新可能に。')}</span></div><div><small>21 OCT · 14:00 UTC</small><b>{t('Coordinated PHP release','PHPの協調リリース')}</b><span>{t('Upstream publishes the fixes.','開発元が修正版を公開。')}</span></div></div>
+  <div class="bracket" aria-hidden="true"></div><div class="interval"><strong>{t('6 h 19 min','6時間19分')}</strong><span>{t('The fix was public before the common release.','協調リリースに先立ち、修正が公になっていた時間。')}</span></div>
+  <figcaption>{t('These clocks measure availability. Japan’s JPCERT/CC advisory on 22 October marks a third event: information reached a national channel. None of the three timestamps measures installation.','上の時刻が示すのは配布の開始だ。10月22日のJPCERT/CCの注意喚起は、国内の情報経路に届いたという別の出来事を示す。いずれも導入の時刻ではない。')}</figcaption>
+</figure>
+<style>
+.patch-map{margin:2.4rem auto;padding:1.2rem 0;border-block:1px solid var(--post-separator);color:var(--post-text);font:normal 1rem/1.4 system-ui,sans-serif}.patch-map h2{font:600 clamp(1.35rem,4vw,2rem)/1.12 Georgia,serif;margin:.6rem 0 1.6rem;color:var(--post-heading)}.eyebrow,.patch-map small{display:block;font:600 .69rem/1.4 ui-monospace,monospace;letter-spacing:.045em;color:var(--post-caption)}.three,.two{display:grid;text-align:center;gap:.35rem}.three{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:repeat(2,1fr)}.patch-map b,.patch-map strong,.patch-map span{display:block}.patch-map b{font-size:clamp(.84rem,2vw,1rem);margin:.28em 0}.patch-map span{font-size:.88rem}.patch-map svg{display:block;width:100%;height:2.25rem;overflow:visible}.patch-map path{fill:none;stroke:currentColor;stroke-width:1.4;vector-effect:non-scaling-stroke}.knot{border:1.5px solid currentColor;text-align:center;max-width:22em;margin:auto;padding:.65rem .85rem}.knot strong,.interval strong{font:600 1.4rem/1.3 Georgia,serif}.two>div{padding:.4rem}.bracket{margin:.4rem 25%;height:1rem;border:solid currentColor;border-width:0 1px 1px}.interval{text-align:center}.interval strong{font-variant-numeric:tabular-nums}.patch-map figcaption{margin:1.3rem 0 0;text-align:left;color:var(--post-caption);font-size:.88rem}
+</style>
