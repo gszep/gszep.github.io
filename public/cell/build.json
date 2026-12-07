@@ -1,0 +1,19 @@
+{
+  "sourceRepository": "alife-institute/webgpu_collab_stringed_entities",
+  "sourceRevision": "2ee25adeb6fbe9111c662b8be3c997f8ad7f5618",
+  "default": {
+    "hunters": 1,
+    "visiblePrey": 1,
+    "resting": 0,
+    "preySlots": 3,
+    "scentOverlay": false
+  },
+  "sha256": {
+    "0.9cb9422d.bundle.js": "d4431a902ad615cc09f0e6697cae14a61748c454a00af149092239610a2431b4",
+    "1.a48fe5db.bundle.js": "9879fe244801332abecdebf4ce6d0e6229fb60a77754343e4ae6f70a32a88059",
+    "colony.bundle.js": "e492f7584e9138a2c6c5493f56d7b9f30d4d4f222aef3142b5796f53734b42d6",
+    "index.bundle.js": "d570fe7a85aee468ca9b1ead417e3690ee0fd11e10e218e0c0129bd368661117",
+    "runtime.bundle.js": "ec47f70614ae00b57c8157fe0c1a32ef8e787e0235a578b169a2eefa6fb2f55d",
+    "src_telemetry_worker_ts.2c116770.bundle.js": "f64da9289464109c913db233dd725e4072a65d2b9e45febd76eb6cd749d12b88"
+  }
+}
