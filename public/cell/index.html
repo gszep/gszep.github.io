@@ -86,6 +86,17 @@
       [hidden] {
         display: none !important;
       }
+      /* Three experiences share the page: a chase by smell (default), predators beside their prey
+         (?layout=pairs) and ten cells that follow a touch (?prey=0). `prey` marks what the first two share. */
+      body.hunting .steer,
+      body:not(.hunting) .prey,
+      body:not(.chasing) .chase,
+      body.chasing .hunt,
+      body:not(.hunting) .hunt {
+        display: none !important;
+      }
+      details label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+      #tally { display: block; margin-top: 3px; font-variant-numeric: tabular-nums; }
       details {
         position: fixed;
         top: 18px;
@@ -118,26 +129,55 @@
         color: inherit;
       }
     </style>
-  <script defer src="runtime.bundle.js?7e63cc1841a861357e54"></script><script defer src="colony.bundle.js?7e63cc1841a861357e54"></script></head>
+  <script defer src="runtime.bundle.js?657e74e0963efc93d9f6"></script><script defer src="colony.bundle.js?657e74e0963efc93d9f6"></script></head>
   <body>
-    <header><strong>Living cells</strong><small>Tap the dish to call the cells</small><small id="step-label">Preparing model</small></header>
+    <header>
+      <strong>Living cells</strong>
+      <small class="steer">Tap the dish to call the cells</small>
+      <small class="hunt">Large cells catch, wrap and digest small ones</small>
+      <small class="chase">One cell hunts another by smell</small>
+      <small id="tally" class="prey"></small>
+      <small id="step-label">Preparing model</small>
+    </header>
     <details>
       <summary>Explore</summary>
-      <ol>
+      <ol class="steer">
         <li><b>Observe.</b> Follow one outline as its internal bundles extend and retract.</li>
         <li><b>Intervene.</b> Tap the dish to leave an orange goal. Each cell rebuilds its dense front on the side facing it, then crawls there. Tap elsewhere and watch the fronts swing round.</li>
         <li><b>Inspect.</b> Pause, then advance one step at a time. What would you measure to test the mechanism?</li>
       </ol>
-      <p>Ten interacting compartments. The goal sets each cell's polarity directly; this is an imposed cue, not a model of sensing. The network inside is 2D mechanics, not microscopy. They repel, move and deform, but do not divide.</p>
-      <p>Each cell has its own actin pool and membrane. The green tint is an illustrative density texture.</p>
-      <p>Keyboard: focus the dish, use arrow keys to steer and Space to pause. Computation pauses when this tab is hidden.</p>
-      <p><a href="single.html?demo=1">Single-cell view and diagnostics</a></p>
+      <p class="steer">Ten interacting compartments. The goal sets each cell's polarity directly; this is an imposed cue, not a model of sensing. The network inside is 2D mechanics, not microscopy. They repel, move and deform, but do not divide.</p>
+      <p class="steer">Each cell has its own actin pool and membrane. The green tint is an illustrative density texture. The violet disc is a stiff stand-in for a nucleus; links that shorten, as motor links do, tie it to the network and carry it along.</p>
+      <p class="steer">Keyboard: focus the dish, use arrow keys to steer and Space to pause. Computation pauses when this tab is hidden.</p>
+      <ol class="hunt">
+        <li><b>Observe.</b> A large cell meets a small one. Its rim advances around the prey, the two lips meet, and the prey is inside. There it breaks down and shrinks while the large cell grows.</li>
+        <li><b>Intervene.</b> Tap the dish to release another prey there. <i>Whole dish</i> shows every cell; <i>Follow</i> stays with one hunt.</li>
+        <li><b>Inspect.</b> Pause at any moment. What would you measure to tell a cup that will close from one that stalls?</li>
+      </ol>
+      <ol class="chase">
+        <li><b>Observe.</b> One hunter and one small prey share the dish, without static bystanders. The prey gives off a scent. The hunter reads it at its own membrane and crawls toward the side where it is stronger.</li>
+        <li><b>And the other way.</b> The hunter gives off a scent too. The small cell rests until that is strong, then crawls toward where it is weaker. The hunter can wrap and digest it.</li>
+        <li><b>Intervene.</b> Tap the dish to release another prey there. <i>Whole dish</i> shows everything; <i>Follow</i> stays with the chase.</li>
+        <li><b>Inspect.</b> Pause at any moment, or show the scent overlay to compare what each cell senses.</li>
+      </ol>
+      <label class="chase"><input type="checkbox" id="scent-shown" /> Show scents (false colour)</label>
+      <p class="prey">Microscope-inspired transmitted-light colours, not a microscope image. The optional scent overlay is illustrative: pink for prey scent, blue for hunter scent.</p>
+      <p class="prey"><b>Digestion:</b> after capture, prey filament assembly is switched off and bond-breaking is increased, so its network disassembles. Its membrane and area then shrink, area is transferred to the hunter, and the enclosing membrane is recycled. The timing, shrinkage and transfer are imposed rules, not simulated lysosomal chemistry.</p>
+      <p class="chase"><b>Simulated:</b> each cell's membrane, its actin network and the forces between them; the two scents, which are released at membranes, spread, fade and cannot pass through cells; and what each cell reads of them around its own membrane. Nobody is told where anybody is. The hunter's nucleus is tied to its network by links that shorten, as its motor links do, and that is what carries it along. How many such links there are and how hard they pull is our choice.</p>
+      <p class="chase"><b>Imposed:</b> how a cell turns its front once it has read a side (its polarity is set directly; there is no signalling network inside); that the small cell stops running once about a third of it is wrapped; that resting cells have no network, keep round and give way when pushed; the stiff disc that stands for a nucleus; extra membrane for a cell that holds a prey; the joining of the two lips into a closed pocket; and the breakdown that begins inside it, where what is left is kept a round droplet. Also set by us: a running cell turns along what it leans on; the wall of the dish stops the hunter later than the others, so that a cup can close on a prey at the wall; where and when the next prey enters; and that the hunter slowly uses up what it ate. Everything is 2D mechanics with uncalibrated time, not microscopy.</p>
+      <p class="chase">Space pauses. Computation pauses when this tab is hidden.</p>
+      <p class="hunt"><b>Simulated:</b> each cell's membrane, its actin network and the forces between them, for prey and predator alike. A prey is the same model at a smaller size (a warmer grey tint). Each nucleus is tied to its cell's network by links that shorten, as motor links do; how many there are and how hard they pull is our choice.</p>
+      <p class="hunt"><b>Imposed:</b> who chases whom (each cell's polarity is aimed directly, which is not a model of sensing); the stiff disc that stands for a nucleus; extra membrane for a cell that holds a prey; the joining of the two lips into a closed pocket once they touch; and the breakdown that begins inside it. Everything is 2D mechanics, not microscopy.</p>
+      <p class="hunt">Space pauses. Computation pauses when this tab is hidden.</p>
+      <p><a class="prey" href="?prey=0">Ten cells that follow your touch</a><a class="steer" href="?">A chase by smell</a><span class="chase"> · <a href="?layout=pairs&amp;prey=8&amp;predators=6">Six cups at once</a></span><span class="hunt"> · <a href="?">A chase by smell</a></span> · <a href="single.html?demo=1">Single-cell view and diagnostics</a></p>
       <p id="stats"></p>
     </details>
-    <p id="status" role="status">Preparing ten cells…</p>
+    <p id="status" role="status">Preparing the dish…</p>
     <canvas id="signal" aria-hidden="true"></canvas>
     <div id="goal" hidden></div>
-    <p id="hint">Tap anywhere — the cells will come to you</p>
-    <nav aria-label="Simulation controls"><button id="pause" disabled>Pause</button><button id="step" disabled>Step +1</button><button id="restart">Restart</button></nav>
+    <p id="hint"><span class="steer">Tap anywhere — the cells will come to you</span><span class="prey">Tap anywhere to release another prey</span></p>
+    <nav aria-label="Simulation controls">
+      <button id="pause" disabled>Pause</button><button id="step" class="steer" disabled>Step +1</button><button id="view" class="prey">Whole dish</button><button id="restart">Restart</button>
+    </nav>
   </body>
 </html>
