@@ -97,7 +97,7 @@
       }
       details label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
       #tally { display: block; margin-top: 3px; font-variant-numeric: tabular-nums; }
-      #legend { display: flex; gap: 9px; margin-top: 8px; font-size: 11px; }
+      #legend { display: flex; flex-wrap:wrap; max-width:calc(100vw - 36px); gap: 9px; margin-top: 8px; font-size: 11px; }
       #legend span { border-bottom: 3px solid; padding-bottom: 2px; }
       select { font: inherit; padding: 8px; border-radius: 8px; max-width: 180px; }
       details {
@@ -132,16 +132,16 @@
         color: inherit;
       }
     </style>
-  <script defer src="runtime.bundle.js?c35dbfb986a892094bc8"></script><script defer src="colony.bundle.js?c35dbfb986a892094bc8"></script></head>
+  <script defer src="runtime.bundle.js?2ffd85d0bd36b575a946"></script><script defer src="colony.bundle.js?2ffd85d0bd36b575a946"></script></head>
   <body>
     <header>
       <strong>Living cells</strong>
       <small class="steer">Tap the dish to call the cells</small>
       <small class="hunt">Large cells catch, wrap and digest small ones</small>
-      <small class="chase">One cell hunts another by smell</small>
+      <small class="chase">Explore by chemical sensing</small>
       <small id="tally" class="prey"></small>
       <small id="step-label">Preparing model</small>
-      <div id="legend" aria-label="False colour legend"><span style="border-color:#189b8a">Actin</span><span style="border-color:#b15aca">Nucleus</span><span style="border-color:#eaa23b">Prey</span></div>
+      <div id="legend" aria-label="False colour legend"><span style="border-color:#189b8a">Actin</span><span style="border-color:#b15aca">Nucleus</span><span style="border-color:#eaa23b">Prey</span><span style="border-color:#ef3852">Cortex</span><span style="border-color:#ffc000">Sensor tips</span></div>
     </header>
     <details>
       <summary>Explore</summary>
@@ -159,19 +159,23 @@
         <li><b>Inspect.</b> Pause at any moment. What would you measure to tell a cup that will close from one that stalls?</li>
       </ol>
       <ol class="chase">
-        <li><b>Observe.</b> One hunter and one small prey share the dish, without static bystanders. The prey gives off a scent. The hunter reads it at its own membrane and crawls toward the side where it is stronger.</li>
+        <li><b>Observe.</b> The prey gives off a scent. Two exploratory actin bundles extend and retract. The hunter compares chemical readings at their gold-marked ends, then turns and rebuilds its front.</li>
         <li><b>And the other way.</b> The hunter gives off a scent too. The small cell rests until that is strong, then crawls toward where it is weaker. The hunter can wrap and digest it.</li>
         <li><b>Intervene.</b> Tap the dish to release another prey there. <i>Whole dish</i> shows everything; <i>Follow</i> stays with the chase.</li>
         <li><b>Inspect.</b> Pause at any moment, or show the scent overlay to compare what each cell senses.</li>
       </ol>
       <label class="chase"><input type="checkbox" id="scent-shown" /> Show scents (false colour)</label>
+      <label class="chase">Chemical sensing <select id="sensor-mode"><option value="tip">Filopodial tips</option><option value="base">Base-site control</option><option value="off">Sensing off</option><option value="legacy">Earlier membrane model</option></select></label>
+      <label class="chase"><input type="checkbox" id="cortex-on" checked /> Regulated contractile cortex</label>
+      <p class="chase"><b>Explore, compare, turn.</b> Two actin bundles extend and retract using the finite monomer pool. Gold markers follow their real endpoints; the molecular concentrations there are integrated to choose left or right. In this sensory mode they never aim at prey coordinates, stick to prey, or pull prey in. Equal signals cause no prescribed turn. Base-site and sensing-off controls test whether the tips matter.</p>
+      <p class="chase"><b>Coral cortex:</b> local actin density and membrane extension regulate the existing myosin motor links near the membrane. These motors shorten and pull their actin partners with equal/opposite forces; existing membrane attachments transmit the forces. This replaces the earlier motor recruitment rule, not an additional ring force. Brightness maps model activity, not measured protein fluorescence.</p>
       <p class="prey"><b>False-colour model view:</b> teal marks the hunter's simulated actin density, violet its rigid nucleus, amber the prey. The outline follows the membrane. Grain is illustrative, not extra organelles or microscopy data. Optional scent colours show the actual model fields.</p>
       <label>Playback target <select id="playback"><option value="60">60 steps/s</option><option value="120">120 steps/s</option><option value="240" selected>240 steps/s</option><option value="480">480 steps/s</option></select></label>
       <p id="rates">Measuring render and simulation rates…</p>
       <p id="response-status" class="chase">Reading membrane signals…</p>
-      <p class="chase"><b>Signal response:</b> directional memory smooths membrane readings over 24 model steps. A slower 180-step concentration memory adapts the response; its transient activity modulates the hunter's existing actin assembly and rear turnover by at most 35%. These are effective hypotheses, not identified molecules. <a href="?response=instant">Instant-response ablation</a> · <a href="?response=memory">Memory-only ablation</a> · <a href="?response=coupled">Coupled model</a>.</p>
+      <p class="chase"><b>Signal response:</b> GPU tip histories and the left/right comparison integrate over 24 model steps; a slower 180-step concentration memory adapts assembly/clearance coupling within ±35%. Missing tips contribute no new direction; previous decision memory decays. These are chosen effective rules, not identified molecules. The earlier whole-membrane model remains available: <a href="?sensors=legacy&amp;response=instant">Instantaneous</a> · <a href="?sensors=legacy&amp;response=memory">Memory only</a> · <a href="?sensors=legacy&amp;response=coupled">Coupled</a>.</p>
       <p class="prey"><b>Digestion:</b> after capture, prey filament assembly is switched off and bond-breaking is increased, so its network disassembles. Its membrane and area then shrink, area is transferred to the hunter, and the enclosing membrane is recycled. The timing, shrinkage and transfer are imposed rules, not simulated lysosomal chemistry.</p>
-      <p class="chase"><b>Simulated:</b> each cell's membrane, its actin network and the forces between them; the two scents, which are released at membranes, spread, fade and cannot pass through cells; and what each cell reads of them around its own membrane. Nobody is told where anybody is. The hunter's nucleus is tied to its network by links that shorten, as its motor links do, and that is what carries it along. How many such links there are and how hard they pull is our choice.</p>
+      <p class="chase"><b>Simulated:</b> membranes, finite actin pools and networks, bundle growth/retraction, cortical motor links, and the two molecular fields. The hunter samples exposed caps at actual bundle endpoints; prey retains membrane sensing. Neither sensory decision is told the other's position. The hunter's rigid nucleus remains linked to its network. The coarse receptor offset beyond the excluded cell interior, feedback strengths, times, and force laws are chosen toy-model closures, not biological validation.</p>
       <p class="chase"><b>Imposed:</b> the response times, response-to-polarity rule and assembly coupling (not a molecular signalling network); that the small cell stops running once about a third of it is wrapped; that resting cells have no network, keep round and give way when pushed; the stiff disc that stands for a nucleus; extra membrane for a cell that holds a prey; the joining of the two lips into a closed pocket; and the breakdown that begins inside it, where what is left is kept a round droplet. Also set by us: a running cell turns along what it leans on; the wall of the dish stops the hunter later than the others, so that a cup can close on a prey at the wall; where and when the next prey enters; and that the hunter slowly uses up what it ate. Everything is 2D mechanics with uncalibrated time, not microscopy.</p>
       <p class="chase">Space pauses. Computation pauses when this tab is hidden.</p>
       <p class="hunt"><b>Simulated:</b> each cell's membrane, its actin network and the forces between them, for prey and predator alike. A prey is the same model at a smaller size (a warmer grey tint). Each nucleus is tied to its cell's network by links that shorten, as motor links do; how many there are and how hard they pull is our choice.</p>
