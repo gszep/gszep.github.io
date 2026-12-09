@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dendritic cells · reference microscopy</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.55 system-ui,sans-serif; background:#111516; color:#e6ece9; }
+    body { margin:0 auto; max-width:900px; padding:24px 18px 60px; }
+    h1 { font-size:clamp(26px,5vw,40px); line-height:1.15; }
+    h2 { margin-top:36px; font-size:22px; }
+    a { color:#9adccc; overflow-wrap:anywhere; }
+    p { max-width:72ch; }
+    video { display:block; width:100%; max-height:65vh; background:#000; border-radius:4px; }
+    .meta { color:#b3beb9; font-size:14px; }
+    li { margin:12px 0; }
+    button { font:inherit; padding:8px 14px; min-height:44px; border:1px solid #6c8980; border-radius:5px; background:#253a33; color:inherit; }
+    .speeds { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+    footer { border-top:1px solid #3a4541; margin-top:40px; padding-top:16px; }
+  </style>
+</head>
+<body>
+  <a href="../">← Simulation</a>
+  <h1>Dendritic cells, through the microscope</h1>
+  <p>Real experimental footage for comparing cell dynamics with the simulation. Start with the changing distribution of myosin, the irregular front and the alternation between movement and local retraction. These are time-lapse recordings, not real-time playback.</p>
+  <h2>1. Myosin redistribution during migration</h2>
+  <video controls playsinline preload="metadata" poster="myosin-poster.jpg" aria-label="Experimental myosin IIA-GFP dynamics in immature dendritic cells">
+    <source src="myosin-dynamics.mp4" type="video/mp4">
+    <a href="myosin-dynamics.mp4">Download the video</a>
+  </video>
+  <div class="speeds"><button data-rate=".25">¼× playback</button><button data-rate=".5">½× playback</button><button data-rate="1">Original playback</button></div>
+  <p>Myosin IIA–GFP in wild-type, invariant-chain-deficient and cathepsin-S-deficient immature dendritic cells moving in microchannels. Compare where the fluorescent signal accumulates with changes in cell motion.</p>
+  <p class="meta">Chabaud et al. (2015), Supplementary Movie 1. Epifluorescence; 20× objective; one acquired frame every 30 seconds. The paper links frontward myosin enrichment with slower migration. <a href="https://www.nature.com/articles/ncomms8526#MOESM1611">Publisher caption and original MOV</a>.</p>
+  <h2>2. Cell-front dynamics at higher resolution</h2>
+  <video controls playsinline preload="metadata" poster="front-poster.jpg" aria-label="Experimental cell-front myosin dynamics in immature dendritic cells">
+    <source src="front-dynamics.mp4" type="video/mp4">
+    <a href="front-dynamics.mp4">Download the video</a>
+  </video>
+  <div class="speeds"><button data-rate=".25">¼× playback</button><button data-rate=".5">½× playback</button><button data-rate="1">Original playback</button></div>
+  <p>Watch the cell front and the movement of internal compartments alongside the myosin channel. This is a reference for changing internal organization, rather than a smooth outline moving along a prescribed path.</p>
+  <p class="meta">Chabaud et al. (2015), Supplementary Movie 4. Wild-type and invariant-chain-deficient immature dendritic cells; myosin IIA–GFP; spinning-disc microscopy; 60× objective; middle plane; one acquired frame every 10 seconds. <a href="https://www.nature.com/articles/ncomms8526#MOESM1614">Publisher caption and original MOV</a>.</p>
+  <h2>3. Exploring alternatives and committing to a path</h2>
+  <p>These publisher-hosted movies show migrating dendritic cells in collagen and confined channels. They complement the immature-cell recordings above; the experimental conditions are different.</p>
+  <ul>
+    <li><a href="https://www.nature.com/articles/s41586-019-1087-5#MOESM4">Video 3: choosing among differently sized passages</a>. Look for several competing protrusions, nuclear passage and retraction of the unused branches. <a href="https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-019-1087-5/MediaObjects/41586_2019_1087_MOESM4_ESM.mov">Original MOV</a>.</li>
+    <li><a href="https://www.nature.com/articles/s41586-019-1087-5#MOESM10">Video 9: microtubule dynamics at a left/right junction</a>. Nuclear staining and EB3–mCherry reveal internal organization during pathfinding. <a href="https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-019-1087-5/MediaObjects/41586_2019_1087_MOESM10_ESM.mov">Original MOV</a>.</li>
+  </ul>
+  <p class="meta">Renkawitz et al., <em>Nature</em> (2019), “Nuclear positioning facilitates amoeboid migration along the path of least resistance,” doi:10.1038/s41586-019-1087-5. MOV compatibility depends on the browser. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7217284/">Open author manuscript and movie list</a>.</p>
+  <h2>What this changes about the target</h2>
+  <p>We should compare protrusion lifetimes, front/back intensity, retraction timing, nuclear displacement and turning—not just average speed or a resemblance in a still image. Broad protrusions in these recordings should not all be called filopodia. The current simulation’s tip-only chemical sensing remains a simplified hypothesis, not a complete account of dendritic-cell decisions.</p>
+  <footer class="meta">
+    <p>Embedded footage: Mélanie Chabaud, Mélina L. Heuzé, Marine Bretou and colleagues, “Cell migration and antigen capture are antagonistic processes coupled by myosin II in dendritic cells,” <em>Nature Communications</em> 6, 7526 (2015), <a href="https://doi.org/10.1038/ncomms8526">doi:10.1038/ncomms8526</a>. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Converted from the publisher’s MOV files to H.264 MP4 for browser compatibility; no cropping, generated frames, recolouring or timing changes. Odd image dimensions were padded by one pixel where needed. Posters are individual frames. Original experimental annotations are retained. The 2019 footage is linked at its source, not republished here.</p>
+    <p>The recordings are experimental references. The simulation is not fitted to them, and its fluorescence-style and transmitted-light views are simplified observation models, not calibrated microscope reconstructions.</p>
+  </footer>
+  <script>
+    document.querySelectorAll('[data-rate]').forEach(button => button.addEventListener('click', () => {
+      const video = button.parentElement.previousElementSibling;
+      video.playbackRate = Number(button.dataset.rate);
+    }));
+  </script>
+</body>
+</html>
