@@ -48,13 +48,15 @@ fn levelAt(bulk:f32,normalY:f32)->f32{
 @compute @workgroup_size(1) fn advance(){
   let area=3.14159265*f.tube.y*f.tube.y;
   let acceleration=length(f.gravity.xyz);
-  let g=normalize(f.gravity.xyz);
+  // Effective gravity may briefly vanish during a shove; never normalize zero.
+  let g=select(vec3f(0,1,0),f.gravity.xyz/max(acceleration,.0001),acceleration>.0001);
   let equilibrium=atan2(-g.x,g.y);
   let side=atan2(g.z,length(g.xy));
   if(f.control.z>.5){
     s[0]=vec4f(0,1,0,.29);s[1]=vec4f(1.6,0,0,0);
     s[2]=vec4f(equilibrium,0,side,0);s[3]=vec4f(0);s[4]=vec4f(0);s[5]=vec4f(0);
     if(f.control.w>.5){s[1].y=f.tube.w;s[1].x-=area*f.tube.w;}
+    s[0]=vec4f(g,levelAt(s[1].x,g.y));
   }
   s[2].y+=f.control.y;
   s[4]+=f.control.y*vec4f(.12,-.04,.07,.035);

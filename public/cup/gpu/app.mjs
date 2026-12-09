@@ -49,7 +49,7 @@ async function start(){
   }
   const scene=await pipeline('screen','shade'),tube=await pipeline('tubeVertex','tubeShade',true);
   const sb=bindings(scene),tb=bindings(tube);
-  let tilt=0,target=0,yaw=-.22,drag=null,impulse=0,reset=true,primed=false;
+  let tilt=0,target=0,yaw=-.22,drag=null,impulse=0,reset=true,primed=false,testUp=null;
   let lastTap=-Infinity,tapX=0,tapY=0;
   function move(dx,dy){target+=dx*Math.PI/Math.min(canvas.clientWidth,canvas.clientHeight);yaw+=dy*.009;}
   canvas.onpointerdown=e=>{
@@ -79,7 +79,7 @@ async function start(){
   const params=new Float32Array(24);
   function render(elapsed){
     tilt+=(target-tilt)*(1-Math.exp(-18*elapsed));
-    const up=gravity(yaw),c=Math.cos(tilt),s=Math.sin(tilt);
+    const up=testUp??gravity(yaw),c=Math.cos(tilt),s=Math.sin(tilt);
     const width=canvas.clientWidth,height=canvas.clientHeight;
     const dpr=Math.min(devicePixelRatio,1.5,900/Math.max(width,height))*resolution;
     const w=Math.max(1,Math.round(width*dpr)),h=Math.max(1,Math.round(height*dpr));
@@ -133,6 +133,7 @@ async function start(){
       target=angle;if(options.reset){reset=true;tilt=angle;carry=0;}
       if(options.primed!==undefined)primed=options.primed;
       if(options.boreRadius!==undefined)design.boreRadius=options.boreRadius;
+      if(options.up!==undefined)testUp=options.up;
       if(options.impulse)impulse=options.impulse;
       const dt=options.dt??1/60;
       for(let time=0;time<seconds-1e-8;time+=dt){render(Math.min(dt,seconds-time));await gpu.queue.onSubmittedWorkDone();}
