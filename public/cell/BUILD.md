@@ -1,56 +1,66 @@
-# Cell demo publication — 9 December 2026
+# Sensory filopodia and contractile cortex — 9 December 2026
 
 Source: `alife-institute/webgpu_collab_stringed_entities`,
-branch `feat/whole-cell-discovery`,
-revision `87560c6836d3083b59b2c5302e6192416e5bcaa0`.
-`build.json` records the source revision, defaults and bundle SHA-256s.
+branch `feat/sensory-filopodia-cortex`. Exact source revision, defaults and all
+JavaScript SHA-256s are in `build.json`.
 
-The default remains one hunter and one visible prey, without bystanders. Two
-additional prey slots enter later or by touch. Teal shows simulated hunter actin
-density, violet the rigid nucleus, amber the prey. Colours and fine grain are
-diagnostic illustrations, not microscopy or additional simulated organelles.
-The phone follow view is closer. Explore contains the legend explanation,
-response readout, playback targets, achieved steps/s and completed-render FPS.
+## What the default does
 
-The existing physical network is coupled to an effective sensing-response model:
-24-step directional/concentration memory, 180-step concentration adaptation, and
-bounded modulation of hunter assembly and rear turnover. These are explicit
-mechanistic hypotheses, not measured biological constants or molecular signalling.
-`?response=instant` removes the response; `?response=memory` removes its assembly
-coupling; `?response=coupled` is the default. The source retains executable
-candidates and trajectories from a bounded three-candidate, two-seed comparison
-inspired by AutoSim, not its full automated search.
+One hunter and one visible prey remain, without bystanders. The hunter's two
+finite-pool actin bundles grow and retract as **chemical sensors only**. Their
+actual world-space ends sample the existing molecular field; a coarse exposed-cap
+offset clears the field's excluded cell interior. Integrated local differences
+drive left/right polarity and assembly. There is no target-aimed reach, tip
+tether or prey adhesion along their shafts, even if `reach=1` is requested.
+Steric contact and forces on the hunter's own membrane remain.
 
-All six 2,400-step candidate runs captured prey with no runtime errors, fatal
-faults or retained contact residuals. Mean capture steps were 1920 (instant),
-1692 (memory), 1710 (coupled). Memory alone was slightly earlier than coupling;
-this does not identify a uniquely correct mechanism or prove biological realism.
-See source `docs/WHOLE-CELL-DISCOVERY.md` for metrics and limitations.
+Gold marks actual sensor endpoints; coral marks regulated cortical activity.
+Teal actin density, violet nucleus and amber prey retain their meanings.
+Fine grain remains an illustration, not additional organelles.
 
-Playback targets 240 steps/s, subject to device capacity. Up to eight unchanged
-numerical steps are batched per render. Numerical time remains uncalibrated.
-Mobile backing resolution and halo sampling cost are reduced without changing
-actin count, mechanics resolution or solver iterations. Targets of 60/120/240/480
-steps/s are available in Explore; actual throughput is shown separately.
+The hunter's existing myosin slots now recruit cortical actin and respond to
+local actin density and membrane extension. The existing equal/opposite motor
+forces and actin–membrane attachments are reused, not supplemented with a
+second ring-contraction force. New sensing, response and cortical state remain
+GPU-resident. The pre-existing small CPU molecular-field solver is retained and
+documented, not misrepresented as GPU code.
 
-Digestion switches off prey filament assembly and increases bond breaking;
-the network disassembles in the model. Subsequent area shrinkage, transfer to
-the hunter and membrane recycling remain imposed rules, not lysosomal chemistry.
-Other imposed closures, including rigid nuclei and geometric scission, remain
-described in Explore and source `docs/PHAGOCYTOSIS.md`.
+Explore offers tip/base/off sensing and cortex-off controls.
+`?sensors=legacy` retains the previous membrane-sensing model.
+`?feedback=0` removes strain-dependent cortical recruitment;
+`?filopodia=0` disables bundle generation.
 
-WebGPU must be available. Unsupported browsers show a clear notice; there is no
-server-side simulation fallback. Browser/GPU tests use a phone-sized desktop
-Chrome/Metal viewport, not a physical phone.
+## Evidence and limits
 
-## Publication process
+Ten GPU causal cases passed: uniform fields, left/right and rotated cues,
+base-site/sensing-off/cortex-off/feedback-off controls, finite-pool growth and
+retraction, and a natural-field run. Concentrations match the analytic test
+fields at actual reported sample points. An initially discovered regrowth
+filter-age bias was fixed and its failed receipt retained.
 
-Build source, copy every `dist/*.bundle.js`, `colony.html` as `index.html`, and
-`single.html`. Preserve `migration/` and all unrelated site assets. Do not edit
-generated simulation code here. Stage and check first; promote only this cell
-asset change to a branch based on current production, not all staging content.
-Source feature branches remain separate from publication.
+The contact-kernel fixture had zero sensory-sleeve attraction while preserving
+repulsion. Cortical motor force sums were zero; cortex-off removed those forces.
+The 3,600-step natural release completed with no runtime errors, fatal faults or
+retained residuals, but did not capture prey during that window. Capture speed
+is not the correctness objective. One direct natural-field diagnostic in the
+causal suite recorded a transient crossing bond; later samples were zero.
 
-Earlier layouts remain explicit choices: `?prey=0` for ten cells,
-`?layout=pairs&prey=8&predators=6` for six cups, `?resting=9` for bystanders.
-`single.html` retains the higher-detail single-cell demo.
+The final 390×844/DPR-2 desktop-headless comparison measured 16.34 → 19.32
+fixed steps/s, while rendering stayed around 5 FPS. Improved scheduling uses
+completed-render cadence, unnecessary cup readbacks are skipped, and motor
+recruitment avoids repeated spatial scans. Numerical step and solver iteration
+counts are unchanged. These are not physical-phone performance guarantees.
+
+This is a chosen coarse 2D model, not validated filopodial signalling, a
+molecular cortex or a calibrated biological whole cell. The primary-source
+rationale, full results, exemptions and CPU/GPU boundary are in source
+`docs/SENSORY-CORTEX.md`. Existing geometric capture and imposed digestion
+bookkeeping remain separate mechanisms.
+
+## Publication
+
+Build the source; copy all `dist/*.bundle.js`, `colony.html` as `index.html`,
+and `single.html`. Preserve `migration/` and unrelated site assets. Stage and
+check, then promote only cell assets on current production. Never modify
+generated simulation code here. WebGPU is required; unsupported devices get
+an explicit notice, not a server-side fallback.
