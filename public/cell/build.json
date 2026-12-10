@@ -1,9 +1,9 @@
 {
   "kind": "experimental live WebGPU simulation",
-  "sourceRevision": "34b515ba88097d3b986e8fd50ebea0a7e367ec24",
+  "sourceRevision": "2b9fdd20ef25a2ee589c0b6a0c45de3943f77a79",
   "mechanicalBaseRevision": "036d8f0",
-  "buildID": "2956d1b718bbb76bb215",
-  "bundleSha256": "1edb1871e003e6170db2144a31f69df764b506acb4b71b53545374ebd0c896eb",
+  "buildID": "082367972bfb0ae89773",
+  "bundleSha256": "09b7b2730b49f43437ca1b25f1651faee394cba51a9230fa371cac039fa47508",
   "recordedPlayback": false,
   "fullUptakeValidated": false,
   "fullClearanceCycleVerified": false,
@@ -12,5 +12,5 @@
   "targetPolicy": "One extracellular prey on start and restart; no second target before verified clearance.",
   "exploreCue": "one external field; actual spatial arrival clears it",
   "cohortCue": "persistent shared external field; existing GPU response fed by physical membrane-base samples",
-  "palette": "Green linked actin, crisp red membrane links and sharp blue-violet nuclear polygon with faint peripheral emission."
+  "palette": "Tone-limited fluorescence overlap, green age-modulated actin links, red cortex, sharp shaded blue-violet nuclei."
 }
