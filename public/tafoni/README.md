@@ -136,17 +136,25 @@ the rock stays in view when the frame is not three by four, 0 to 1), `yaw`,
 `pitch`, `zoom`, `moisture`, `wind`, `bedding`, `water`, `steps` (a head
 start), `n` (grid width), `lang`, `still`. Lab only: `fill`, `gradient`.
 
-A page of the same site can steer it while it runs, and is told what happens:
+The embedding page can steer it while it runs, and is told what happens:
 
-    frame.contentWindow.postMessage({ tafoni: { until: 0.4, pace: 60 } }, location.origin)
+    frame.contentWindow.postMessage({ tafoni: { until: 0.4, pace: 60 } }, 'https://staging.gszep.com')
     // accepted keys: pace, until, paused, moisture, wind, bedding, gradient,
     // water, yaw, pitch, zoom, x, y, reset
-    addEventListener('message', e => e.data?.tafoni?.state)
-    // 'ready', 'done', 'lost', 'still' or 'unsupported'
+    addEventListener('message', e => {
+      if (e.source !== frame.contentWindow || e.origin !== 'https://staging.gszep.com') return;
+      e.data.tafoni.state    // 'ready', 'done', 'lost', 'still' or 'unsupported'
+      e.data.tafoni.version  // the release, for example '20261210-5'
+    })
 
-Messages from any other origin, or from anything but the embedding page, are
-ignored, and nothing is posted to other origins. A page elsewhere can still
-embed the frame and set it up by address.
+The frame takes messages only from the page it is embedded in, at one
+origin, and posts only to that origin. It knows the origin at once on the
+same site and in browsers that list a frame's ancestors (Chromium, Safari);
+elsewhere it learns it from the embedding page's first message, so that page
+should send one, even an empty `{ tafoni: {} }`, once the frame has loaded.
+Requests that arrive before the rock is ready are kept and applied. Nothing
+about the embedding page is sent anywhere: the frame only reports its own
+state.
 
 The rock cannot un-weather, so lowering `until` only holds it where it is.
 Tying `until` to scroll position makes the rock weather as the page is read.
@@ -232,10 +240,12 @@ other work at the time, so timings are rough:
   647 x 1400. All 7 000 steps ran from a fixed seed; the result was compared
   by eye with the photograph.
 - Lab at 128 wide: about 2 ms per step when the machine was quiet.
-- Embedded in a page of the same origin: clear background, `until` held and
-  released by message, pause by message, the still shown with reduced
-  motion and without WebGPU. Pausing when scrolled out of view was checked
-  before messages were limited to the same origin, and not again since.
+- Embedded in a page of another origin and of the same origin (Chromium):
+  clear background, fixed camera, `until` held and released by message,
+  pause by message, pause when scrolled out of view, the still shown with
+  reduced motion and without WebGPU, and messages from a window other than
+  the embedding page ignored. Learning the origin from the first message, as
+  needed in Firefox, was not exercised.
 - Story and lab pages at 390 x 844 with touch emulation.
 
 Not verified: frame rate, heat or battery use on a physical phone, and Safari.

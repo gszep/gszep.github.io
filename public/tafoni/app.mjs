@@ -11,6 +11,27 @@ const lab = query.has('lab'), story = !lab;
 // view set by the address or by messages from that page.
 const embed = query.has('embed');
 const host = embed && parent !== window ? parent : null;
+// The embedding page's origin is known at once on this same site, or where
+// the browser lists ancestors; otherwise it is learned from that page's first
+// message. Messages are taken only from that page at that origin, and
+// nothing is posted until the origin is known, and then only to it.
+const version = new URLSearchParams(assetVersion).get('rev');
+let hostOrigin = null, lastWord = null;
+if (host) { try { hostOrigin = parent.location.origin; } catch { hostOrigin = location.ancestorOrigins?.[0] ?? null; } }
+if (hostOrigin === 'null') hostOrigin = null;
+function say(word) {
+  lastWord = word;
+  if (host && hostOrigin) host.postMessage({ tafoni: { version, ...word } }, hostOrigin);
+}
+function heard(e) {
+  if (e.source !== host || e.origin === 'null') return null;
+  if (!hostOrigin) { hostOrigin = e.origin; if (lastWord) say(lastWord); }
+  return e.origin === hostOrigin ? e.data?.tafoni ?? null : null;
+}
+// Requests that arrive before the rock is ready wait here.
+const inbox = [];
+let deliver = ask => inbox.push(ask);
+if (host) addEventListener('message', e => { const ask = heard(e); if (ask) deliver(ask); });
 const given = (name, fallback, least, most) => {
   const value = Number(query.get(name));
   return query.has(name) && Number.isFinite(value) ? Math.min(most, Math.max(least, value)) : fallback;
@@ -73,7 +94,7 @@ function rest(state) {
   still.src = './still.webp' + assetVersion;
   still.hidden = false;
   canvas.hidden = true;
-  host?.postMessage({ tafoni: { state } }, location.origin);
+  say({ state });
 }
 
 // Slider positions; everything the shaders need is derived in physics().
@@ -410,12 +431,8 @@ async function start() {
 
   // The embedding page may steer the rock: { tafoni: { pace, until, paused,
   // moisture, wind, bedding, gradient, water, yaw, pitch, zoom, x, y, reset } }.
-  // Messages are exchanged only with a page of this same site.
-  const tell = state => host?.postMessage(
-    { tafoni: { state, stepCount, progress: story ? Math.min(1, stepCount / tale.steps) : null } }, location.origin);
-  if (host) addEventListener('message', e => {
-    const ask = e.source === host && e.origin === location.origin && e.data?.tafoni;
-    if (!ask) return;
+  const tell = state => say({ state, stepCount, progress: story ? Math.min(1, stepCount / tale.steps) : null });
+  const obey = ask => {
     const asked = (name, least, most) => {
       const value = Number(ask[name]);
       return ask[name] != null && Number.isFinite(value) ? Math.min(most, Math.max(least, value)) : undefined;
@@ -432,7 +449,7 @@ async function start() {
     if (ask.gradient != null) controls.gradient = Boolean(ask.gradient);
     if (ask.water != null) view.water = Boolean(ask.water);
     if (ask.reset != null) reset(Number(ask.reset) > 0 ? Number(ask.reset) : undefined);
-  });
+  };
 
   // Time a plain block to learn how many voxels this GPU updates per
   // millisecond; only a clearly faster GPU is given the larger rock.
@@ -529,6 +546,8 @@ async function start() {
   gpu.addEventListener('uncapturederror', e => { console.error(e.error); stop(words.lost); });
 
   reset(seed);
+  inbox.splice(0).forEach(obey);
+  deliver = obey;
   panel.hidden = caption.hidden = embed || story;
   corner.hidden = embed || lab;
   if (!diagnostic) { requestAnimationFrame(frame); return; }
@@ -624,5 +643,5 @@ if (story && (quiet || query.has('still'))) rest('still');
 else start().catch(error => {
   console.error(error);
   notice.textContent = words.needsGpu;
-  if (story) rest('unsupported'); else host?.postMessage({ tafoni: { state: 'unsupported' } }, location.origin);
+  if (story) rest('unsupported'); else say({ state: 'unsupported' });
 });
