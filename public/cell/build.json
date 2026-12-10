@@ -1,9 +1,9 @@
 {
   "kind": "experimental live WebGPU simulation",
-  "sourceRevision": "fbdfc6b87b27452dd03840688cb0b1c6196f0138",
+  "sourceRevision": "34b515ba88097d3b986e8fd50ebea0a7e367ec24",
   "mechanicalBaseRevision": "036d8f0",
-  "buildID": "fc269825a9e90f171262",
-  "bundleSha256": "4cfde6edcabf2accbfedcc1cf59ad17e909bedb10a3bc259a95d2a2eaba5c1bf",
+  "buildID": "2956d1b718bbb76bb215",
+  "bundleSha256": "1edb1871e003e6170db2144a31f69df764b506acb4b71b53545374ebd0c896eb",
   "recordedPlayback": false,
   "fullUptakeValidated": false,
   "fullClearanceCycleVerified": false,
@@ -12,5 +12,5 @@
   "targetPolicy": "One extracellular prey on start and restart; no second target before verified clearance.",
   "exploreCue": "one external field; actual spatial arrival clears it",
   "cohortCue": "persistent shared external field; existing GPU response fed by physical membrane-base samples",
-  "palette": "Green linked actin, crisp red membrane links, blue-violet nuclear mask."
+  "palette": "Green linked actin, crisp red membrane links and sharp blue-violet nuclear polygon with faint peripheral emission."
 }
