@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Experimental live cell simulation</title>
   <link rel="icon" href="data:," />
   <style>
@@ -14,8 +14,8 @@
     #instrument-bar { flex:0 0 auto; padding:0 max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); background:#080c10; }
     body.loading #stage::after { content:""; position:absolute; left:50%; top:50%; width:18px; height:18px; border:2px solid #35515a; border-top-color:#9ee8d6; border-radius:50%; animation:loading 1s linear infinite; pointer-events:none; }
     @keyframes loading { to { transform:rotate(360deg); } }
-    #assay-switcher[data-feedback=blocked] button[aria-selected=true] { box-shadow:inset 0 0 0 2px #ba9252; }
-    #assay-switcher[data-feedback=placed] button[aria-selected=true],#assay-switcher[data-feedback=cue] button[aria-selected=true] { box-shadow:inset 0 0 0 2px #9ee8d6; }
+    #transport { position:absolute; z-index:2; top:max(8px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); display:flex; gap:6px; }
+    #transport button { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:#112028cc; font:20px system-ui,sans-serif; }
     .observation-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     #assay-switcher { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin-top:8px; }
     #assay-switcher button { min-height:44px; font-size:12px; padding:8px 3px; }
@@ -51,15 +51,18 @@
     @media(max-width:370px) { .observation-controls label { grid-template-columns:1fr; gap:2px; } select,button { font-size:12px; } }
     @media(max-height:500px) { #stage{min-height:80px} #instrument{max-height:12dvh} #status{max-height:12dvh} }
   </style>
-<script defer src="releases/c2834d44a69b6ef1b2fa/runtime.bundle.js?c2834d44a69b6ef1b2fa"></script><script defer src="releases/c2834d44a69b6ef1b2fa/colony.bundle.js?c2834d44a69b6ef1b2fa"></script></head>
+<script defer src="releases/6052aabd93fc118f66b1/runtime.bundle.js?6052aabd93fc118f66b1"></script><script defer src="releases/6052aabd93fc118f66b1/colony.bundle.js?6052aabd93fc118f66b1"></script></head>
 <body class="loading">
+  <div id="transport" role="group" aria-label="Simulation playback">
+    <button type="button" id="pause" disabled aria-label="Pause">Ⅱ</button>
+    <button type="button" id="restart" aria-label="Restart assay">↻</button>
+  </div>
   <main id="stage" aria-label="Synthetic microscope image, without annotations"></main>
   <footer id="instrument-bar" aria-label="Instrument controls outside the image">
     <div hidden id="legacy-controls">
     <p id="live-notice"><strong>LIVE · experimental</strong> · Safeguard failures stop the model; Restart resets it.</p>
     <p id="assay-description">Preparing the selected assay…</p>
     <nav class="actions" aria-label="Simulation">
-      <button id="pause" disabled>Pause</button><button id="restart">Restart</button>
       <button id="fluorescence-toggle" disabled>DIC view</button>
       <button id="panel-toggle" aria-expanded="false" aria-controls="instrument">Advanced</button>
     </nav>

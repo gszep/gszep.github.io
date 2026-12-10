@@ -1,14 +1,14 @@
 {
   "kind": "experimental live WebGPU simulation",
-  "sourceRevision": "f2fd9ceacfb1e19831b254a30c18c5714d49225a",
+  "sourceRevision": "4218963",
   "mechanicalBaseRevision": "036d8f0",
-  "buildID": "c2834d44a69b6ef1b2fa",
-  "bundleSha256": "ef548815325595abb0b45c0c7f401f01d4950f11a73f610ebd641415e1af7eee",
+  "buildID": "6052aabd93fc118f66b1",
+  "bundleSha256": "3f7a2995d420040103bbd83da981db8fe7ed9f65f54c556c66e640788aeb2476",
   "recordedPlayback": false,
   "fullUptakeValidated": false,
   "fullClearanceCycleVerified": false,
   "inputSignalingChanged": true,
-  "interface": "canvas and three bottom tabs; compact actual failure indicator only",
+  "interface": "Two top playback icons and three bottom assay tabs; fixed composite fluorescence",
   "targetPolicy": "one passive particle; valid extracellular tap placement; engine phase3 plus strict successful clearance checkpoint before reuse",
   "exploreCue": "one external field; actual spatial arrival clears it",
   "cohortCue": "persistent shared external field; existing GPU response fed by physical membrane-base samples"
