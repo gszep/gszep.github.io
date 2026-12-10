@@ -121,7 +121,7 @@ const tale = { steps: 7000, contrast: 3.5, hollow: 0.22, surface: 5, salt: 0.003
 function physics(progress) {
   const seep = story ? 1 - ease(0.85, 1, progress) : 1;
   return {
-    reach: 0.06 + 1.1 * ease(0, 0.75, progress) ** 1.3,
+    reach: 0.06 + 1.1 * ease(0, 0.9, progress) ** 1.3,
     ending: story ? ease(0.82, 1, progress) : 0,
     supply: 0.0005 * 16 ** controls.moisture * seep,
     recovery: 0.002 * 16 ** controls.wind,
@@ -158,9 +158,9 @@ async function start() {
     return texture;
   }
   const blank = () => gpu.createTexture({ size: [2, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING });
-  const [simulation, drawing, maps, pictures] = await Promise.all([
+  const [simulation, drawing, maps, pictures, grain] = await Promise.all([
     shader('./sim.wgsl'), shader('./draw.wgsl'),
-    story ? picture('./guide.png') : blank(), story ? picture('./rock.webp') : blank(),
+    story ? picture('./guide.png') : blank(), story ? picture('./rock.webp') : blank(), story ? picture('./grain.png') : blank(),
   ]);
 
   const paramBuffer = gpu.createBuffer({ label: 'physics', size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -187,6 +187,8 @@ async function start() {
     { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } },
     { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: '2d' } },
     { binding: 4, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: '2d' } },
+    { binding: 5, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: '2d' } },
+    { binding: 6, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } },
   ] });
   const drawPipeline = await gpu.createRenderPipelineAsync({
     layout: gpu.createPipelineLayout({ bindGroupLayouts: [drawLayout] }),
@@ -194,6 +196,7 @@ async function start() {
     fragment: { module: drawing, entryPoint: 'shade', targets: [{ format }] },
   });
   const sampler = gpu.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+  const repeating = gpu.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat' });
 
   // The block of rock: two copies of each texture, read and written in turn.
   let grid, nx, ny, nz, field;
@@ -223,6 +226,8 @@ async function start() {
         { binding: 2, resource: sampler },
         { binding: 3, resource: pictures.createView() },
         { binding: 4, resource: maps.createView() },
+        { binding: 5, resource: grain.createView() },
+        { binding: 6, resource: repeating },
       ] })),
       workgroups: grid.map(n => Math.ceil(n / 4)),
       // Only the lab's scrolling block is ever read back, a layer at a time.

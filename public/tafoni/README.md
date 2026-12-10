@@ -4,7 +4,7 @@ A real-time 3D WebGPU simulation of the lace-like hollows ("honeycomb
 weathering", small tafoni) in the Hawkesbury Sandstone on the cliff path
 between Bondi and Tamarama. Served at `/tafoni/`. Plain ES module and WGSL,
 no build step: `index.html`, `app.mjs`, `sim.wgsl`, `draw.wgsl`, `guide.png`,
-`rock.webp`, `still.webp`.
+`rock.webp`, `grain.png`, `still.webp`.
 
 There are two rocks.
 
@@ -45,6 +45,14 @@ wears as its surface:
   with the clean face's colour carried smoothly across the hollows, the dark
   coating and the flank. This one is invented.
 
+`grain.png` is a swatch of the clean face's sandy texture with its broad
+shading taken out, made to repeat without a seam. A picture taken from the
+front cannot cover surfaces that face sideways, and the invented picture is
+smooth where it was made up; in both places this real grain is laid on
+instead, from three directions so that it wraps round the rock without
+smearing, read at two sizes and angles so that its repeat does not show, and
+lit from the sun's side so that it catches the light as the view turns.
+
 The rock starts wearing the second picture and turns, place by place, into
 the first: behind the advancing salt, and in each hollow as it is dug toward
 its floor; in the last fifth of the story whatever has not turned is turned.
@@ -62,8 +70,8 @@ conditions: salt reaches in from the seaward outline a little further as
 time goes on, and near the end the seep dries up, which brings the rock to
 rest. These are assumptions made to tell the story, not findings.
 
-What is published of the photograph: the rock, in `rock.webp` and in the
-still. The sea, the sky and everything else in it are not.
+What is published of the photograph: the rock, in `rock.webp`, `grain.png`
+and the still. The sea, the sky and everything else in it are not.
 
 ## The model
 
@@ -238,9 +246,11 @@ self-organisation framing; it was not read for this work.
 - One compute pass per step reads seven texels of state and one of rock;
   surface voxels of the story also read the guide maps.
 - The story's rock is first laid down by its distance from the face measured
-  across the slope, with lumps and grain in all three directions, so that the
-  steep flank is as smooth and irregular as the level face and nothing stands
-  as a straight-sided wall.
+  across the slope, with lumps and grain in all three directions and the
+  change from air to rock spread over two voxels, so that the steep flank is
+  as smooth and irregular as the level face, nothing stands as a
+  straight-sided wall and no layering shows. Its surface direction is taken
+  from a wider neighbourhood than the lab's for the same reason.
 - Random numbers in the renderer come from whole-number arithmetic, not from
   the sine trick, which leaves stripes on some phone GPUs.
 - Story grid: 144 x 192 x 64, or 192 x 256 x 84 when a short timing at

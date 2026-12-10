@@ -74,7 +74,7 @@ fn surfaceDepth(xy: vec2<f32>, seed: u32) -> f32 {
 }
 
 // The atlas holds two maps side by side. Left: hollow depth, coating, weathered.
-// Right: rounding toward the outline, distance from the outline, outline. The block's y runs
+// Right: rounding toward the outline, square root of distance from the outline, outline. The block's y runs
 // upward and the picture's downward.
 fn guide(xy: vec2<f32>, half: f32) -> vec3<f32> {
   let extent = vec2<f32>(textureDimensions(maps)) * vec2<f32>(0.5, 1.0);
@@ -92,7 +92,8 @@ fn guide(xy: vec2<f32>, half: f32) -> vec3<f32> {
 // the block. Nothing is left standing as a straight-sided wall.
 fn faceDepth(xy: vec2<f32>) -> f32 {
   let wide = f32(P.size.x);
-  let inward = guide(xy, 1.0).y * 0.75 * wide;
+  let far = guide(xy, 1.0).y;
+  let inward = far * far * 0.75 * wide;
   let t = 1.0 - clamp(inward / (0.17 * wide), 0.0, 1.0);
   return P.rock.z + (f32(P.size.z) - P.rock.z + 2.0) * (1.0 - sqrt(max(1.0 - t * t, 0.0)));
 }
@@ -116,7 +117,9 @@ fn init(@builtin(global_invocation_id) id: vec3<u32>) {
     let steep = length(lean);
     let lumps = 2.6 * (noise(q / 9.0, seed + 31u) - 0.5) + 1.5 * (noise(q / 3.7, seed + 32u) - 0.5) + 0.7 * (noise(q / 1.6, seed + 33u) - 0.5);
     let within = (q.z - face) / sqrt(1.0 + steep * steep) + lumps * mix(0.25, 0.8, smoothstep(0.1, 1.5, steep));
-    cover = clamp(within + 0.5, 0.0, 1.0) * smoothstep(0.35, 0.65, guide(q.xy, 1.0).z);
+    // The change from air to rock is spread over a little more than two
+    // voxels, which lets the drawn surface sit smoothly between them.
+    cover = clamp(within / 2.2 + 0.5, 0.0, 1.0) * smoothstep(0.35, 0.65, guide(q.xy, 1.0).z);
     // Weak rock fills each hollow down to its floor; ribs, the smooth face
     // and everything beneath the floors are firm. The edge of the weak rock
     // wanders with depth, so hollows are not cut like holes with a punch.
@@ -226,7 +229,8 @@ fn step_(@builtin(global_invocation_id) id: vec3<u32>) {
   var suits = 1.0;
   if (P.guide.x > 0.5 && open > 0.5) {
     let here = vec2<f32>(id.xy) + 0.5;
-    salted = 1.0 - smoothstep(P.tale.x - 0.1, P.tale.x + 0.1, guide(here, 1.0).y);
+    let far = guide(here, 1.0).y;
+    salted = 1.0 - smoothstep(P.tale.x - 0.1, P.tale.x + 0.1, far * far);
     suits = guide(here, 0.0).y;
   }
   let after = clamp(moisture + P.water.w * flow + supply * moisture * (1.0 - moisture) - P.water.y * drying, 0.0, 1.0);

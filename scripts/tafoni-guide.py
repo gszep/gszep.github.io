@@ -1,8 +1,8 @@
 """Derive what /tafoni/ needs from the reference photograph.
 
-    uv run --with numpy --with pillow --with scipy scripts/tafoni-guide.py PHOTO public/tafoni/guide.png public/tafoni/rock.webp [PREVIEW]
+    uv run --with numpy --with pillow --with scipy scripts/tafoni-guide.py PHOTO public/tafoni/guide.png public/tafoni/rock.webp public/tafoni/grain.png [PREVIEW]
 
-Two files come out.
+Three files come out.
 
 guide.png is a small atlas of maps: the rock's outline, distance from that
 outline and how the face rounds away toward it, where the hollows are and how
@@ -13,14 +13,20 @@ rock.webp holds two pictures of the rock side by side, with the sea and sky
 painted over by the nearest rock. On the left, the rock as photographed. On
 the right, the same rock as it may have looked before it weathered: wherever
 there are hollows or coating, the clean face's colour is carried across.
+
+grain.png holds a swatch of the clean face's sandy texture with its broad
+shading taken out, so that only the grain is left, made to repeat without a
+seam. It is wrapped over surfaces that the photograph, taken from the front,
+cannot cover, and over the parts of the unweathered rock that had to be
+made up.
 """
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
-photo, out, pictures = sys.argv[1], sys.argv[2], sys.argv[3]
-preview = sys.argv[4] if len(sys.argv) > 4 else None
+photo, out, pictures, swatches = sys.argv[1:5]
+preview = sys.argv[5] if len(sys.argv) > 5 else None
 W, H = 288, 384
 
 def smoothstep(a, b, x):
@@ -128,10 +134,26 @@ Image.fromarray((np.clip(np.concatenate([after, before], axis=1), 0, 1) * 255).a
 
 atlas = np.zeros((H, 2 * W, 3), dtype=np.float32)
 atlas[:, :W] = np.dstack([depth, film, small(worn)])
-atlas[:, W:] = np.dstack([shape, np.clip(away / (0.75 * W), 0, 1), mask])
+# Distance from the outline is smoothed, so that the outline is a curve and
+# not a staircase, and stored as its square root, which keeps it fine-grained
+# close to the outline where the face turns away fastest.
+signed = nd.gaussian_filter(away - nd.distance_transform_edt(np.pad(~inside, 60, constant_values=False))[60:-60, 60:-60], 1.2)
+atlas[:, W:] = np.dstack([shape, np.sqrt(np.clip(signed / (0.75 * W), 0, 1)), np.clip(signed + 1, 0, 1)])
 Image.fromarray((np.clip(atlas, 0, 1) * 255).astype(np.uint8)).save(out, optimize=True)
 print('clean face luminance', round(float(clean), 3), 'hollow fraction', round(float((depth > 0.5).mean()), 3),
       'coated fraction', round(float((film > 0.5).mean()), 3), 'rock fraction', round(float(inside.mean()), 3))
+
+# The grain swatch: a square of the clean face, divided by its own blur so
+# that texture is left around a level of one half. To repeat without a seam it
+# is blended with itself shifted by half its size, the shifted copy taking
+# over toward the edges, and its contrast restored where the two overlap.
+left, top, size = 620, 440, 256
+patch = lum_full[top:top + size, left:left + size]
+grain = patch / np.maximum(nd.gaussian_filter(patch, 5), 0.02) - 1
+ramp = 1 - np.abs(np.arange(size) - size / 2 + 0.5) / (size / 2)
+own = np.minimum.outer(ramp, ramp)
+grain = (own * grain + (1 - own) * np.roll(grain, (size // 2, size // 2), (0, 1))) / np.sqrt(own ** 2 + (1 - own) ** 2)
+Image.fromarray((np.clip(0.5 + 0.5 * grain, 0, 1) * 255).astype(np.uint8)).save(swatches, optimize=True)
 
 if preview:
     sheet = np.concatenate([np.concatenate([lum, depth, film], axis=1), np.concatenate([rib * band, band, shape * mask], axis=1)], axis=0)
