@@ -396,7 +396,7 @@ async function start() {
   // Embedded, the camera is fixed, so that whatever the page lays over the rock stays put.
   const drift = !embed || query.has('sway');
   let head = 0, finished = false, visible = true;
-  let pace = fullPace, owed = 0, inFlight = 0, previous, slow = 0, fast = 0, frames = 0, active = true, drawn, told = false;
+  let pace = fullPace, owed = 0, inFlight = 0, previous, slow = 0, fast = 0, frames = 0, active = true, drawn, told = false, busy = true;
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);
 
   let paused = false;
@@ -489,8 +489,9 @@ async function start() {
     if (inFlight >= 2) return;
     const gap = Math.min(now - (previous ?? now - 16.7), 100);
     previous = now;
-    slow = gap > 34 ? slow + 1 : 0;
-    fast = gap < 20 ? fast + 1 : 0;
+    // Only frames that follow real work say anything about this device's speed.
+    slow = busy && gap > 34 ? slow + 1 : 0;
+    fast = busy && gap < 20 ? fast + 1 : 0;
     if (slow >= 8) {
       if (resolution > 0.7) resolution *= 0.85;
       else if (pace > 120) pace *= 0.8;
@@ -514,6 +515,7 @@ async function start() {
       steps += due;
     }
     advance(steps);
+    busy = steps > 0;
     if (steps) frames++;
     if (steps && frames % 12 === 0) sound().catch(() => {});
     glide += (scrolled - glide) * (1 - Math.exp(-gap / 700));
@@ -529,6 +531,7 @@ async function start() {
       sway.yaw.toFixed(4), sway.pitch.toFixed(4), canvas.clientWidth, canvas.clientHeight, panel.className, resolution].join();
     if (looking === drawn) return;
     drawn = looking;
+    busy = true;
     draw();
     inFlight++;
     gpu.queue.onSubmittedWorkDone().then(() => {

@@ -144,7 +144,7 @@ The embedding page can steer it while it runs, and is told what happens:
     addEventListener('message', e => {
       if (e.source !== frame.contentWindow || e.origin !== 'https://staging.gszep.com') return;
       e.data.tafoni.state    // 'ready', 'done', 'lost', 'still' or 'unsupported'
-      e.data.tafoni.version  // the release, for example '20261210-5'
+      e.data.tafoni.version  // the release, for example '20261210-6'
     })
 
 The frame takes messages only from the page it is embedded in, at one
