@@ -1,7 +1,7 @@
 """Render the still of the weathered rock that /tafoni/ shows without WebGPU or with reduced motion.
 
-    python -m http.server 8765 --bind 127.0.0.1 --directory public &
-    uv run --with playwright --with pillow scripts/tafoni-still.py http://127.0.0.1:8765/tafoni/ public/tafoni/still.webp
+    python3 scripts/tafoni-preview.py 8958 &
+    uv run --with playwright --with pillow scripts/tafoni-still.py http://127.0.0.1:8958/tafoni/ public/tafoni/still.webp
 
 Runs the whole story on its finest grid in headless Chromium with WebGPU,
 from a fixed seed, and saves the final frame with a clear background, three

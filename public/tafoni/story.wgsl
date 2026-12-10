@@ -15,6 +15,7 @@ struct Params {
   tale: vec4<f32>,   // how far salt has reached, how near the end, 1 to draw the sky, unused
   view: vec4<f32>,   // the part of the picture on screen: left, top, width, height (each 0 to 1)
   sun: vec4<f32>,    // direction toward the light (x right, y up, z into the rock), unused
+  frame: vec4<f32>,  // canvas width and height in pixels, seconds gone by, unused
 };
 
 @group(0) @binding(0) var<uniform> P: Params;
@@ -195,13 +196,64 @@ fn today(at: vec2<f32>) -> vec3<f32> {
   return textureSampleLevel(pictures, smooth_, vec2<f32>(0.5 * clamp(at.x, 0.002, 0.998), at.y), 0.0).rgb;
 }
 
+// A row of domes of uneven height, so many to a unit of length.
+fn domes(x: f32, many: f32, row: i32) -> f32 {
+  let f = fract(x * many) - 0.5;
+  let tall = 0.5 + 0.5 * dice(vec3<i32>(i32(floor(x * many)), row, 17));
+  return tall * sqrt(max(1.0 - 4.0 * f * f, 0.0));
+}
+
+// The top edge of the clouds in one row: nothing where there is no cloud,
+// and a heap of domes, rising toward its middle, where there is one.
+fn heaped(x: f32, row: i32) -> f32 {
+  let here = sqrt(smoothstep(0.5, 0.66, mottle(vec3<f32>(x * 0.55, f32(row) * 7.3, 0.0))));
+  let tops = max(domes(x, 2.6, row), max(domes(x + 0.37, 4.3, row + 50), 0.8 * domes(x + 0.71, 7.1, row + 90)));
+  return here * (0.25 + 0.75 * tops);
+}
+
+// The sky, laid down the way a woodblock print lays one: deep blue pressed
+// along the top and wiped off downward, paler and a little warm toward the
+// horizon, flat-bottomed clouds in two tones sailing slowly across it,
+// smaller and slower the further off they are, and the grain of the paper
+// over everything.
+fn heavens(uv: vec2<f32>, pixel: vec2<f32>) -> vec3<f32> {
+  let up = 1.0 - uv.y;
+  let wide = P.frame.x / P.frame.y;
+  var colour = mix(vec3<f32>(0.84, 0.92, 0.97), vec3<f32>(0.40, 0.67, 0.93), smoothstep(0.0, 0.62, up));
+  colour = mix(colour, vec3<f32>(0.14, 0.34, 0.70), 0.88 * smoothstep(0.5, 1.05, up));
+  colour = mix(colour, vec3<f32>(0.99, 0.94, 0.85), 0.45 * smoothstep(0.24, 0.0, up));
+  // The block's own grain shows in the wiped colour as faint level streaks.
+  colour *= 1.0 + 0.035 * (mottle(vec3<f32>(uv.x * wide * 2.0, uv.y * 90.0, 3.0)) - 0.5) * smoothstep(0.3, 0.9, up);
+
+  // Each row of clouds stands on its own level line; rows nearer the horizon
+  // are further off, so their clouds are smaller, lower and slower.
+  let rows = 7.0;
+  let line = uv.y * rows + 0.35;
+  let row = i32(floor(line));
+  let far = clamp((f32(row) + 0.15) / rows, 0.0, 1.0);
+  let lift = f32(row + 1) - line;
+  let size = mix(3.0, 7.5, far * far);
+  let x = (uv.x * wide + 0.37 * f32(row)) * size - (0.02 + 0.004 * f32(row % 3)) * size * P.frame.z + 11.0 * f32(row);
+  let tall = mix(0.85, 0.5, far);
+  let soft = 1.5 * rows / P.frame.y;
+  let top = tall * heaped(x, row);
+  let body = smoothstep(0.0, 2.0 * soft, top - lift);
+  // The underside is in shade, up to a line that echoes the top.
+  let under = smoothstep(0.0, 2.0 * soft, 0.36 * top - lift);
+  let tone = mix(vec3<f32>(0.97, 0.97, 0.95), mix(colour, vec3<f32>(0.76, 0.84, 0.95), 0.7), under);
+  colour = mix(colour, tone, 0.92 * body);
+  let paper = dice(vec3<i32>(vec2<i32>(pixel), 5)) - 0.5;
+  return colour * (1.0 + 0.03 * paper) + 0.008 * paper;
+}
+
 @fragment
 fn shade(in: Screen) -> @location(0) vec4<f32> {
   let at = P.view.xy + in.uv * P.view.zw;
-  let above = mix(vec3<f32>(0.76, 0.88, 0.97), vec3<f32>(0.33, 0.62, 0.93), smoothstep(-0.18, 1.0, 1.0 - in.uv.y));
-  let backdrop = vec4<f32>(above, 1.0) * P.tale.z;
   let outline = outlineAt(at);
   let rock = smoothstep(0.3, 0.7, outline.b) * step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
+  // Behind the rock: the sky, or nothing at all when the page supplies its own.
+  var backdrop = vec4<f32>(0.0);
+  if (rock < 1.0 && P.tale.z > 0.5) { backdrop = vec4<f32>(heavens(in.uv, in.position.xy), 1.0); }
   if (rock <= 0.0) { return backdrop; }
   let hollows = hollowsAt(at);
 

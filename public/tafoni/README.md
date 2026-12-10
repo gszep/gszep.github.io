@@ -2,10 +2,25 @@
 
 A real-time WebGPU simulation of the lace-like hollows ("honeycomb
 weathering", small tafoni) in the Hawkesbury Sandstone on the cliff path
-between Bondi and Tamarama. Served at `/tafoni/`. Plain ES modules and WGSL,
-no build step: `index.html` and `main.mjs` (the shell), `story.mjs` and
+between Bondi and Tamarama. Plain ES modules and WGSL, no build step: `index.html` and `main.mjs` (the shell), `story.mjs` and
 `story.wgsl` with `guide.png`, `rock.webp`, `grain.png` and `still.webp`
 (the story), `lab.mjs`, `sim.wgsl` and `draw.wgsl` (the lab).
+
+## Where it is served
+
+Privately, over Tailscale, straight from the working tree:
+`https://calcifer.tail6e864b.ts.net/tafoni/`. An edit to a file shows on the
+next reload; there is nothing to deploy and no release string that must be
+bumped for it to show.
+
+    tmux new-session -d -s tafoni-preview "python3 scripts/tafoni-preview.py 8958"
+    sudo tailscale serve --bg --set-path /tafoni http://127.0.0.1:8958/tafoni
+
+The first line must be run again after the machine restarts; the Tailscale
+route persists. `staging.gszep.com` is no longer used for this work, at its
+owner's request (11 December): the copy there stays at release `20261211-3`
+until someone removes or replaces it. Work is kept on the `tafoni` branch,
+which deploys nowhere.
 
 There are two rocks.
 
@@ -13,7 +28,7 @@ There are two rocks.
   front, in two dimensions, full screen, weathering from a smooth face to how
   it looks in the photograph, then holding still. No sliders, no turning. It
   is built to replicate the photograph, and cuts corners in physical realism
-  to do so. Behind it, plain sky.
+  to do so. Behind it, a sky drawn like a woodblock print.
 - **Lab** (`/tafoni/?lab`). A plain block in three dimensions that weathers
   freely and for ever, with Moisture, Wind and Bedding sliders, a water view
   and a gradient mode.
@@ -71,6 +86,12 @@ dug surface (sun, shadow, and how much sky each spot sees) is laid over them
 only faintly, more strongly on unweathered rock and toward the outline: it is
 what makes a hollow visible while it is still being dug. At the end the rock
 is very nearly the photograph.
+
+The sky behind the story is not the photograph's. It is drawn: deep blue
+along the top wiped off downward to a pale, slightly warm horizon, as a
+woodblock print grades a sky; flat-bottomed clouds in two tones drifting
+slowly, smaller and slower toward the horizon; and paper grain over it all.
+An embedded story has a clear background instead unless `&sky` is given.
 
 So in the story the model decides only *when and in what order* the rock
 goes; the photograph decides *where, how deep and what it looks like*. Depth
@@ -213,14 +234,15 @@ page that wraps text around the rock should allow for that.
 
 The embedding page can steer it while it runs, and is told what happens:
 
-    frame.contentWindow.postMessage({ tafoni: { until: 0.4, pace: 60 } }, 'https://staging.gszep.com')
+    const origin = 'https://calcifer.tail6e864b.ts.net'  // wherever the frame is served
+    frame.contentWindow.postMessage({ tafoni: { until: 0.4, pace: 60 } }, origin)
     // accepted keys, story: pace, until, paused, zoom, x, y, reset
     // accepted keys, lab: pace, paused, moisture, wind, bedding, gradient,
     // water, yaw, pitch, zoom, reset
     addEventListener('message', e => {
-      if (e.source !== frame.contentWindow || e.origin !== 'https://staging.gszep.com') return;
+      if (e.source !== frame.contentWindow || e.origin !== origin) return;
       e.data.tafoni.state    // 'ready', 'done', 'lost', 'still' or 'unsupported'
-      e.data.tafoni.version  // the release, for example '20261211-3'
+      e.data.tafoni.version  // the release, for example '20261211-4'
     })
 
 The frame takes messages only from the page it is embedded in, at one
@@ -292,8 +314,15 @@ self-organisation framing; it was not read for this work.
   with every step. Only core WebGPU features.
 - Story grid: 448 x 598 cells over the 896 x 1195 photograph, 320 x 427 on a
   phone; the two look the same, because the fine detail is the photograph's.
-  Each of the 7 000 steps is two half-steps, so that moisture keeps up with
-  the digging. It runs for about 75 seconds and then stops drawing.
+  Each of the 1 500 steps is two half-steps, so that moisture keeps up with
+  the digging. At the default pace of 60 steps a second it runs for about 25
+  seconds; a struggling device may take up to twice that. An embedded story
+  then stops drawing; a full-page one keeps redrawing about fifteen times a
+  second, for the drifting clouds.
+- Until 11 December the story took 7 000 smaller steps and about 75 seconds.
+  Moisture settles much faster than rock is dug, so digging five times as
+  much per step gives the same rock at each stage: depth and extent of the
+  hollows agreed to within about 1% at a quarter, a half and the end.
 - The story is drawn in one fragment pass: the surface's slope gives its
   facing, eight samples toward the sun give its shadow, four around give how
   much sky it sees.
@@ -324,9 +353,10 @@ Headless Chromium with WebGPU on an Intel gen-9 integrated GPU, shared with
 other work at the time, so timings are rough:
 
 - Story at 448 x 598: about 3.5 ms per step and about 5 ms per frame at
-  647 x 1400; at 320 x 427, about 1.2 ms per step. All 7 000 steps ran from a
+  647 x 1400; at 320 x 427, about 1.2 ms per step. The whole story ran from a
   fixed seed at 288, 448 and 896 cells wide, ending alike, and the result was
-  compared by eye with the photograph.
+  compared by eye with the photograph. The drawn sky adds roughly a tenth to
+  the cost of a frame.
 - Lab at 128 wide: about 2 ms per step when the machine was quiet.
 - Embedded in a page of another origin and of the same origin (Chromium):
   clear background, `until` held and released by message,
@@ -334,7 +364,7 @@ other work at the time, so timings are rough:
   reduced motion and without WebGPU, and messages from a window other than
   the embedding page ignored. Learning the origin from the first message, as
   needed in Firefox, was not exercised.
-- Story and lab pages at 390 x 844 with touch emulation.
+- Story and lab pages at 390 x 844 with touch emulation, over Tailscale.
 
 An earlier, three-dimensional story was seen running on a phone by its
 owner. Not verified: this version on any physical phone, frame rate, heat or

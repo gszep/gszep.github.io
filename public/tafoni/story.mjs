@@ -5,9 +5,9 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   // are in units of 1/144 of the picture's width. Each step is taken as two
   // half-steps, so that moisture keeps up with the digging on this finer grid.
   const tale = {
-    steps: 7000, halves: 2,
+    steps: 1500, halves: 2,
     seep: 0.012, evaporation: 0.04, wetness: 0.2, spread: 0.2,
-    salt: 0.0026, contrast: 3.5, deepest: 14,
+    salt: 0.0121, contrast: 3.5, deepest: 14,
   };
 
   const adapter = await navigator.gpu?.requestAdapter();
@@ -50,7 +50,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     label: `rock ${i}`, format: 'rgba32float', size: grid,
     usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC,
   }));
-  const paramBuffer = gpu.createBuffer({ label: 'story', size: 96, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const paramBuffer = gpu.createBuffer({ label: 'story', size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const smooth = gpu.createSampler({ magFilter: 'linear', minFilter: 'linear' });
   const repeating = gpu.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat' });
 
@@ -109,9 +109,9 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     fragment: { module, entryPoint: 'shade', targets: [{ format }] },
   });
 
-  const paramBytes = new ArrayBuffer(96);
+  const paramBytes = new ArrayBuffer(112);
   const paramInts = new Uint32Array(paramBytes, 0, 4);
-  const paramFloats = new Float32Array(paramBytes, 16, 20);
+  const paramFloats = new Float32Array(paramBytes, 16, 24);
   const randomSeed = () => Math.floor(Math.random() * 60000) + 1;
   let current = 0, stepCount = 0, halfCount = 0, seed = Number(query.get('seed')) || randomSeed();
 
@@ -127,6 +127,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
       0.06 + 1.1 * ease(0, 0.9, progress) ** 1.3, ease(0.82, 1, progress), +!clear, 0,
       ...framing(canvas.width, canvas.height),
       0.5, 0.62, -0.6, 0,
+      canvas.width, canvas.height, performance.now() / 1000, 0,
     ]);
     gpu.queue.writeBuffer(paramBuffer, 0, paramBytes);
   }
@@ -175,9 +176,9 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   }
 
   // Weathering runs at a set number of steps per second whatever the
-  // display's refresh rate, taking about a minute and a quarter in all. A
+  // display's refresh rate, taking about twenty-five seconds in all. A
   // struggling device first draws fewer pixels, then weathers more slowly.
-  let fullPace = given('pace', tale.steps / 75, 0, 480);
+  let fullPace = given('pace', tale.steps / 25, 0, 480);
   // How far through the story the rock may go; an embedding page can tie it to reading.
   let until = given('until', 1, 0, 1);
   const firstHead = Math.round(given('steps', 0, 0, tale.steps));
@@ -217,9 +218,9 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     fast = busy && gap < 20 ? fast + 1 : 0;
     if (slow >= 8) {
       if (resolution > 0.7) resolution *= 0.85;
-      else if (pace > 60) pace *= 0.8;
+      else if (pace > 0.75 * fullPace) pace *= 0.9;
       else if (resolution > 0.5) resolution = Math.max(0.5, resolution * 0.85);
-      else pace = Math.max(Math.min(20, fullPace), pace * 0.8);
+      else pace = Math.max(0.5 * fullPace, pace * 0.9);
       slow = 0;
     }
     if (fast >= 120) {
@@ -241,7 +242,8 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     busy = steps > 0;
     if (stepCount >= tale.steps && !finished) { finished = true; tell('done'); }
     // The rock is only redrawn when it or the view of it has changed.
-    const looking = [stepCount, seed, aim.zoom, aim.x, aim.y, canvas.clientWidth, canvas.clientHeight, resolution].join();
+    // The sky's clouds drift, slowly enough that fifteen pictures a second carry them.
+    const looking = [stepCount, seed, aim.zoom, aim.x, aim.y, canvas.clientWidth, canvas.clientHeight, resolution, clear ? 0 : Math.floor(now / 66)].join();
     if (looking === drawn) return;
     drawn = looking;
     busy = true;
