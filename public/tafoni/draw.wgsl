@@ -5,14 +5,17 @@ struct View {
   eye: vec4<f32>,      // xyz in block coordinates, layers scrolled away so far
   right: vec4<f32>,    // xyz, horizontal half-extent of the view at unit depth
   up: vec4<f32>,       // xyz, vertical half-extent
-  forward: vec4<f32>,  // xyz, backdrop (0 sky, 1 stylised sea)
+  forward: vec4<f32>,  // xyz, which rock (0 lab, 1 story)
   size: vec4<f32>,     // nx, ny, nz, view mode (0 rock, 1 water)
   sun: vec4<f32>,      // direction toward the light, 1 to draw the sky or 0 to leave it clear
+  tale: vec4<f32>,     // story: how far salt has reached, deepest hollow, how near the end (0 to 1), face depth
 };
 
 @group(0) @binding(0) var<uniform> V: View;
 @group(0) @binding(1) var rock: texture_3d<f32>;
 @group(0) @binding(2) var smooth_: sampler;
+@group(0) @binding(3) var pictures: texture_2d<f32>;  // the rock as photographed | before it weathered
+@group(0) @binding(4) var maps: texture_2d<f32>;      // hollow depth, coating, weathered | rounding, distance, outline
 
 struct Screen {
   @builtin(position) position: vec4<f32>,
@@ -49,9 +52,35 @@ fn open(p: vec3<f32>) -> f32 {
   return clamp((texel.b - texel.r) / max(1.0 - texel.r, 0.05), 0.0, 1.0);
 }
 
+// Random numbers from whole-number arithmetic: the same on every GPU, with
+// none of the stripes that sine-based tricks leave on some phones.
+fn pcg(v: u32) -> u32 {
+  let s = v * 747796405u + 2891336453u;
+  let w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+  return (w >> 22u) ^ w;
+}
+
+fn dice(q: vec3<i32>) -> f32 {
+  let u = vec3<u32>(q + vec3<i32>(1048576));
+  return f32(pcg(u.x + pcg(u.y + pcg(u.z))) >> 8u) * (1.0 / 16777216.0);
+}
+
+fn mottle(x: vec3<f32>) -> f32 {
+  let i = vec3<i32>(floor(x));
+  let f = fract(x);
+  let u = f * f * (3.0 - 2.0 * f);
+  let a = mix(dice(i), dice(i + vec3<i32>(1, 0, 0)), u.x);
+  let b = mix(dice(i + vec3<i32>(0, 1, 0)), dice(i + vec3<i32>(1, 1, 0)), u.x);
+  let c = mix(dice(i + vec3<i32>(0, 0, 1)), dice(i + vec3<i32>(1, 0, 1)), u.x);
+  let d = mix(dice(i + vec3<i32>(0, 1, 1)), dice(i + vec3<i32>(1, 1, 1)), u.x);
+  return mix(mix(a, b, u.y), mix(c, d, u.y), u.z);
+}
+
+// Sand grain: soft-edged mottling at two sizes with no lattice to see,
+// fixed to the rock rather than to the scrolling block. Roughly 0.2 to 0.8.
 fn speckle(p: vec3<f32>) -> f32 {
-  let q = floor((p + vec3<f32>(0.0, 0.0, V.eye.w)) * 2.5);
-  return fract(sin(dot(q, vec3<f32>(12.9898, 78.233, 37.719))) * 43758.5453);
+  let q = p + vec3<f32>(0.0, 0.0, V.eye.w);
+  return 0.5 * mottle(q * 2.3) + 0.5 * mottle(q * 5.9 + 11.0);
 }
 
 fn sky(d: vec3<f32>) -> vec3<f32> {
@@ -59,32 +88,19 @@ fn sky(d: vec3<f32>) -> vec3<f32> {
   return mix(vec3<f32>(0.80, 0.86, 0.90), vec3<f32>(0.42, 0.62, 0.86), h * h);
 }
 
-// A calm, stylised sea for the story: pale sky over turquoise water that
-// deepens toward the viewer, with a few soft swells. Screen y runs -1 to 1.
-fn sea(uv: vec2<f32>) -> vec3<f32> {
-  let horizon = 0.18;
-  if (uv.y > horizon) {
-    return mix(vec3<f32>(0.80, 0.93, 0.93), vec3<f32>(0.60, 0.85, 0.91), smoothstep(horizon, 1.0, uv.y));
-  }
-  let near = (horizon - uv.y) / (horizon + 1.0);
-  let swell = sin(uv.y * (22.0 + 26.0 * near) + 2.6 * sin(uv.x * 1.9 + uv.y * 4.0));
-  return mix(vec3<f32>(0.36, 0.78, 0.79), vec3<f32>(0.10, 0.58, 0.66), near) + 0.022 * swell;
-}
-
-// What lies behind the rock: nothing at all when the page supplies its own.
+// What lies behind the rock: nothing at all when the page supplies its own,
+// otherwise sky. The story's sky is the photograph's, deep blue above and pale below.
 fn backdrop(dir: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
-  let colour = select(pow(sky(dir), vec3<f32>(1.0 / 2.2)), sea(uv), V.forward.w > 0.5);
+  let above = mix(vec3<f32>(0.76, 0.88, 0.97), vec3<f32>(0.33, 0.62, 0.93), smoothstep(-0.7, 1.0, uv.y));
+  let colour = select(pow(sky(dir), vec3<f32>(1.0 / 2.2)), above, V.forward.w > 0.5);
   return vec4<f32>(colour, 1.0) * V.sun.w;
 }
 
-// The lab's rock shows its bedding as bands of colour. The story's rock is
-// one pale sand, so that nothing gives away where it will weather.
+// The lab's rock shows its bedding as bands of colour.
 fn stone(texel: vec4<f32>, p: vec3<f32>) -> vec3<f32> {
   let soft = vec3<f32>(0.85, 0.72, 0.53);
   let firm = vec3<f32>(0.91, 0.85, 0.72);
-  let grain = 0.93 + 0.14 * speckle(p);
-  let banded = mix(soft, firm, smoothstep(0.15, 0.85, texel.a));
-  return select(banded, vec3<f32>(0.93, 0.87, 0.74), V.forward.w > 0.5) * grain;
+  return mix(soft, firm, smoothstep(0.15, 0.85, texel.a)) * (0.9 + 0.2 * speckle(p));
 }
 
 fn water(moisture: f32) -> vec3<f32> {
@@ -99,6 +115,45 @@ fn slope(p: vec3<f32>, e: f32) -> vec3<f32> {
     solid(p + vec3<f32>(e, 0.0, 0.0)) - solid(p - vec3<f32>(e, 0.0, 0.0)),
     solid(p + vec3<f32>(0.0, e, 0.0)) - solid(p - vec3<f32>(0.0, e, 0.0)),
     solid(p + vec3<f32>(0.0, 0.0, e)) - solid(p - vec3<f32>(0.0, 0.0, e)));
+}
+
+// The story's rock wears the photograph. It starts as the picture of the rock
+// before it weathered and turns, place by place, into the picture of it
+// today: behind the advancing salt, and in each hollow as it is dug toward
+// its floor. The pictures already hold the day's light, so the light worked
+// out here is only laid over them faintly, enough for the relief to read as
+// the view turns. `light` is that light relative to the open, level face.
+fn pictured(p: vec3<f32>, normal: vec3<f32>, light: f32) -> vec3<f32> {
+  let at = clamp(vec2<f32>(p.x / V.size.x, 1.0 - p.y / V.size.y), vec2<f32>(0.002), vec2<f32>(0.998));
+  let facing = smoothstep(0.15, 0.6, -normal.z);
+  let uv = at;
+  let hollows = textureSampleLevel(maps, smooth_, vec2<f32>(0.5 * at.x, at.y), 0.0);
+  let outline = textureSampleLevel(maps, smooth_, vec2<f32>(0.5 + 0.5 * at.x, at.y), 0.0);
+
+  // The same face the simulation started from (see faceDepth in sim.wgsl).
+  let t = 1.0 - clamp(outline.g * 0.75 / 0.17, 0.0, 1.0);
+  let face = V.tale.w + (V.size.z - V.tale.w + 2.0) * (1.0 - sqrt(max(1.0 - t * t, 0.0)));
+  let dug = smoothstep(0.15, 0.85, (p.z - face) / max(V.tale.y * hollows.r, 2.0));
+  let salted = smoothstep(0.02, 0.4, V.tale.x - outline.g);
+  let hollow = smoothstep(0.06, 0.28, hollows.r);
+  let turned = max(mix(salted, min(salted, dug), hollow), V.tale.z);
+
+  // Where the surface turns edge-on, a picture taken from the front would
+  // smear along the line of sight. There only its broad colour is kept, and
+  // sand grain, which runs in all three directions, stands in for the detail.
+  let sharp = textureSampleLevel(pictures, smooth_, vec2<f32>(0.5 * uv.x, uv.y), 0.0).rgb;
+  let d = vec2<f32>(0.007, 0.011);
+  let broad = 0.25 * (textureSampleLevel(pictures, smooth_, vec2<f32>(0.5 * clamp(uv.x + d.x, 0.002, 0.998), uv.y + d.y), 0.0).rgb
+    + textureSampleLevel(pictures, smooth_, vec2<f32>(0.5 * clamp(uv.x - d.x, 0.002, 0.998), uv.y + d.y), 0.0).rgb
+    + textureSampleLevel(pictures, smooth_, vec2<f32>(0.5 * clamp(uv.x + d.x, 0.002, 0.998), uv.y - d.y), 0.0).rgb
+    + textureSampleLevel(pictures, smooth_, vec2<f32>(0.5 * clamp(uv.x - d.x, 0.002, 0.998), uv.y - d.y), 0.0).rgb);
+  let today = mix(broad * (0.78 + 0.44 * speckle(p * 1.4)), sharp, facing);
+  // The picture of the unweathered rock is smooth where it had to be made
+  // up; sand grain is put back there.
+  let once = textureSampleLevel(pictures, smooth_, vec2<f32>(0.5 + 0.5 * uv.x, uv.y), 0.0).rgb
+    * (1.0 + 0.22 * hollows.b * (speckle(p * 2.2) - 0.5));
+  let colour = mix(once, today, turned);
+  return colour * pow(clamp(light, 0.2, 1.6), mix(0.7, 0.18, turned * facing));
 }
 
 @fragment
@@ -166,7 +221,10 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
   let moisture = max(inner.g, voxel(clamp(p - normal * 1.6, vec3<f32>(0.5), bounds)).g);
 
   var albedo = stone(inner, p);
-  if (cut) {
+  let story = V.forward.w > 0.5 && !waterView;
+  if (story) {
+    albedo = vec3<f32>(1.0);
+  } else if (cut) {
     albedo *= 0.9;
     if (waterView) { albedo = water(here.g); }
   } else if (waterView) {
@@ -179,7 +237,7 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
     let skin = p - normal * 0.45;
     let film = 0.45 * voxel(skin).b
       + 0.28 * (voxel(skin + side * 1.4).b + voxel(skin - side * 1.4).b + voxel(skin + over * 1.4).b + voxel(skin - over * 1.4).b);
-    let dust = smoothstep(0.86, 0.98, speckle(p * 0.8));
+    let dust = smoothstep(0.6, 0.78, speckle(p * 0.7 + 40.0));
     let dark = mix(vec3<f32>(0.20, 0.20, 0.21), vec3<f32>(0.66, 0.65, 0.62), 0.3 * dust);
     albedo = mix(albedo, dark, 0.9 * smoothstep(0.08, 0.7, film));
     albedo *= 1.0 - 0.18 * smoothstep(0.15, 0.9, moisture);
@@ -190,11 +248,11 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
   if (!cut) {
     // The sheltered floor of a hollow sees little sky; a wall's crest sees it all.
     let airy = 0.55 * open(p + normal * 1.5) + 0.45 * open(p + normal * 3.2);
-    occlusion = airy / (airy + mix(0.09, 0.16, V.forward.w));
+    occlusion = airy / (airy + 0.09);
     // Each sample toward the sun that lands in rock removes part of the light.
     // Starting each pixel's samples at a different offset turns banding into grain.
     let lift = p + normal * 1.8;
-    let jitter = fract(sin(dot(in.position.xy, vec2<f32>(12.9898, 78.233))) * 43758.5453) - 0.5;
+    let jitter = dice(vec3<i32>(vec2<i32>(in.position.xy), 0)) - 0.5;
     for (var i = 1; i <= 10; i++) {
       let k = f32(i) + jitter;
       let reach = k * (1.3 + 0.13 * k);
@@ -206,6 +264,13 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
   let ambient = sky(normal) * (0.12 + 0.6 * occlusion);
   let bounce = vec3<f32>(0.20, 0.16, 0.11) * occlusion * (0.5 - 0.5 * normal.y);
   var colour = albedo * (vec3<f32>(1.16, 1.06, 0.92) * direct + ambient + bounce);
+  if (story) {
+    // The same light on the open, level face, for comparison.
+    let level = vec3<f32>(1.16, 1.06, 0.92) * max(-sun.z, 0.0) + sky(vec3<f32>(0.0, 0.0, -1.0)) * (0.12 + 0.6 * 0.8)
+      + vec3<f32>(0.20, 0.16, 0.11) * 0.8 * 0.5;
+    let weight = vec3<f32>(0.2126, 0.7152, 0.0722);
+    return vec4<f32>(min(pictured(p, normal, dot(colour, weight) / dot(level, weight)), vec3<f32>(1.0)), 1.0);
+  }
   // Soft shoulder so sunlit stone keeps its texture instead of clipping.
   colour = 1.0 - exp(-1.25 * colour);
   return vec4<f32>(pow(colour, vec3<f32>(1.0 / 2.2)), 1.0);

@@ -4,7 +4,8 @@ const assetVersion = new URL(import.meta.url).search;
 const query = new URLSearchParams(location.search);
 const diagnostic = query.has('test');
 // Two rocks. The story is the photographed rock, laid out from maps read off
-// the photograph and weathered until it looks as it does today, then held.
+// the photograph and wearing the photograph itself, weathered until it looks
+// as it does today, then held.
 // The lab is a plain block that weathers freely, with sliders, for ever.
 const lab = query.has('lab'), story = !lab;
 // Embedded in another page: no controls, a clear background, and a pace and
@@ -109,9 +110,10 @@ const tuning = {
   crust: 1, film: 0.0004, shed: 5,
 };
 // The story: how many steps it lasts, how strongly the maps set weak rock
-// against firm, and how deep the hollows and the rounded flank reach, as
-// fractions of the block's depth.
-const tale = { steps: 7000, contrast: 3.5, hollow: 0.4, rounding: 0.72, surface: 5, salt: 0.0035, abrasion: 0.0002, film: 0.002, shed: 3 };
+// against firm, and how deep the hollows reach, as a fraction of the block's depth.
+// The story's rock is not filmed over in the simulation: its dark coating
+// arrives with the photograph.
+const tale = { steps: 7000, contrast: 3.5, hollow: 0.22, surface: 5, salt: 0.0035, abrasion: 0.0002, film: 0, shed: 3 };
 
 // Conditions change as the story runs. Salt works its way in from the
 // seaward outline, so the band of hollows widens; toward the end the seep
@@ -120,6 +122,7 @@ function physics(progress) {
   const seep = story ? 1 - ease(0.85, 1, progress) : 1;
   return {
     reach: 0.06 + 1.1 * ease(0, 0.75, progress) ** 1.3,
+    ending: story ? ease(0.82, 1, progress) : 0,
     supply: 0.0005 * 16 ** controls.moisture * seep,
     recovery: 0.002 * 16 ** controls.wind,
     bedding: 0.5 * controls.bedding,
@@ -154,13 +157,14 @@ async function start() {
     gpu.queue.copyExternalImageToTexture({ source: bitmap }, { texture }, size);
     return texture;
   }
-  const [simulation, drawing, maps] = await Promise.all([
+  const blank = () => gpu.createTexture({ size: [2, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING });
+  const [simulation, drawing, maps, pictures] = await Promise.all([
     shader('./sim.wgsl'), shader('./draw.wgsl'),
-    story ? picture('./guide.png') : gpu.createTexture({ size: [2, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING }),
+    story ? picture('./guide.png') : blank(), story ? picture('./rock.webp') : blank(),
   ]);
 
   const paramBuffer = gpu.createBuffer({ label: 'physics', size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-  const viewBuffer = gpu.createBuffer({ label: 'view', size: 96, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const viewBuffer = gpu.createBuffer({ label: 'view', size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
 
   const stepLayout = gpu.createBindGroupLayout({ entries: [
     { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform' } },
@@ -181,6 +185,8 @@ async function start() {
     { binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
     { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: '3d' } },
     { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: { type: 'filtering' } },
+    { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: '2d' } },
+    { binding: 4, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: 'float', viewDimension: '2d' } },
   ] });
   const drawPipeline = await gpu.createRenderPipelineAsync({
     layout: gpu.createPipelineLayout({ bindGroupLayouts: [drawLayout] }),
@@ -215,6 +221,8 @@ async function start() {
         { binding: 0, resource: { buffer: viewBuffer } },
         { binding: 1, resource: texture.createView() },
         { binding: 2, resource: sampler },
+        { binding: 3, resource: pictures.createView() },
+        { binding: 4, resource: maps.createView() },
       ] })),
       workgroups: grid.map(n => Math.ceil(n / 4)),
       // Only the lab's scrolling block is ever read back, a layer at a time.
@@ -237,7 +245,7 @@ async function start() {
       p.supply, p.evaporation, p.wetness, p.moistureDiffusion,
       p.recovery, p.windDiffusion, p.loose, +controls.gradient,
       p.salt, p.abrasion, p.crust, p.bedding,
-      seed, tale.rounding * nz, p.surface, scrolled,
+      seed, 0, p.surface, scrolled,
       +story, p.film, p.shed, tale.hollow * nz,
       p.reach, 0, 0, 0,
     ]);
@@ -302,7 +310,7 @@ async function start() {
   // In the lab, filling the frame brings the camera close enough that, seen
   // head on, the weathering face covers the whole canvas.
   const fill = embed && query.has('fill');
-  const viewData = new Float32Array(24);
+  const viewData = new Float32Array(28);
   let resolution = 1;
   function draw() {
     const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -310,7 +318,8 @@ async function start() {
     const w = Math.max(1, Math.round(width * dpr)), h = Math.max(1, Math.round(height * dpr));
     if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
 
-    const aspect = w / h, tanY = Math.tan(story ? 0.2 : 0.24), tanX = tanY * aspect;
+    // The story is seen through a long lens, as the photograph was framed, so depth does not pull the outline in.
+    const aspect = w / h, tanY = Math.tan(story ? 0.1 : 0.24), tanX = tanY * aspect;
     const yaw = view.yaw + sway.yaw, pitch = view.pitch + sway.pitch;
     const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
     const forward = [sy * cp, -sp, cy * cp], right = [cy, 0, -sy], up = [sy * sp, cp, cy * sp];
@@ -336,7 +345,9 @@ async function start() {
       eye = target.map((value, i) => value - up[i] * lift - right[i] * slide - forward[i] * distance);
     }
     const sun = story ? [0.5, 0.62, -0.6] : [-0.6, 0.66, -0.45];
-    viewData.set([...eye, scrolled % 4096, ...right, tanX, ...up, tanY, ...forward, +story, ...grid, +view.water, ...sun, +!clear]);
+    const told = physics(stepCount / tale.steps);
+    viewData.set([...eye, scrolled % 4096, ...right, tanX, ...up, tanY, ...forward, +story, ...grid, +view.water, ...sun, +!clear,
+      told.reach, tale.hollow * nz, told.ending, tale.surface]);
     gpu.queue.writeBuffer(viewBuffer, 0, viewData);
 
     const encoder = gpu.createCommandEncoder();

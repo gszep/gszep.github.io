@@ -4,13 +4,14 @@ A real-time 3D WebGPU simulation of the lace-like hollows ("honeycomb
 weathering", small tafoni) in the Hawkesbury Sandstone on the cliff path
 between Bondi and Tamarama. Served at `/tafoni/`. Plain ES module and WGSL,
 no build step: `index.html`, `app.mjs`, `sim.wgsl`, `draw.wgsl`, `guide.png`,
-`still.webp`.
+`rock.webp`, `still.webp`.
 
 There are two rocks.
 
 - **Story** (`/tafoni/`, the default). The photographed rock, full screen,
-  weathering from a smooth face to roughly how it looks in the photograph,
-  then holding still. No sliders. Stylised: pale sand, a flat turquoise sea.
+  weathering from a smooth face to how it looks in the photograph, then
+  holding still. No sliders. It is built to replicate the photograph, and
+  cuts corners in physical realism to do so. Behind it, plain sky.
 - **Lab** (`/tafoni/?lab`). A plain block that weathers freely and for ever,
   with Moisture, Wind and Bedding sliders, a water view and a gradient mode.
 
@@ -24,24 +25,45 @@ is a toy model with no physical units; its steps are not years.
 In the **lab** nothing is imposed: the cells, their size and their walls
 emerge from the model.
 
-In the **story** the layout is imposed, from maps read off the photograph
-(`scripts/tafoni-guide.py`, output `guide.png`):
+In the **story** both the layout and the look are imposed, from the
+reference photograph (`scripts/tafoni-guide.py`).
+
+`guide.png` holds maps read off it:
 
 | Map | Read from the photograph as | Used for |
 |---|---|---|
-| Outline | where sea and sky end | the rock's silhouette |
-| Rounding, distance | distance from that outline | the flank curving away; how far salt has reached |
-| Hollows | darkness relative to the local surface, inside the band where such darkness is common, minus thin bright ribs | weak rock down to a floor; ribs and face stay firm |
-| Coating | where the surface between hollows is darker than the clean face | where the dark film may grow |
+| Outline, distance | where sea and sky end, and distance in from there | the rock's silhouette; the flank rounding away to the back like the nose of a stair tread; how far salt has reached |
+| Hollows | darkness relative to the local surface, inside the band where such darkness is common, minus thin bright ribs, deepening away from the ribs | weak rock down to a floor; ribs and face stay firm |
+| Coating, weathered | where the surface is darker than the clean face; where anything has weathered at all | making the "before" picture; the lab's film is not used here |
 
-So in the story the model decides *when and in what order* the rock goes,
-and the photograph decides *where and how deep*. Depth is read from shading
-and is a likeness, not a measurement. The story also scripts its conditions:
-salt reaches in from the seaward outline a little further as time goes on,
-and near the end the seep dries up, which is what brings the rock to rest.
-Both are assumptions made to tell the story, not findings.
+`rock.webp` holds two pictures of the rock, side by side, which the rock
+wears as its surface:
 
-The photograph itself is not published; `guide.png` holds only those maps.
+- the rock **as photographed**, with sea and sky painted over by the nearest
+  rock, and
+- the rock **as it may have looked before it weathered**: the same picture
+  with the clean face's colour carried smoothly across the hollows, the dark
+  coating and the flank. This one is invented.
+
+The rock starts wearing the second picture and turns, place by place, into
+the first: behind the advancing salt, and in each hollow as it is dug toward
+its floor; in the last fifth of the story whatever has not turned is turned.
+The pictures already hold the day's light, so the light worked out by the
+renderer is laid over them only faintly (more strongly on unweathered rock
+and on surfaces turned away from the viewer), enough for the relief to read
+when the view turns. Seen from the front at the end, the rock is very nearly
+the photograph.
+
+So in the story the model decides only *when and in what order* the rock
+goes; the photograph decides *where, how deep and what it looks like*. Depth
+is read from shading and is a likeness, not a measurement; hollows are kept
+shallow (at most 22% of the block's depth). The story also scripts its
+conditions: salt reaches in from the seaward outline a little further as
+time goes on, and near the end the seep dries up, which brings the rock to
+rest. These are assumptions made to tell the story, not findings.
+
+What is published of the photograph: the rock, in `rock.webp` and in the
+still. The sea, the sky and everything else in it are not.
 
 ## The model
 
@@ -95,8 +117,9 @@ This follows Mustoe's account of coastal honeycombs, in which rock-dwelling
 microbes shield surfaces against salt, and Thom's note of black algal cover
 on the Bondi cliffs. It is one candidate explanation. Nobody has examined
 this rock: the darkness could be a living film, a mineral crust, or grime,
-and the pale dusting could be salt. In the story, where the film may grow is
-taken from the photograph.
+and the pale dusting could be salt. The film is simulated in the lab only.
+In the story the dark coating is simply the photograph's, arriving as each
+place turns into the photographed rock.
 
 ### Behaviour observed in the lab (128 x 128 x 64, seed 7, sliders at their ends)
 
@@ -125,7 +148,7 @@ limit of the grid.
 ## Embedding
 
 `/tafoni/?embed` drops the controls, makes the background clear (the page
-behind shows through; add `&sky` to keep the drawn sea), lets touches and
+behind shows through; add `&sky` to keep the drawn sky), lets touches and
 scrolling pass through, fixes the camera (add `&sway` for the gentle drift),
 and pauses when scrolled out of view or when the tab is hidden. It is the
 story unless `&lab` is added.
@@ -214,6 +237,12 @@ self-organisation framing; it was not read for this work.
   hardness), two copies each, 16 bytes per voxel. Only core WebGPU features.
 - One compute pass per step reads seven texels of state and one of rock;
   surface voxels of the story also read the guide maps.
+- The story's rock is first laid down by its distance from the face measured
+  across the slope, with lumps and grain in all three directions, so that the
+  steep flank is as smooth and irregular as the level face and nothing stands
+  as a straight-sided wall.
+- Random numbers in the renderer come from whole-number arithmetic, not from
+  the sine trick, which leaves stripes on some phone GPUs.
 - Story grid: 144 x 192 x 64, or 192 x 256 x 84 when a short timing at
   start-up shows the GPU is at least about three times faster than the Intel
   integrated GPU used for development; phones always get the smaller one.
@@ -236,9 +265,9 @@ self-organisation framing; it was not read for this work.
 Headless Chromium with WebGPU on an Intel gen-9 integrated GPU, shared with
 other work at the time, so timings are rough:
 
-- Story at 144 x 192 x 64: about 4 ms per step, about 8 ms per frame at
-  647 x 1400. All 7 000 steps ran from a fixed seed; the result was compared
-  by eye with the photograph.
+- Story at 144 x 192 x 64: about 4 ms per step, about 8 to 10 ms per frame
+  at 647 x 1400. All 7 000 steps ran from a fixed seed; the result was
+  compared by eye with the photograph, from the front and turned to the side.
 - Lab at 128 wide: about 2 ms per step when the machine was quiet.
 - Embedded in a page of another origin and of the same origin (Chromium):
   clear background, fixed camera, `until` held and released by message,
@@ -248,6 +277,8 @@ other work at the time, so timings are rough:
   needed in Firefox, was not exercised.
 - Story and lab pages at 390 x 844 with touch emulation.
 
-Not verified: frame rate, heat or battery use on a physical phone, and Safari.
+The earlier stylised story was seen running on a phone by its owner. Not
+verified: this version on any physical phone, frame rate, heat or battery
+use there, and Safari.
 Headless frame delivery on the development machine is throttled and says
 nothing about real devices.

@@ -15,7 +15,7 @@ struct Params {
   water: vec4<f32>,  // supply, evaporation, wetness threshold, moisture diffusion
   air: vec4<f32>,    // wind recovery, wind diffusion, loose-grain loss, gradient across the block
   wear: vec4<f32>,   // salt damage, abrasion, protection by the coating, hardness contrast
-  rock: vec4<f32>,   // seed, depth the face rounds away by, initial surface depth, layers scrolled away
+  rock: vec4<f32>,   // seed, unused, initial surface depth, layers scrolled away
   guide: vec4<f32>,  // guided (0 or 1), coating growth, coating lost per grain, deepest hollow
   tale: vec4<f32>,   // how far in from the outline salt has reached (0 to 1), unused
 };
@@ -73,7 +73,7 @@ fn surfaceDepth(xy: vec2<f32>, seed: u32) -> f32 {
   return P.rock.z + swell + ripple;
 }
 
-// The atlas holds two maps side by side. Left: hollow depth, coating, outline.
+// The atlas holds two maps side by side. Left: hollow depth, coating, weathered.
 // Right: rounding toward the outline, distance from the outline, outline. The block's y runs
 // upward and the picture's downward.
 fn guide(xy: vec2<f32>, half: f32) -> vec3<f32> {
@@ -86,6 +86,17 @@ fn guide(xy: vec2<f32>, half: f32) -> vec3<f32> {
              mix(textureLoad(maps, o + vec2<i32>(0, 1), 0).rgb, textureLoad(maps, o + vec2<i32>(1, 1), 0).rgb, f.x), f.y);
 }
 
+// Depth of the guided rock's face. Toward its outline the face rounds away
+// like the nose of a stair tread, a quarter ellipse that is flush with the
+// face on one side and edge-on at the outline, where it reaches the back of
+// the block. Nothing is left standing as a straight-sided wall.
+fn faceDepth(xy: vec2<f32>) -> f32 {
+  let wide = f32(P.size.x);
+  let inward = guide(xy, 1.0).y * 0.75 * wide;
+  let t = 1.0 - clamp(inward / (0.17 * wide), 0.0, 1.0);
+  return P.rock.z + (f32(P.size.z) - P.rock.z + 2.0) * (1.0 - sqrt(max(1.0 - t * t, 0.0)));
+}
+
 @compute @workgroup_size(4, 4, 4)
 fn init(@builtin(global_invocation_id) id: vec3<u32>) {
   if (any(id >= P.size.xyz)) { return; }
@@ -95,13 +106,23 @@ fn init(@builtin(global_invocation_id) id: vec3<u32>) {
   var cover = clamp(q.z - surfaceDepth(q.xy, seed) + 0.5, 0.0, 1.0);
   if (P.guide.x > 0.5) {
     let hollows = guide(q.xy, 0.0);
-    let outline = guide(q.xy, 1.0);
-    let face = P.rock.z + P.rock.y * outline.x + 0.8 * (noise(vec3<f32>(q.xy / 5.0, 0.5), seed + 22u) - 0.5);
-    cover = clamp(q.z - face + 0.5, 0.0, 1.0) * smoothstep(0.35, 0.65, hollows.z);
+    let face = faceDepth(q.xy);
+    // How much of this voxel is rock is its distance from the face, measured
+    // across the slope, so that a steep flank is as smooth as a level one;
+    // lumps and grain of several sizes, in all three directions, roughen it
+    // most where the face turns away.
+    let lean = 0.5 * vec2<f32>(faceDepth(q.xy + vec2<f32>(1.0, 0.0)) - faceDepth(q.xy - vec2<f32>(1.0, 0.0)),
+                               faceDepth(q.xy + vec2<f32>(0.0, 1.0)) - faceDepth(q.xy - vec2<f32>(0.0, 1.0)));
+    let steep = length(lean);
+    let lumps = 2.6 * (noise(q / 9.0, seed + 31u) - 0.5) + 1.5 * (noise(q / 3.7, seed + 32u) - 0.5) + 0.7 * (noise(q / 1.6, seed + 33u) - 0.5);
+    let within = (q.z - face) / sqrt(1.0 + steep * steep) + lumps * mix(0.25, 0.8, smoothstep(0.1, 1.5, steep));
+    cover = clamp(within + 0.5, 0.0, 1.0) * smoothstep(0.35, 0.65, guide(q.xy, 1.0).z);
     // Weak rock fills each hollow down to its floor; ribs, the smooth face
-    // and everything beneath the floors are firm.
-    let bed = min(face + P.guide.w * hollows.x, f32(P.size.z) - 6.0);
-    let weak = smoothstep(0.06, 0.28, hollows.x) * (1.0 - smoothstep(bed - 1.5, bed + 1.5, q.z));
+    // and everything beneath the floors are firm. The edge of the weak rock
+    // wanders with depth, so hollows are not cut like holes with a punch.
+    let wander = noise(q / 5.0, seed + 34u) - 0.5;
+    let bed = min(face + P.guide.w * hollows.x + 3.0 * wander, f32(P.size.z) - 6.0);
+    let weak = smoothstep(0.06, 0.28, hollows.x + 0.09 * wander) * (1.0 - smoothstep(bed - 1.5, bed + 1.5, q.z));
     hard = mix(0.86, 0.1, weak) + 0.14 * (noise(q / 1.7, seed + 15u) - 0.5);
   }
   let p = vec3<i32>(id);

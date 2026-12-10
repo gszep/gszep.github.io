@@ -1,20 +1,26 @@
-"""Derive the guide maps for /tafoni/ from the reference photograph.
+"""Derive what /tafoni/ needs from the reference photograph.
 
-    uv run --with numpy --with pillow --with scipy scripts/tafoni-guide.py PHOTO public/tafoni/guide.png [PREVIEW]
+    uv run --with numpy --with pillow --with scipy scripts/tafoni-guide.py PHOTO public/tafoni/guide.png public/tafoni/rock.webp [PREVIEW]
 
-The photograph itself is not published. What is published is a small atlas of
-maps read from it: the rock's outline, distance from that outline and how the
-face rounds away toward it, where the hollows are and how deep they look, and
-where the dark coating sits. Depth is read from shading, so it is a likeness of the
-relief, not a measurement.
+Two files come out.
+
+guide.png is a small atlas of maps: the rock's outline, distance from that
+outline and how the face rounds away toward it, where the hollows are and how
+deep they look, where the dark coating sits, and which parts have weathered at all. Depth is read from shading,
+so it is a likeness of the relief, not a measurement.
+
+rock.webp holds two pictures of the rock side by side, with the sea and sky
+painted over by the nearest rock. On the left, the rock as photographed. On
+the right, the same rock as it may have looked before it weathered: wherever
+there are hollows or coating, the clean face's colour is carried across.
 """
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
-photo, out = sys.argv[1], sys.argv[2]
-preview = sys.argv[3] if len(sys.argv) > 3 else None
+photo, out, pictures = sys.argv[1], sys.argv[2], sys.argv[3]
+preview = sys.argv[4] if len(sys.argv) > 4 else None
 W, H = 288, 384
 
 def smoothstep(a, b, x):
@@ -83,7 +89,9 @@ for width in (1.4, 2.4):
     xy = nd.gaussian_filter(lum, width, order=(1, 1))
     rib = np.maximum(rib, (np.sqrt(0.25 * (xx - yy) ** 2 + xy ** 2) - 0.5 * (xx + yy)) * width ** 2)
 rib = smoothstep(*np.percentile(rib[band > 0.5], [55, 88]), rib)
-depth = nd.gaussian_filter(band * (1 - rib) * (0.3 + 0.7 * dark), 0.6)
+# Each hollow deepens away from its ribs, like a bowl and not a punched hole.
+bowl = np.clip(nd.distance_transform_edt((rib < 0.5) & (band > 0.5)) / 5, 0, 1) ** 0.6
+depth = nd.gaussian_filter(band * (1 - rib) * (0.3 + 0.7 * dark) * (0.4 + 0.6 * bowl), 0.6)
 
 # The coating: where the surface between the hollows, pale speckle and all,
 # is darker on average than the clean face.
@@ -92,8 +100,34 @@ ground = inside * (1 - smoothstep(0.2, 0.5, dark))
 level = nd.gaussian_filter(lum * ground, 7) / np.maximum(nd.gaussian_filter(ground, 7), 1e-3)
 film = nd.gaussian_filter(smoothstep(0.93, 0.62, level / clean), 2) * inside
 
+# The two pictures, at the photograph's own size.
+def large(a):
+    return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((fw, fh), Image.BICUBIC), dtype=np.float32) / 255
+
+# Sea and sky are painted over with the nearest rock, so that nothing blue
+# shows at the outline when the rock is seen from the side.
+solid = nd.binary_erosion(rock, iterations=3)
+nearest = nd.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+after = rgb[nearest[0], nearest[1]]
+after = np.where(solid[..., None], after, nd.gaussian_filter(after, (3, 3, 0)))
+
+# Before weathering: the clean face's colour, spread smoothly across the band
+# of hollows, the coating and the flank, with the photograph's own fine grain
+# of the clean face left as it is everywhere else.
+worn = np.clip(large(nd.gaussian_filter(np.maximum.reduce([band, film, smoothstep(0.02, 0.3, shape)]), 7)) * 2.2, 0, 1)
+clean_weight = solid * (1 - worn) ** 4
+def carried(reach):
+    weight = nd.gaussian_filter(clean_weight, reach)
+    return np.dstack([nd.gaussian_filter(after[..., c] * clean_weight, reach) for c in range(3)]) / np.maximum(weight, 1e-9)[..., None], weight
+near, sure = carried(70)
+far, _ = carried(320)
+spread = np.where((sure > 0.02)[..., None], near, far)
+spread = np.dstack([nd.gaussian_filter(spread[..., c], 25) for c in range(3)])
+before = after * (1 - worn[..., None]) + spread * worn[..., None]
+Image.fromarray((np.clip(np.concatenate([after, before], axis=1), 0, 1) * 255).astype(np.uint8)).save(pictures, 'WEBP', quality=90, method=6)
+
 atlas = np.zeros((H, 2 * W, 3), dtype=np.float32)
-atlas[:, :W] = np.dstack([depth, film, mask])
+atlas[:, :W] = np.dstack([depth, film, small(worn)])
 atlas[:, W:] = np.dstack([shape, np.clip(away / (0.75 * W), 0, 1), mask])
 Image.fromarray((np.clip(atlas, 0, 1) * 255).astype(np.uint8)).save(out, optimize=True)
 print('clean face luminance', round(float(clean), 3), 'hollow fraction', round(float((depth > 0.5).mean()), 3),
