@@ -1,0 +1,15 @@
+{
+  "kind": "experimental live WebGPU simulation",
+  "sourceRevision": "f2fd9ceacfb1e19831b254a30c18c5714d49225a",
+  "mechanicalBaseRevision": "036d8f0",
+  "buildID": "c2834d44a69b6ef1b2fa",
+  "bundleSha256": "ef548815325595abb0b45c0c7f401f01d4950f11a73f610ebd641415e1af7eee",
+  "recordedPlayback": false,
+  "fullUptakeValidated": false,
+  "fullClearanceCycleVerified": false,
+  "inputSignalingChanged": true,
+  "interface": "canvas and three bottom tabs; compact actual failure indicator only",
+  "targetPolicy": "one passive particle; valid extracellular tap placement; engine phase3 plus strict successful clearance checkpoint before reuse",
+  "exploreCue": "one external field; actual spatial arrival clears it",
+  "cohortCue": "persistent shared external field; existing GPU response fed by physical membrane-base samples"
+}
