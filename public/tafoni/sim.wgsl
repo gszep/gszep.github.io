@@ -1,0 +1,187 @@
+// Honeycomb weathering on a voxel grid. One r32float value per voxel carries
+// both phase and its transported quantity: rock stores 2 + pore moisture,
+// air stores wind exposure in [0, 1]. The rgba8unorm companion texture holds
+// what only the voxel itself needs and what the renderer samples:
+// r integrity, g moisture (rock), b wind exposure (air), a hardness noise.
+
+struct Params {
+  size: vec4<u32>,   // nx, ny, nz, frame
+  water: vec4<f32>,  // supply, evaporation, wetness threshold, moisture diffusion
+  air: vec4<f32>,    // wind recovery, wind diffusion, loose-grain loss, gradient across the block
+  wear: vec4<f32>,   // salt damage, abrasion, unused, bedding contrast
+  rock: vec4<f32>,   // seed, unused, initial surface depth, layers scrolled away
+};
+
+@group(0) @binding(0) var<uniform> P: Params;
+@group(0) @binding(1) var stateIn: texture_3d<f32>;
+@group(0) @binding(2) var auxIn: texture_3d<f32>;
+@group(0) @binding(3) var stateOut: texture_storage_3d<r32float, write>;
+@group(0) @binding(4) var auxOut: texture_storage_3d<rgba8unorm, write>;
+
+const ROCK = 2.0;
+
+fn pcg(v: u32) -> u32 {
+  let s = v * 747796405u + 2891336453u;
+  let w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+  return (w >> 22u) ^ w;
+}
+
+fn rand(p: vec3<u32>, salt: u32) -> f32 {
+  let h = pcg(p.x + pcg(p.y + pcg(p.z + pcg(salt))));
+  return f32(h >> 8u) * (1.0 / 16777216.0);
+}
+
+fn lattice(p: vec3<i32>, salt: u32) -> f32 {
+  return rand(vec3<u32>(p + vec3<i32>(4096)), salt);
+}
+
+fn noise(x: vec3<f32>, salt: u32) -> f32 {
+  let i = vec3<i32>(floor(x));
+  let f = fract(x);
+  let u = f * f * (3.0 - 2.0 * f);
+  let a = mix(lattice(i, salt), lattice(i + vec3<i32>(1, 0, 0), salt), u.x);
+  let b = mix(lattice(i + vec3<i32>(0, 1, 0), salt), lattice(i + vec3<i32>(1, 1, 0), salt), u.x);
+  let c = mix(lattice(i + vec3<i32>(0, 0, 1), salt), lattice(i + vec3<i32>(1, 0, 1), salt), u.x);
+  let d = mix(lattice(i + vec3<i32>(0, 1, 1), salt), lattice(i + vec3<i32>(1, 1, 1), salt), u.x);
+  return mix(mix(a, b, u.y), mix(c, d, u.y), u.z);
+}
+
+// Cross-bedded laminae: tilted, gently warped layers of alternating cement
+// strength, with blotchy variation and grain-scale scatter on top.
+fn hardness(q: vec3<f32>, seed: u32) -> f32 {
+  let warp = 16.0 * (noise(q / 37.0, seed + 11u) - 0.5) + 5.0 * (noise(q / 13.0, seed + 12u) - 0.5);
+  let along = dot(q, vec3<f32>(0.42, 0.86, 0.29)) + warp;
+  let thickness = 6.5 + 5.0 * noise(vec3<f32>(along / 31.0, 0.5, 0.5), seed + 13u);
+  let layer = smoothstep(0.25, 0.75, 0.5 + 0.5 * sin(6.2831853 * along / thickness));
+  let blotch = noise(q / 9.0, seed + 14u);
+  let grain = noise(q / 1.7, seed + 15u);
+  return clamp(0.5 * layer + 0.3 * blotch + 0.2 * grain, 0.0, 1.0);
+}
+
+fn surfaceDepth(xy: vec2<f32>, seed: u32) -> f32 {
+  let swell = (noise(vec3<f32>(xy / 46.0, 0.5), seed + 21u) - 0.5) * 7.0;
+  let ripple = (noise(vec3<f32>(xy / 6.0, 0.5), seed + 22u) - 0.5) * 1.6;
+  return P.rock.z + swell + ripple;
+}
+
+@compute @workgroup_size(4, 4, 4)
+fn init(@builtin(global_invocation_id) id: vec3<u32>) {
+  if (any(id >= P.size.xyz)) { return; }
+  let seed = u32(P.rock.x);
+  let q = vec3<f32>(id) + 0.5;
+  let hard = hardness(q + vec3<f32>(0.0, 0.0, P.rock.w), seed);
+  let cover = clamp(q.z - surfaceDepth(q.xy, seed) + 0.5, 0.0, 1.0);
+  let p = vec3<i32>(id);
+  if (cover > 0.0) {
+    textureStore(stateOut, p, vec4<f32>(ROCK + 1.0, 0.0, 0.0, 0.0));
+    textureStore(auxOut, p, vec4<f32>(cover, 1.0, 0.0, hard));
+  } else {
+    textureStore(stateOut, p, vec4<f32>(1.0, 0.0, 0.0, 0.0));
+    textureStore(auxOut, p, vec4<f32>(0.0, 0.0, 1.0, hard));
+  }
+}
+
+// The block follows the weathering face into the rock: every voxel moves one
+// layer toward the viewer and a fresh, saturated layer arrives at the back.
+@compute @workgroup_size(4, 4, 4)
+fn scroll(@builtin(global_invocation_id) id: vec3<u32>) {
+  if (any(id >= P.size.xyz)) { return; }
+  let p = vec3<i32>(id);
+  let q = p + vec3<i32>(0, 0, 1);
+  if (q.z < i32(P.size.z)) {
+    textureStore(stateOut, p, textureLoad(stateIn, q, 0));
+    textureStore(auxOut, p, textureLoad(auxIn, q, 0));
+    return;
+  }
+  let hard = hardness(vec3<f32>(id) + vec3<f32>(0.5, 0.5, 0.5 + P.rock.w), u32(P.rock.x));
+  textureStore(stateOut, p, vec4<f32>(ROCK + 1.0, 0.0, 0.0, 0.0));
+  textureStore(auxOut, p, vec4<f32>(1.0, 1.0, 0.0, hard));
+}
+
+// Outside the front face is open, moving air. Every other boundary mirrors
+// the voxel itself, which makes it a no-flux wall for moisture and exposure.
+fn neighbour(q: vec3<i32>, mine: f32) -> f32 {
+  if (q.z < 0) { return 1.0; }
+  let n = vec3<i32>(P.size.xyz);
+  if (any(q < vec3<i32>(0)) || any(q >= n)) { return mine; }
+  return textureLoad(stateIn, q, 0).r;
+}
+
+// Unbiased 8-bit accumulation: increments far below one quantum still land
+// with the right average rate, and grains detach one at a time.
+fn quanta(amount: f32, p: vec3<u32>, salt: u32) -> f32 {
+  let q = amount * 255.0;
+  return floor(q) + step(rand(p, salt), fract(q));
+}
+
+@compute @workgroup_size(4, 4, 4)
+fn step_(@builtin(global_invocation_id) id: vec3<u32>) {
+  if (any(id >= P.size.xyz)) { return; }
+  let p = vec3<i32>(id);
+  let mine = textureLoad(stateIn, p, 0).r;
+  let aux = textureLoad(auxIn, p, 0);
+  // Gradient mode lays a phase diagram across the block: moisture supply
+  // rises 16-fold from left to right and wind 16-fold from bottom to top.
+  let across = (vec2<f32>(id.xy) + 0.5) / vec2<f32>(P.size.xy) - 0.5;
+  let supply = P.water.x * exp2(4.0 * P.air.w * across.x);
+  let recovery = P.air.x * exp2(4.0 * P.air.w * across.y);
+  let near = array<f32, 6>(
+    neighbour(p + vec3<i32>(1, 0, 0), mine), neighbour(p - vec3<i32>(1, 0, 0), mine),
+    neighbour(p + vec3<i32>(0, 1, 0), mine), neighbour(p - vec3<i32>(0, 1, 0), mine),
+    neighbour(p + vec3<i32>(0, 0, 1), mine), neighbour(p - vec3<i32>(0, 0, 1), mine));
+
+  if (mine < ROCK) {
+    // Air: moving air stirs its neighbours into motion and is stilled at
+    // rock. The free stream therefore fills wide hollows to the floor but
+    // dies away with depth inside any hollow narrower than
+    // pi * sqrt(diffusion / recovery).
+    var spread = 0.0;
+    for (var i = 0; i < 6; i++) {
+      let other = select(near[i], 0.0, near[i] >= ROCK);
+      spread += other - mine;
+    }
+    let exposure = clamp(mine + P.air.y * spread + recovery * mine * (1.0 - mine), 0.0, 1.0);
+    textureStore(stateOut, p, vec4<f32>(exposure, 0.0, 0.0, 0.0));
+    textureStore(auxOut, p, vec4<f32>(0.0, 0.0, exposure, aux.a));
+    return;
+  }
+
+  let moisture = mine - ROCK;
+  var flow = 0.0;
+  var exposure = 0.0;
+  var open = 0.0;
+  for (var i = 0; i < 6; i++) {
+    if (near[i] >= ROCK) {
+      // Capillary conductivity collapses as pores empty.
+      let other = near[i] - ROCK;
+      let mean = 0.5 * (moisture + other);
+      flow += mean * mean * (other - moisture);
+    } else {
+      exposure += sqrt(max(near[i], 0.0));
+      open += 1.0;
+    }
+  }
+
+  // Evaporation runs at the rate the air demands while the surface stays
+  // hydraulically connected, then falls with the remaining moisture.
+  let wet = clamp(moisture / P.water.z, 0.0, 1.0);
+  let drying = wet * exposure;
+  let after = clamp(moisture + P.water.w * flow + supply * moisture * (1.0 - moisture) - P.water.y * drying, 0.0, 1.0);
+
+  // Salt is left where water evaporates and prises grains apart there.
+  // Wind and rain wear whatever stands proud, the more so the more exposed.
+  let hard = exp2(2.0 * P.wear.w * (aux.a - 0.5));
+  // Grains held by two neighbours or fewer simply fall away.
+  let loose = P.air.z * step(3.5, open);
+  // Rock reaching the block's front face crumbles rather than being sliced by it.
+  let brink = 0.004 * max(4.0 - f32(id.z), 0.0) * step(0.5, open);
+  let rate = (P.wear.x * drying + P.wear.y * exposure * exposure * exposure) / hard + loose + brink;
+  let integrity = aux.r * 255.0 - quanta(rate, id, P.size.w);
+  if (integrity < 0.5) {
+    textureStore(stateOut, p, vec4<f32>(0.0));
+    textureStore(auxOut, p, vec4<f32>(0.0, 0.0, 0.0, aux.a));
+    return;
+  }
+  textureStore(stateOut, p, vec4<f32>(ROCK + after, 0.0, 0.0, 0.0));
+  textureStore(auxOut, p, vec4<f32>(integrity / 255.0, after, 0.0, aux.a));
+}
