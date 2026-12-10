@@ -1,32 +1,15 @@
 {
-  "sourceRepository": "alife-institute/webgpu_collab_stringed_entities",
-  "sourceBranch": "feat/clean-microscopy-views",
-  "sourceRevision": "f21678bede89ccc17c83dde6d04cae693851b372",
-  "default": {
-    "hunters": 1,
-    "visiblePrey": 1,
-    "resting": 0,
-    "preySlots": 3,
-    "opticalView": "fluorescence-style composite",
-    "imageAnnotations": false,
-    "sensors": "tip",
-    "regulatedCortex": true,
-    "targetStepsPerSecond": 240,
-    "numericalStep": "unchanged model step; not biological seconds"
-  },
-  "sha256": {
-    "0.9cb9422d.bundle.js": "d4431a902ad615cc09f0e6697cae14a61748c454a00af149092239610a2431b4",
-    "1.a48fe5db.bundle.js": "9879fe244801332abecdebf4ce6d0e6229fb60a77754343e4ae6f70a32a88059",
-    "colony.bundle.js": "fc98b61f795351dee4d5f999eb62ac9758c64b96d8d6ffc1120582619fdff2e3",
-    "index.bundle.js": "0d81f4c1abf26e962d85d519db40d441c6c15ceafb7ccd4eb1845dfd13ec4585",
-    "runtime.bundle.js": "ec47f70614ae00b57c8157fe0c1a32ef8e787e0235a578b169a2eefa6fb2f55d",
-    "src_telemetry_worker_ts.2c116770.bundle.js": "f64da9289464109c913db233dd725e4072a65d2b9e45febd76eb6cd749d12b88"
-  },
-  "referenceSha256": {
-    "reference-footage/front-dynamics.mp4": "a0d6f7f383d8a820306368dad633805d408be99390dbe03d950e3c63bad90f12",
-    "reference-footage/front-poster.jpg": "93974f49cdf9e24cb664ac7c37ac57941d35addbec090ca97735adf20176be5d",
-    "reference-footage/index.html": "4dafd58f2b11376201c7b263b200a17f5ebaea9778b569a4e77ee700f50d19ae",
-    "reference-footage/myosin-dynamics.mp4": "d343f249b356eb6cd267ab4df903901a3a6e54e24d0c6d319a0882082469d91d",
-    "reference-footage/myosin-poster.jpg": "8ee63b1475efd7c86ee203358bd5917b7742a335b898b77ea2081635d64feb54"
-  }
+  "kind": "experimental live WebGPU simulation",
+  "sourceRevision": "f2fd9ceacfb1e19831b254a30c18c5714d49225a",
+  "mechanicalBaseRevision": "036d8f0",
+  "buildID": "c2834d44a69b6ef1b2fa",
+  "bundleSha256": "ef548815325595abb0b45c0c7f401f01d4950f11a73f610ebd641415e1af7eee",
+  "recordedPlayback": false,
+  "fullUptakeValidated": false,
+  "fullClearanceCycleVerified": false,
+  "inputSignalingChanged": true,
+  "interface": "canvas and three bottom tabs; compact actual failure indicator only",
+  "targetPolicy": "one passive particle; valid extracellular tap placement; engine phase3 plus strict successful clearance checkpoint before reuse",
+  "exploreCue": "one external field; actual spatial arrival clears it",
+  "cohortCue": "persistent shared external field; existing GPU response fed by physical membrane-base samples"
 }
