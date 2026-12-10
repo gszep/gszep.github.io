@@ -23,12 +23,14 @@ const notice = document.querySelector('#notice');
 const panel = document.querySelector('#panel');
 const caption = document.querySelector('#caption');
 const corner = document.querySelector('#corner');
+const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const text = {
   en: {
     moisture: 'Moisture', moistureHint: 'damp ↔ soaked', wind: 'Wind', windHint: 'still ↔ gusty',
     bedding: 'Bedding', beddingHint: 'even ↔ layered', again: 'New rock', pause: 'Pause', play: 'Play',
     water: 'Water', gradient: 'Gradient', replay: 'Again', toLab: 'Lab', toStory: 'Story',
+    still: 'Pale sandstone by the sea, weathered into a band of honeycomb hollows with dark, coated ribs.',
     rockCaption: 'Salt, seeping water and wind carve sandstone into honeycomb. Drag to look around.',
     waterCaption: 'Blue is damp rock. Salt crystallises where damp rock meets moving air, so hollows deepen while the dry walls between them survive.',
     gradientCaption: 'From left to right the rock gets wetter; from bottom to top the wind gets stronger.',
@@ -39,6 +41,7 @@ const text = {
     moisture: '水分', moistureHint: '湿り ↔ ずぶ濡れ', wind: '風', windHint: '無風 ↔ 強風',
     bedding: '地層', beddingHint: '均質 ↔ 縞状', again: '新しい岩', pause: '停止', play: '再生',
     water: '水分', gradient: '勾配', replay: 'もう一度', toLab: '実験', toStory: '物語',
+    still: '海辺の淡い砂岩。蜂の巣状のくぼみが帯をなし、暗く覆われた稜が残っています。',
     rockCaption: '塩と染み出す水と風が、砂岩を蜂の巣状に刻みます。ドラッグで視点を変えられます。',
     waterCaption: '青は湿った岩です。湿った岩が動く空気に触れる所で塩が結晶するため、くぼみは深まり、間の乾いた壁が残ります。',
     gradientCaption: '左から右へ岩が湿り、下から上へ風が強まります。',
@@ -52,6 +55,26 @@ document.documentElement.lang = language;
 for (const node of document.querySelectorAll('[data-text]')) node.textContent = words[node.dataset.text];
 
 const phone = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
+
+// A reader who asked for reduced motion, or a browser without WebGPU, is
+// shown a still of the story's weathered rock, framed as the camera would
+// frame it. The picture is three wide by four tall; x and y say which part
+// of it stays in view when the frame is not.
+function rest(state) {
+  const still = document.querySelector('#still');
+  const place = () => {
+    const frame = innerWidth / innerHeight / 0.75;
+    const along = (aim, seen) => seen >= 1 ? 50 : 100 * Math.min(Math.max(aim - seen / 2, 0), 1 - seen) / (1 - seen);
+    still.style.objectPosition = `${along(given('x', 0.42, 0, 1), frame)}% ${along(1 - given('y', 0.5, 0, 1), 1 / frame)}%`;
+  };
+  place();
+  addEventListener('resize', place);
+  still.alt = words.still;
+  still.src = './still.webp' + assetVersion;
+  still.hidden = false;
+  canvas.hidden = true;
+  host?.postMessage({ tafoni: { state } }, location.origin);
+}
 
 // Slider positions; everything the shaders need is derived in physics().
 const controls = {
@@ -216,7 +239,7 @@ async function start() {
     seed = nextSeed ?? randomSeed();
     stepCount = scrolled = glide = 0;
     follow = finished = false;
-    head = still ? Math.floor(until * tale.steps) : firstHead;
+    head = firstHead;
     run(initPipeline);
   }
 
@@ -345,9 +368,12 @@ async function start() {
   let fullPace = story ? given('pace', tale.steps / 75, 0, 480) : embed ? given('pace', 30, 0, 480) : phone ? 240 : 360;
   // How far through the story the rock may go; an embedding page can tie it to reading.
   let until = given('until', 1, 0, 1);
-  // A reader who asked for reduced motion gets the weathered rock, holding still.
-  const still = (embed || story) && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const firstHead = Math.round(given('steps', still && lab ? 8000 : 0, 0, 60000));
+  // An embedded lab block shown to a reader who asked for reduced motion is
+  // weathered by a head start and then holds still. (The story shows a still.)
+  const still = embed && lab && quiet;
+  const firstHead = Math.round(given('steps', still ? 8000 : 0, 0, 60000));
+  // Embedded, the camera is fixed, so that whatever the page lays over the rock stays put.
+  const drift = !embed || query.has('sway');
   let head = 0, finished = false, visible = true;
   let pace = fullPace, owed = 0, inFlight = 0, previous, slow = 0, fast = 0, frames = 0, active = true, drawn, told = false;
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);
@@ -384,9 +410,11 @@ async function start() {
 
   // The embedding page may steer the rock: { tafoni: { pace, until, paused,
   // moisture, wind, bedding, gradient, water, yaw, pitch, zoom, x, y, reset } }.
-  const tell = state => host?.postMessage({ tafoni: { state, stepCount, progress: story ? Math.min(1, stepCount / tale.steps) : null } }, '*');
+  // Messages are exchanged only with a page of this same site.
+  const tell = state => host?.postMessage(
+    { tafoni: { state, stepCount, progress: story ? Math.min(1, stepCount / tale.steps) : null } }, location.origin);
   if (host) addEventListener('message', e => {
-    const ask = e.source === host && e.data?.tafoni;
+    const ask = e.source === host && e.origin === location.origin && e.data?.tafoni;
     if (!ask) return;
     const asked = (name, least, most) => {
       const value = Number(ask[name]);
@@ -474,7 +502,7 @@ async function start() {
     glide += (scrolled - glide) * (1 - Math.exp(-gap / 700));
     if (story && stepCount >= tale.steps && !finished) { finished = true; tell('done'); }
     // While it weathers, the story's rock drifts a little so its depth shows; at rest it is still.
-    sway.amount += ((story && !still && !finished && !paused ? 1 : 0) - sway.amount) * (1 - Math.exp(-gap / 1800));
+    sway.amount += ((story && drift && !finished && !paused ? 1 : 0) - sway.amount) * (1 - Math.exp(-gap / 1800));
     sway.yaw = 0.05 * sway.amount * Math.sin(now / 2300);
     sway.pitch = 0.03 * sway.amount * Math.sin(now / 3100);
     // Without motion, the head start shows as an occasional still, not a film.
@@ -592,8 +620,9 @@ async function start() {
   };
 }
 
-start().catch(error => {
+if (story && (quiet || query.has('still'))) rest('still');
+else start().catch(error => {
   console.error(error);
   notice.textContent = words.needsGpu;
-  host?.postMessage({ tafoni: { state: 'unsupported' } }, '*');
+  if (story) rest('unsupported'); else host?.postMessage({ tafoni: { state: 'unsupported' } }, location.origin);
 });

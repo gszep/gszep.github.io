@@ -3,7 +3,8 @@
 A real-time 3D WebGPU simulation of the lace-like hollows ("honeycomb
 weathering", small tafoni) in the Hawkesbury Sandstone on the cliff path
 between Bondi and Tamarama. Served at `/tafoni/`. Plain ES module and WGSL,
-no build step: `index.html`, `app.mjs`, `sim.wgsl`, `draw.wgsl`, `guide.png`.
+no build step: `index.html`, `app.mjs`, `sim.wgsl`, `draw.wgsl`, `guide.png`,
+`still.webp`.
 
 There are two rocks.
 
@@ -124,27 +125,42 @@ limit of the grid.
 ## Embedding
 
 `/tafoni/?embed` drops the controls, makes the background clear (the page
-behind shows through; add `&sky` to keep the drawn sea), lets touches pass
-through, pauses when scrolled out of view, and honours reduced motion by
-jumping to the weathered rock and holding still. It is the story unless
-`&lab` is added.
+behind shows through; add `&sky` to keep the drawn sea), lets touches and
+scrolling pass through, fixes the camera (add `&sway` for the gentle drift),
+and pauses when scrolled out of view or when the tab is hidden. It is the
+story unless `&lab` is added.
 
 Address parameters: `seed`, `pace` (steps per second, 0 to 480), `until`
 (how far through the story the rock may go, 0 to 1), `x`, `y` (which part of
 the rock stays in view when the frame is not three by four, 0 to 1), `yaw`,
 `pitch`, `zoom`, `moisture`, `wind`, `bedding`, `water`, `steps` (a head
-start), `n` (grid width), `lang`. Lab only: `fill`, `gradient`.
+start), `n` (grid width), `lang`, `still`. Lab only: `fill`, `gradient`.
 
-The host page can steer it while it runs, and is told what happens:
+A page of the same site can steer it while it runs, and is told what happens:
 
-    frame.contentWindow.postMessage({ tafoni: { until: 0.4, pace: 60 } }, '*')
+    frame.contentWindow.postMessage({ tafoni: { until: 0.4, pace: 60 } }, location.origin)
     // accepted keys: pace, until, paused, moisture, wind, bedding, gradient,
     // water, yaw, pitch, zoom, x, y, reset
     addEventListener('message', e => e.data?.tafoni?.state)
-    // 'ready', 'done', 'lost', or 'unsupported' (no WebGPU: show a still instead)
+    // 'ready', 'done', 'lost', 'still' or 'unsupported'
+
+Messages from any other origin, or from anything but the embedding page, are
+ignored, and nothing is posted to other origins. A page elsewhere can still
+embed the frame and set it up by address.
 
 The rock cannot un-weather, so lowering `until` only holds it where it is.
 Tying `until` to scroll position makes the rock weather as the page is read.
+Raising `until` a long way does not trigger a burst: the rock catches up at
+`pace`, so a reader who jumps ahead sees it still weathering.
+
+Without WebGPU (`unsupported`), for a reader who asked for reduced motion,
+or with `&still` (both `still`), the frame shows `still.webp` instead: the
+weathered rock at the end of the story, clear background, framed by `x` and
+`y` as the camera would frame it. No GPU work is done. The still comes from
+`scripts/tafoni-still.py` and must be rendered again whenever the model, the
+guide maps or the look change. There are no stills of intermediate states
+and no saved snapshots to resume from; a rock always starts smooth.
+
 The frame must be served over HTTPS (or localhost) inside a secure page, and
 the embedding element should use the same light colour scheme, or browsers
 paint an opaque backdrop behind it.
@@ -216,9 +232,10 @@ other work at the time, so timings are rough:
   647 x 1400. All 7 000 steps ran from a fixed seed; the result was compared
   by eye with the photograph.
 - Lab at 128 wide: about 2 ms per step when the machine was quiet.
-- Embedded in a page on another origin: clear background, `until` held and
-  released by message, paused when scrolled out of view, reduced motion,
-  and `unsupported` reported without WebGPU.
+- Embedded in a page of the same origin: clear background, `until` held and
+  released by message, pause by message, the still shown with reduced
+  motion and without WebGPU. Pausing when scrolled out of view was checked
+  before messages were limited to the same origin, and not again since.
 - Story and lab pages at 390 x 844 with touch emulation.
 
 Not verified: frame rate, heat or battery use on a physical phone, and Safari.
