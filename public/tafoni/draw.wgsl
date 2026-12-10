@@ -5,9 +5,9 @@ struct View {
   eye: vec4<f32>,      // xyz in block coordinates, layers scrolled away so far
   right: vec4<f32>,    // xyz, horizontal half-extent of the view at unit depth
   up: vec4<f32>,       // xyz, vertical half-extent
-  forward: vec4<f32>,
+  forward: vec4<f32>,  // xyz, backdrop (0 sky, 1 stylised sea)
   size: vec4<f32>,     // nx, ny, nz, view mode (0 rock, 1 water)
-  sun: vec4<f32>,      // direction toward the light, unused
+  sun: vec4<f32>,      // direction toward the light, 1 to draw the sky or 0 to leave it clear
 };
 
 @group(0) @binding(0) var<uniform> V: View;
@@ -39,12 +39,14 @@ fn solid(p: vec3<f32>) -> f32 {
 }
 
 // Sand grains, fixed to the rock rather than to the scrolling block.
-// Wind exposure of the air at p, undoing the dilution by any rock nearby.
-// It is how freely air reaches a spot, which is also how much sky it sees.
+// Wind exposure of the air at p. It is how freely air reaches a spot, which
+// is also how much sky it sees. The same channel holds the dark film where
+// there is rock, so any rock in the sample is counted as fully filmed and
+// taken out; that errs toward shade in tight corners, where shade belongs.
 fn open(p: vec3<f32>) -> f32 {
   if (p.z < 0.5) { return 1.0; }
   let texel = voxel(clamp(p, vec3<f32>(0.5), V.size.xyz - 0.5));
-  return clamp(texel.b / max(1.0 - texel.r, 0.05), 0.0, 1.0);
+  return clamp((texel.b - texel.r) / max(1.0 - texel.r, 0.05), 0.0, 1.0);
 }
 
 fn speckle(p: vec3<f32>) -> f32 {
@@ -57,11 +59,32 @@ fn sky(d: vec3<f32>) -> vec3<f32> {
   return mix(vec3<f32>(0.80, 0.86, 0.90), vec3<f32>(0.42, 0.62, 0.86), h * h);
 }
 
+// A calm, stylised sea for the story: pale sky over turquoise water that
+// deepens toward the viewer, with a few soft swells. Screen y runs -1 to 1.
+fn sea(uv: vec2<f32>) -> vec3<f32> {
+  let horizon = 0.18;
+  if (uv.y > horizon) {
+    return mix(vec3<f32>(0.80, 0.93, 0.93), vec3<f32>(0.60, 0.85, 0.91), smoothstep(horizon, 1.0, uv.y));
+  }
+  let near = (horizon - uv.y) / (horizon + 1.0);
+  let swell = sin(uv.y * (22.0 + 26.0 * near) + 2.6 * sin(uv.x * 1.9 + uv.y * 4.0));
+  return mix(vec3<f32>(0.36, 0.78, 0.79), vec3<f32>(0.10, 0.58, 0.66), near) + 0.022 * swell;
+}
+
+// What lies behind the rock: nothing at all when the page supplies its own.
+fn backdrop(dir: vec3<f32>, uv: vec2<f32>) -> vec4<f32> {
+  let colour = select(pow(sky(dir), vec3<f32>(1.0 / 2.2)), sea(uv), V.forward.w > 0.5);
+  return vec4<f32>(colour, 1.0) * V.sun.w;
+}
+
+// The lab's rock shows its bedding as bands of colour. The story's rock is
+// one pale sand, so that nothing gives away where it will weather.
 fn stone(texel: vec4<f32>, p: vec3<f32>) -> vec3<f32> {
   let soft = vec3<f32>(0.85, 0.72, 0.53);
   let firm = vec3<f32>(0.91, 0.85, 0.72);
   let grain = 0.93 + 0.14 * speckle(p);
-  return mix(soft, firm, smoothstep(0.15, 0.85, texel.a)) * grain;
+  let banded = mix(soft, firm, smoothstep(0.15, 0.85, texel.a));
+  return select(banded, vec3<f32>(0.93, 0.87, 0.74), V.forward.w > 0.5) * grain;
 }
 
 fn water(moisture: f32) -> vec3<f32> {
@@ -82,7 +105,6 @@ fn slope(p: vec3<f32>, e: f32) -> vec3<f32> {
 fn shade(in: Screen) -> @location(0) vec4<f32> {
   let dir = normalize(V.forward.xyz + in.uv.x * V.right.w * V.right.xyz + in.uv.y * V.up.w * V.up.xyz);
   let origin = V.eye.xyz;
-  let background = sky(dir);
 
   let inv = 1.0 / dir;
   let a = (vec3<f32>(0.0) - origin) * inv;
@@ -91,7 +113,7 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
   let hi = max(a, b);
   let tEnter = max(max(lo.x, lo.y), max(lo.z, 0.0));
   let tExit = min(min(hi.x, hi.y), hi.z);
-  if (tExit <= tEnter) { return vec4<f32>(pow(background, vec3<f32>(1.0 / 2.2)), 1.0); }
+  if (tExit <= tEnter) { return backdrop(dir, in.uv); }
 
   let waterView = V.size.w > 0.5;
   let sun = normalize(V.sun.xyz);
@@ -103,10 +125,12 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
     hit = true;
     cut = true;
   } else {
-    let stride = max(0.7, (tExit - tEnter) / 220.0);
+    // Open air is crossed in long strides: exposure near 1 means the nearest
+    // rock is several voxels off. Close to rock the steps are short.
     var previous = t;
     for (var i = 0; i < 224; i++) {
-      t += stride;
+      let around = voxel(origin + dir * t);
+      t += mix(0.7, 3.0, smoothstep(0.75, 0.97, around.b) * step(around.r, 0.0));
       if (t >= tExit) { break; }
       if (solid(origin + dir * t) > SURFACE) { hit = true; break; }
       previous = t;
@@ -121,7 +145,7 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
       t = far;
     }
   }
-  if (!hit) { return vec4<f32>(pow(background, vec3<f32>(1.0 / 2.2)), 1.0); }
+  if (!hit) { return backdrop(dir, in.uv); }
 
   let p = origin + dir * t;
   var normal: vec3<f32>;
@@ -148,6 +172,16 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
   } else if (waterView) {
     albedo = water(moisture);
   } else {
+    // The film lives on single voxels, so it is averaged along the surface.
+    // It is dark, with a pale dusting like the salt on the real rock.
+    let side = normalize(cross(normal, select(vec3<f32>(0.0, 1.0, 0.0), vec3<f32>(1.0, 0.0, 0.0), abs(normal.y) > 0.9)));
+    let over = cross(normal, side);
+    let skin = p - normal * 0.45;
+    let film = 0.45 * voxel(skin).b
+      + 0.28 * (voxel(skin + side * 1.4).b + voxel(skin - side * 1.4).b + voxel(skin + over * 1.4).b + voxel(skin - over * 1.4).b);
+    let dust = smoothstep(0.86, 0.98, speckle(p * 0.8));
+    let dark = mix(vec3<f32>(0.20, 0.20, 0.21), vec3<f32>(0.66, 0.65, 0.62), 0.3 * dust);
+    albedo = mix(albedo, dark, 0.9 * smoothstep(0.08, 0.7, film));
     albedo *= 1.0 - 0.18 * smoothstep(0.15, 0.9, moisture);
   }
 
@@ -156,7 +190,7 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
   if (!cut) {
     // The sheltered floor of a hollow sees little sky; a wall's crest sees it all.
     let airy = 0.55 * open(p + normal * 1.5) + 0.45 * open(p + normal * 3.2);
-    occlusion = airy / (airy + 0.09);
+    occlusion = airy / (airy + mix(0.09, 0.16, V.forward.w));
     // Each sample toward the sun that lands in rock removes part of the light.
     // Starting each pixel's samples at a different offset turns banding into grain.
     let lift = p + normal * 1.8;

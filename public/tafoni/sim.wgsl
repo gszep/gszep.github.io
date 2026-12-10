@@ -2,14 +2,22 @@
 // both phase and its transported quantity: rock stores 2 + pore moisture,
 // air stores wind exposure in [0, 1]. The rgba8unorm companion texture holds
 // what only the voxel itself needs and what the renderer samples:
-// r integrity, g moisture (rock), b wind exposure (air), a hardness noise.
+// r integrity, g moisture (rock), b dark coating (rock) or wind exposure (air),
+// a hardness.
+//
+// A guided rock is laid out from maps read off a photograph: its outline,
+// how the face rounds away toward that outline, where the hollows are and how
+// deep they look, and where the dark coating sits. The maps decide where the
+// rock is weak; the weathering below decides when and in what order it goes.
 
 struct Params {
   size: vec4<u32>,   // nx, ny, nz, frame
   water: vec4<f32>,  // supply, evaporation, wetness threshold, moisture diffusion
   air: vec4<f32>,    // wind recovery, wind diffusion, loose-grain loss, gradient across the block
-  wear: vec4<f32>,   // salt damage, abrasion, unused, bedding contrast
-  rock: vec4<f32>,   // seed, unused, initial surface depth, layers scrolled away
+  wear: vec4<f32>,   // salt damage, abrasion, protection by the coating, hardness contrast
+  rock: vec4<f32>,   // seed, depth the face rounds away by, initial surface depth, layers scrolled away
+  guide: vec4<f32>,  // guided (0 or 1), coating growth, coating lost per grain, deepest hollow
+  tale: vec4<f32>,   // how far in from the outline salt has reached (0 to 1), unused
 };
 
 @group(0) @binding(0) var<uniform> P: Params;
@@ -17,6 +25,7 @@ struct Params {
 @group(0) @binding(2) var auxIn: texture_3d<f32>;
 @group(0) @binding(3) var stateOut: texture_storage_3d<r32float, write>;
 @group(0) @binding(4) var auxOut: texture_storage_3d<rgba8unorm, write>;
+@group(0) @binding(5) var maps: texture_2d<f32>;
 
 const ROCK = 2.0;
 
@@ -64,13 +73,37 @@ fn surfaceDepth(xy: vec2<f32>, seed: u32) -> f32 {
   return P.rock.z + swell + ripple;
 }
 
+// The atlas holds two maps side by side. Left: hollow depth, coating, outline.
+// Right: rounding toward the outline, distance from the outline, outline. The block's y runs
+// upward and the picture's downward.
+fn guide(xy: vec2<f32>, half: f32) -> vec3<f32> {
+  let extent = vec2<f32>(textureDimensions(maps)) * vec2<f32>(0.5, 1.0);
+  let at = vec2<f32>(xy.x, f32(P.size.y) - xy.y) / vec2<f32>(P.size.xy) * extent - 0.5;
+  let low = clamp(vec2<i32>(floor(at)), vec2<i32>(0), vec2<i32>(extent) - 2);
+  let f = clamp(at - vec2<f32>(low), vec2<f32>(0.0), vec2<f32>(1.0));
+  let o = low + vec2<i32>(i32(half * extent.x), 0);
+  return mix(mix(textureLoad(maps, o, 0).rgb, textureLoad(maps, o + vec2<i32>(1, 0), 0).rgb, f.x),
+             mix(textureLoad(maps, o + vec2<i32>(0, 1), 0).rgb, textureLoad(maps, o + vec2<i32>(1, 1), 0).rgb, f.x), f.y);
+}
+
 @compute @workgroup_size(4, 4, 4)
 fn init(@builtin(global_invocation_id) id: vec3<u32>) {
   if (any(id >= P.size.xyz)) { return; }
   let seed = u32(P.rock.x);
   let q = vec3<f32>(id) + 0.5;
-  let hard = hardness(q + vec3<f32>(0.0, 0.0, P.rock.w), seed);
-  let cover = clamp(q.z - surfaceDepth(q.xy, seed) + 0.5, 0.0, 1.0);
+  var hard = hardness(q + vec3<f32>(0.0, 0.0, P.rock.w), seed);
+  var cover = clamp(q.z - surfaceDepth(q.xy, seed) + 0.5, 0.0, 1.0);
+  if (P.guide.x > 0.5) {
+    let hollows = guide(q.xy, 0.0);
+    let outline = guide(q.xy, 1.0);
+    let face = P.rock.z + P.rock.y * outline.x + 0.8 * (noise(vec3<f32>(q.xy / 5.0, 0.5), seed + 22u) - 0.5);
+    cover = clamp(q.z - face + 0.5, 0.0, 1.0) * smoothstep(0.35, 0.65, hollows.z);
+    // Weak rock fills each hollow down to its floor; ribs, the smooth face
+    // and everything beneath the floors are firm.
+    let bed = min(face + P.guide.w * hollows.x, f32(P.size.z) - 6.0);
+    let weak = smoothstep(0.06, 0.28, hollows.x) * (1.0 - smoothstep(bed - 1.5, bed + 1.5, q.z));
+    hard = mix(0.86, 0.1, weak) + 0.14 * (noise(q / 1.7, seed + 15u) - 0.5);
+  }
   let p = vec3<i32>(id);
   if (cover > 0.0) {
     textureStore(stateOut, p, vec4<f32>(ROCK + 1.0, 0.0, 0.0, 0.0));
@@ -166,22 +199,40 @@ fn step_(@builtin(global_invocation_id) id: vec3<u32>) {
   // hydraulically connected, then falls with the remaining moisture.
   let wet = clamp(moisture / P.water.z, 0.0, 1.0);
   let drying = wet * exposure;
+  // A guided rock is salted from its seaward outline inward, a little
+  // further as the story goes on, and coated only where the photograph is.
+  var salted = 1.0;
+  var suits = 1.0;
+  if (P.guide.x > 0.5 && open > 0.5) {
+    let here = vec2<f32>(id.xy) + 0.5;
+    salted = 1.0 - smoothstep(P.tale.x - 0.1, P.tale.x + 0.1, guide(here, 1.0).y);
+    suits = guide(here, 0.0).y;
+  }
   let after = clamp(moisture + P.water.w * flow + supply * moisture * (1.0 - moisture) - P.water.y * drying, 0.0, 1.0);
 
   // Salt is left where water evaporates and prises grains apart there.
   // Wind and rain wear whatever stands proud, the more so the more exposed.
-  let hard = exp2(2.0 * P.wear.w * (aux.a - 0.5));
+  // A dark living film on the surface holds grains a little longer.
+  let hard = exp2(2.0 * P.wear.w * (aux.a - 0.5)) * (1.0 + P.wear.z * aux.b);
   // Grains held by two neighbours or fewer simply fall away.
   let loose = P.air.z * step(3.5, open);
-  // Rock reaching the block's front face crumbles rather than being sliced by it.
-  let brink = 0.004 * max(4.0 - f32(id.z), 0.0) * step(0.5, open);
-  let rate = (P.wear.x * drying + P.wear.y * exposure * exposure * exposure) / hard + loose + brink;
-  let integrity = aux.r * 255.0 - quanta(rate, id, P.size.w);
+  // In a scrolling block, rock reaching the front face crumbles rather than being sliced by it.
+  let brink = 0.004 * max(4.0 - f32(id.z), 0.0) * step(0.5, open) * (1.0 - P.guide.x);
+  let rate = (P.wear.x * drying * salted + P.wear.y * exposure * exposure * exposure) / hard + loose + brink;
+  let lost = quanta(rate, id, P.size.w);
+  let integrity = aux.r * 255.0 - lost;
   if (integrity < 0.5) {
     textureStore(stateOut, p, vec4<f32>(0.0));
     textureStore(auxOut, p, vec4<f32>(0.0, 0.0, 0.0, aux.a));
     return;
   }
+  // The film creeps over any surface that salt spray reaches and that keeps
+  // its grains, as far as the place suits it, and goes with each grain that falls. Rock that is still
+  // weathering stays pale; rock that has come to rest darkens.
+  var film = aux.b * 255.0;
+  if (open > 0.5) {
+    film += quanta(P.guide.y * salted * max(suits - aux.b, 0.0), id, P.size.w + 7919u) - P.guide.z * lost;
+  }
   textureStore(stateOut, p, vec4<f32>(ROCK + after, 0.0, 0.0, 0.0));
-  textureStore(auxOut, p, vec4<f32>(integrity / 255.0, after, 0.0, aux.a));
+  textureStore(auxOut, p, vec4<f32>(integrity / 255.0, after, clamp(film, 0.0, 255.0) / 255.0, aux.a));
 }

@@ -3,17 +3,46 @@
 A real-time 3D WebGPU simulation of the lace-like hollows ("honeycomb
 weathering", small tafoni) in the Hawkesbury Sandstone on the cliff path
 between Bondi and Tamarama. Served at `/tafoni/`. Plain ES module and WGSL,
-no build step: `index.html`, `app.mjs`, `sim.wgsl`, `draw.wgsl`.
+no build step: `index.html`, `app.mjs`, `sim.wgsl`, `draw.wgsl`, `guide.png`.
 
-## What it claims
+There are two rocks.
 
-The simulation is a minimal version of the *hydraulic hypothesis*: salt
-damages rock where pore water evaporates, and the geometry of the damp zone
-decides whether a surface pits or smooths. It is a toy model. It is not
-calibrated to rock properties, has no physical units, and its time is not
-geological time.
+- **Story** (`/tafoni/`, the default). The photographed rock, full screen,
+  weathering from a smooth face to roughly how it looks in the photograph,
+  then holding still. No sliders. Stylised: pale sand, a flat turquoise sea.
+- **Lab** (`/tafoni/?lab`). A plain block that weathers freely and for ever,
+  with Moisture, Wind and Bedding sliders, a water view and a gradient mode.
 
-Three fields live on a voxel grid.
+## What is simulated and what is imposed
+
+The same weathering model runs both rocks. It is a minimal version of the
+*hydraulic hypothesis*: salt damages rock where pore water evaporates, and
+the geometry of the damp zone decides whether a surface pits or smooths. It
+is a toy model with no physical units; its steps are not years.
+
+In the **lab** nothing is imposed: the cells, their size and their walls
+emerge from the model.
+
+In the **story** the layout is imposed, from maps read off the photograph
+(`scripts/tafoni-guide.py`, output `guide.png`):
+
+| Map | Read from the photograph as | Used for |
+|---|---|---|
+| Outline | where sea and sky end | the rock's silhouette |
+| Rounding, distance | distance from that outline | the flank curving away; how far salt has reached |
+| Hollows | darkness relative to the local surface, inside the band where such darkness is common, minus thin bright ribs | weak rock down to a floor; ribs and face stay firm |
+| Coating | where the surface between hollows is darker than the clean face | where the dark film may grow |
+
+So in the story the model decides *when and in what order* the rock goes,
+and the photograph decides *where and how deep*. Depth is read from shading
+and is a likeness, not a measurement. The story also scripts its conditions:
+salt reaches in from the seaward outline a little further as time goes on,
+and near the end the seep dries up, which is what brings the rock to rest.
+Both are assumptions made to tell the story, not findings.
+
+The photograph itself is not published; `guide.png` holds only those maps.
+
+## The model
 
 Moisture `w` in rock (0 dry, 1 saturated):
 
@@ -37,11 +66,10 @@ with depth. `S` is the Wind slider.
 
 Rock integrity falls at rate
 
-    (salt * E-flux + abrasion * X^3) / hardness
+    (salt * E-flux + abrasion * X^3) / (hardness * (1 + protection * film))
 
-plus fast loss of grains held by two neighbours or fewer. Hardness follows
-procedural cross-bedding (the Bedding slider sets its contrast). Loss is
-applied in random whole quanta, so grains detach one at a time.
+plus fast loss of grains held by two neighbours or fewer. Loss is applied in
+random whole quanta, so grains detach one at a time.
 
 Both transported fields are reaction–diffusion equations with a
 self-reinforcing term, and they meet at the rock surface. The pattern-forming
@@ -53,8 +81,23 @@ preferred width. This is the same logic as a Turing or Gray–Scott pattern,
 with the eroding surface as the slow variable; it is not literally a
 two-species Turing instability of a uniform state.
 
-Behaviour observed in this model (128 x 128 x 64 grid, seed 7, sliders at
-their ends, headless Chromium):
+### The dark film
+
+Some ribs and older hollows on the real rock are dark grey, with a pale
+dusting, while the clean face and the freshest hollows are pale. The model's
+rule: a dark film creeps over any surface that keeps its grains, and goes
+with each grain that falls. Rock that is still weathering therefore stays
+pale, and rock that has come to rest darkens. The film also holds grains a
+little longer (the `protection` term).
+
+This follows Mustoe's account of coastal honeycombs, in which rock-dwelling
+microbes shield surfaces against salt, and Thom's note of black algal cover
+on the Bondi cliffs. It is one candidate explanation. Nobody has examined
+this rock: the darkness could be a living film, a mineral crust, or grime,
+and the pale dusting could be salt. In the story, where the film may grow is
+taken from the photograph.
+
+### Behaviour observed in the lab (128 x 128 x 64, seed 7, sliders at their ends)
 
 | Moisture | Wind | Result after 16 000 steps |
 |---|---|---|
@@ -63,21 +106,48 @@ their ends, headless Chromium):
 | high | high | broad scallops with a few ridges, 10 cells |
 | high | low | smooth face retreating uniformly, no cells |
 
-A cell here is a connected patch more than one voxel deeper than the mean
-surface. At the default sliders the honeycomb coarsens into larger hollows
-and reaches a steady relief by about 40 000 steps; it was still stable at
-120 000 steps.
-
-Gradient mode varies moisture supply 16-fold left to right and wind 16-fold
-bottom to top across one block, like a Gray–Scott parameter map.
+These counts were measured before the film was added; with it, the default
+lab rock gave 86 cells at 8 000 steps and 68 at 16 000, and the film stayed
+under 1% of the surface because lab walls keep eroding. A cell is a
+connected patch more than one voxel deeper than the mean surface. Gradient
+mode varies moisture supply 16-fold left to right and wind 16-fold bottom to
+top across one block, like a Gray–Scott parameter map.
 
 ## What it leaves out
 
 Dissolved salt is not transported as its own field: damage is simply
 proportional to evaporated water. Wetting–drying cycles, gravity, rain,
-temperature, crust formation and biology are absent. The "top-up" term is a
-modelling device, not a measured process. Cell size is a few voxels of wall and 10–20 voxels of
-hollow, so thin walls are at the limit of the grid.
+temperature and crust chemistry are absent. The "top-up" term is a modelling
+device, not a measured process. Walls are one to three voxels thick, at the
+limit of the grid.
+
+## Embedding
+
+`/tafoni/?embed` drops the controls, makes the background clear (the page
+behind shows through; add `&sky` to keep the drawn sea), lets touches pass
+through, pauses when scrolled out of view, and honours reduced motion by
+jumping to the weathered rock and holding still. It is the story unless
+`&lab` is added.
+
+Address parameters: `seed`, `pace` (steps per second, 0 to 480), `until`
+(how far through the story the rock may go, 0 to 1), `x`, `y` (which part of
+the rock stays in view when the frame is not three by four, 0 to 1), `yaw`,
+`pitch`, `zoom`, `moisture`, `wind`, `bedding`, `water`, `steps` (a head
+start), `n` (grid width), `lang`. Lab only: `fill`, `gradient`.
+
+The host page can steer it while it runs, and is told what happens:
+
+    frame.contentWindow.postMessage({ tafoni: { until: 0.4, pace: 60 } }, '*')
+    // accepted keys: pace, until, paused, moisture, wind, bedding, gradient,
+    // water, yaw, pitch, zoom, x, y, reset
+    addEventListener('message', e => e.data?.tafoni?.state)
+    // 'ready', 'done', 'lost', or 'unsupported' (no WebGPU: show a still instead)
+
+The rock cannot un-weather, so lowering `until` only holds it where it is.
+Tying `until` to scroll position makes the rock weather as the page is read.
+The frame must be served over HTTPS (or localhost) inside a secure page, and
+the embedding element should use the same light colour scheme, or browsers
+paint an opaque backdrop behind it.
 
 ## Sources
 
@@ -93,6 +163,11 @@ Read on 10 December 2026:
   Surface Processes and Landforms* 29, 1225–1233, doi:10.1002/esp.1087.
   Abstract only, via search summary. Short drying gives smooth surfaces; long
   drying concentrates salt in sheltered spots and deepens the pit.
+- Mustoe (2010), "Biogenic origin of coastal honeycomb weathering", *Earth
+  Surface Processes and Landforms* 35, 424–434, doi:10.1002/esp.1931. Abstract
+  only, via search summary. In the spray zone, honeycomb as a balance between
+  salt corrosion and shielding by rock-dwelling microbes; surface hardening
+  ruled out at those sites; honeycomb can appear within a few decades.
 - Thom (2017), "Honeycomb Weathering", Australian Coastal Society blog,
   https://australiancoastalsociety.org.au/acs-blog/2017/06/honeycomb-weathering/.
   Locates honeycomb weathering on the cliff face along the path between Bondi
@@ -111,37 +186,40 @@ self-organisation framing; it was not read for this work.
 ## Implementation notes
 
 - State: `r32float` (rock stores 2 + moisture, air stores exposure) and
-  `rgba8unorm` (integrity, moisture in rock, exposure in air, hardness), two
-  copies each, 16 bytes per voxel in total. Only core WebGPU features are used.
-- One compute pass per step reads seven texels of state and one of rock.
-- The block follows the weathering face: when a layer near the front has
-  emptied, or a hollow has grown deeper than 60% of the block, every voxel
-  moves one layer forward and fresh saturated rock enters behind. Rock that
-  reaches the front face crumbles instead of being sliced by it. The check
-  reads two layers back from the GPU about five times a second; all other
-  state stays on the GPU.
+  `rgba8unorm` (integrity; moisture in rock; film in rock or exposure in air;
+  hardness), two copies each, 16 bytes per voxel. Only core WebGPU features.
+- One compute pass per step reads seven texels of state and one of rock;
+  surface voxels of the story also read the guide maps.
+- Story grid: 144 x 192 x 64, or 192 x 256 x 84 when a short timing at
+  start-up shows the GPU is at least about three times faster than the Intel
+  integrated GPU used for development; phones always get the smaller one.
+  It runs 7 000 steps in about 75 seconds and then stops drawing.
+- Lab grid: 128 x 128 x 64, or 192 wide on the same test. The lab block
+  follows the weathering face: when a layer near the front has emptied, or a
+  hollow has grown deeper than 60% of the block, every voxel moves one layer
+  forward and fresh saturated rock enters behind. That check reads two layers
+  back from the GPU about five times a second; all other state stays there.
 - The view is a single ray-marched fragment pass over the filtered rock
   texture. Ambient light comes from the wind-exposure field itself (how
   freely air reaches a spot is also how much sky it sees); sun shadows are
   sampled toward the light.
-- Phones use a 128-wide block. Other devices get 192 only if a short timing
-  at start-up shows the GPU is at least about three times faster than the
-  Intel integrated GPU used for development. `?n=64|128|192|256` overrides.
-- Weathering runs at 240 steps per second on phones and 360 elsewhere,
-  independent of refresh rate; a struggling device first draws fewer pixels
-  and then weathers more slowly.
-- `?seed=` fixes the rock, `?lang=ja|en` the language, `?test` exposes
-  `window.tafoni` (advance, relief statistics, GPU cost) without the
-  animation loop.
+- A struggling device first draws fewer pixels, then weathers more slowly.
+- `?test` exposes `window.tafoni` (advance, relief statistics, GPU cost)
+  without the animation loop.
 
 ## Verification
 
-Headless Chromium with WebGPU on an Intel gen-9 integrated GPU:
-one step costs about 2 ms at 128 wide and 6–9 ms at 192 wide; one frame
-costs about 2.5 ms at 647 x 1400 pixels. Shaders compile without errors, the
-four regimes in the table above reproduce from a fixed seed, and the layout
-was checked at 390 x 844 and 844 x 390 with touch emulation, and at
-1280 x 720, in English and Japanese.
+Headless Chromium with WebGPU on an Intel gen-9 integrated GPU, shared with
+other work at the time, so timings are rough:
+
+- Story at 144 x 192 x 64: about 4 ms per step, about 8 ms per frame at
+  647 x 1400. All 7 000 steps ran from a fixed seed; the result was compared
+  by eye with the photograph.
+- Lab at 128 wide: about 2 ms per step when the machine was quiet.
+- Embedded in a page on another origin: clear background, `until` held and
+  released by message, paused when scrolled out of view, reduced motion,
+  and `unsupported` reported without WebGPU.
+- Story and lab pages at 390 x 844 with touch emulation.
 
 Not verified: frame rate, heat or battery use on a physical phone, and Safari.
 Headless frame delivery on the development machine is throttled and says
