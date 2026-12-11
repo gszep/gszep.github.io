@@ -1,15 +1,15 @@
 {
   "kind": "live GPU cell model with integrated touch assays and bounded uptake evidence",
-  "sourceRevision": "22a4eaf475a3fc63a028ad8f384c5fd85474fc77",
-  "buildID": "760662ee89d11daacae7",
-  "bundleSha256": "9c26f9e49e28b1e8ed4de30d3c30f8ed504304e4c7cf6f8f83254a5b5600a4f2",
-  "canonicalIndexSha256": "50714e6e9093160fe002f0f771ecf19e0ee77a2436f1891b4d5b8a11c0a178f3",
+  "sourceRevision": "a0aa5b7cb241ec7755b7976c47a1c226790f1079",
+  "buildID": "47ae1f65fab8f484cc9a",
+  "bundleSha256": "997f9a9b11e6a0c1dfb1f02cf71c704a8ad802611597f33aece3f440279ba08b",
+  "canonicalIndexSha256": "4ff827748a82db6d1e36ee48004b436b90234b162371848ea22f9adc38a0d94d",
   "assets": {
     "0.3282d1bb.bundle.js": "87fdfbd7d98272ca09c8c76ab993a5ca342cebe68d82e9e4b8db5c402eadca00",
     "1.1af8d4ce.bundle.js": "65fe110ca414172561847b29e1c8d0e748b83d42c068bd25dc4b4951d8a2827a",
-    "colony.bundle.js": "9c26f9e49e28b1e8ed4de30d3c30f8ed504304e4c7cf6f8f83254a5b5600a4f2",
-    "index.bundle.js": "13a33bce1dd8ed2685f1426a551e3b92646b5d46e2b537f71c439092ef169db9",
-    "index.html": "82353fb4dfdad71321958d5f03815c749436a2e1a958b0731095eb866ed387c5",
+    "colony.bundle.js": "997f9a9b11e6a0c1dfb1f02cf71c704a8ad802611597f33aece3f440279ba08b",
+    "index.bundle.js": "44eb262c7c9f998d2a1a1ec76b3ae95b276af2c9659a5d5cebae5af0661bb4c8",
+    "index.html": "0c0e0ff84a83e9bdd27c69cdd79aefe7ef60eea04ff782f56f9859106bbd060c",
     "runtime.bundle.js": "e007df85e47c3a2842a9696861751408bd8a74edccaa5e0276200647ab273e8a",
     "src_force-probes_ts.b37fe9ec.bundle.js": "b436421d810abd0b06d672115db9f9f90a65b9f61d2086b87468f9b461822eb7",
     "src_telemetry_worker_ts.3a9523a8.bundle.js": "b98adc54d2eb7bf683b124b8619a8024710fc330bdf25e7275db65490b6d171f"
