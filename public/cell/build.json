@@ -1,16 +1,41 @@
 {
-  "kind": "experimental live WebGPU simulation",
-  "sourceRevision": "2b9fdd20ef25a2ee589c0b6a0c45de3943f77a79",
-  "mechanicalBaseRevision": "036d8f0",
-  "buildID": "082367972bfb0ae89773",
-  "bundleSha256": "09b7b2730b49f43437ca1b25f1651faee394cba51a9230fa371cac039fa47508",
+  "kind": "live GPU cell model with integrated touch assays and bounded uptake evidence",
+  "sourceRevision": "8e704061d7878d8ce246bc039ccec2efa92c3f91",
+  "buildID": "7faa558e951e9ea44180",
+  "bundleSha256": "a094d84be310542337f92fe496f31fa8c18df525bc41f69c4e7c65cfeefa3eba",
+  "canonicalIndexSha256": "56f2158fd6bf85e7445a3c403b44bd2b33eb398dd264a892b1a2ba91dcb2dbd6",
+  "assets": {
+    "0.3282d1bb.bundle.js": "87fdfbd7d98272ca09c8c76ab993a5ca342cebe68d82e9e4b8db5c402eadca00",
+    "1.1af8d4ce.bundle.js": "65fe110ca414172561847b29e1c8d0e748b83d42c068bd25dc4b4951d8a2827a",
+    "colony.bundle.js": "a094d84be310542337f92fe496f31fa8c18df525bc41f69c4e7c65cfeefa3eba",
+    "index.bundle.js": "745156e5272b5c776ead02adf6658fd5cb767a3df67f09a60aeb017ce745e6a3",
+    "index.html": "722a4c627313af58eb87dbfc57088b02b196a933c2f80f897b781de40d1cafcd",
+    "runtime.bundle.js": "e007df85e47c3a2842a9696861751408bd8a74edccaa5e0276200647ab273e8a",
+    "src_force-probes_ts.b37fe9ec.bundle.js": "b436421d810abd0b06d672115db9f9f90a65b9f61d2086b87468f9b461822eb7",
+    "src_telemetry_worker_ts.3a9523a8.bundle.js": "b98adc54d2eb7bf683b124b8619a8024710fc330bdf25e7275db65490b6d171f"
+  },
+  "uiSource": "2b9fdd2",
+  "physicsSource": "b735dff",
+  "transactionEnabledByDefault": [
+    "target",
+    "explore"
+  ],
+  "defaultTargetSeed": 2,
   "recordedPlayback": false,
-  "fullUptakeValidated": false,
-  "fullClearanceCycleVerified": false,
-  "inputSignalingChanged": true,
-  "interface": "Two top playback icons and three bottom assay tabs; fixed composite fluorescence",
-  "targetPolicy": "One extracellular prey on start and restart; no second target before verified clearance.",
-  "exploreCue": "one external field; actual spatial arrival clears it",
-  "cohortCue": "persistent shared external field; existing GPU response fed by physical membrane-base samples",
-  "palette": "Tone-limited fluorescence overlap, green age-modulated actin links, red cortex, sharp shaded blue-violet nuclei."
+  "physicalPhoneMeasured": false,
+  "modelSequenceEvidence": {
+    "sourceRevision": "b735dffe4cd6f17f64cbbac46b97ea2f3c0f7932",
+    "bundleSha256": "b6b7959033efe8a59d66311e6aad993e4563d2b1fe2f8938b1b9a9f3fc1743cf",
+    "captureStep": 3792,
+    "closureDoneStep": 4950,
+    "validatedThroughStep": 5000,
+    "videoSha256": "1738c8de28aa4cce58bd265d11f28f63b82e30bf45021a689d6aa19e5dddd6e5",
+    "scope": "One complete bounded trajectory of the core model before UI/optics integration; not deterministic replay or universal uptake"
+  },
+  "limits": [
+    "Reduced uncalibrated 2D model, not validated whole-cell biology",
+    "Scission/digestion/recycling are imposed closures:94% area transfer and6% hidden residue",
+    "Integration received bounded touch/render/initialization checks, not another long full-trajectory claim",
+    "No physical-phone performance measurement"
+  ]
 }
