@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Experimental live cell simulation</title>
+  <link rel="icon" href="data:," />
+  <style>
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; }
+    body { height:100dvh; display:flex; flex-direction:column; background:#080c10; color:#d9e3e6; font:14px system-ui,sans-serif; }
+    #stage { position:relative; flex:1 1 auto; min-height:120px; overflow:hidden; background:#000; }
+    #main-canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; display:block; }
+    #instrument-bar { flex:0 0 auto; padding:0 max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); background:#080c10; }
+    body.loading #stage::after { content:""; position:absolute; left:50%; top:50%; width:18px; height:18px; border:2px solid #35515a; border-top-color:#9ee8d6; border-radius:50%; animation:loading 1s linear infinite; pointer-events:none; }
+    @keyframes loading { to { transform:rotate(360deg); } }
+    #transport { position:absolute; z-index:2; top:max(8px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); display:flex; gap:6px; }
+    #transport button { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:#112028cc; font:20px system-ui,sans-serif; }
+    .observation-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    #assay-switcher { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin-top:8px; }
+    #assay-switcher button { min-height:44px; font-size:12px; padding:8px 3px; }
+    #assay-switcher button[aria-selected=true] { background:#255f54; border-color:#7fdfca; color:#fff; font-weight:650; }
+    #assay-description { margin:5px 0 7px; font-size:11px; line-height:1.3; color:#b4c7d0; }
+    label { display:flex; align-items:center; gap:8px; min-width:0; min-height:40px; }
+    .observation-controls label { display:grid; grid-template-columns:auto minmax(0,1fr); font-size:12px; }
+    select,button,input { font:inherit; }
+    select,button { color:inherit; border:1px solid #4b606c; background:#21313b; border-radius:7px; padding:8px; min-height:40px; }
+    select { min-width:0; width:100%; }
+    button { cursor:pointer; }
+    button:disabled,select:disabled { opacity:.5; cursor:default; }
+    :focus-visible { outline:2px solid #7fdfca; outline-offset:2px; }
+    #channel-key { margin:6px 0; font-size:11px; line-height:1.3; color:#b4c7d0; }
+    .actions,nav { display:flex; gap:6px; }
+    .actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .actions button { font-size:12px; padding:7px 3px; }
+    nav { flex:1; }
+    nav button { flex:1; padding:7px 4px; }
+    #panel-toggle { padding:7px 10px; }
+    #instrument { max-height:28dvh; overflow:auto; border-top:1px solid #34454e; margin-top:8px; padding:4px 2px; }
+    #instrument p { line-height:1.5; margin:10px 0; }
+    #instrument label { max-width:520px; }
+    #instrument select { width:auto; max-width:65%; }
+    #instrument input[type=range] { flex:1; min-width:60px; }
+    #instrument a { color:#9ee8d6; overflow-wrap:anywhere; }
+    #status { position:static; margin:8px 0; padding:8px; background:#38272b; max-height:120px; overflow:auto; }
+    #live-notice { margin:0 0 6px; font-size:12px; line-height:1.35; color:#e5d3a3; }
+    #live-progress { margin:5px 0 0; font-size:11px; line-height:1.3; }
+    [hidden],#signal,#goal,#hint,#legend { display:none!important; }
+    body.hunting .steer,body.exploring .steer,body:not(.hunting) .prey,body:not(.chasing):not(.exploring) .chase,body:not(.exploring) .exploration { display:none!important; }
+    body:not(.target-assay) .target-control { display:none!important; }
+    @media(max-width:370px) { .observation-controls label { grid-template-columns:1fr; gap:2px; } select,button { font-size:12px; } }
+    @media(max-height:500px) { #stage{min-height:80px} #instrument{max-height:12dvh} #status{max-height:12dvh} }
+  </style>
+<script defer src="runtime.bundle.js?760662ee89d11daacae7"></script><script defer src="colony.bundle.js?760662ee89d11daacae7"></script></head>
+<body class="loading">
+  <div id="transport" role="group" aria-label="Simulation playback">
+    <button type="button" id="pause" disabled aria-label="Pause">Ⅱ</button>
+    <button type="button" id="restart" aria-label="Restart assay">↻</button>
+  </div>
+  <main id="stage" aria-label="Synthetic microscope image, without annotations"></main>
+  <footer id="instrument-bar" aria-label="Instrument controls outside the image">
+    <div hidden id="legacy-controls">
+    <p id="live-notice"><strong>LIVE · experimental</strong> · Safeguard failures stop the model; Restart resets it.</p>
+    <p id="assay-description">Preparing the selected assay…</p>
+    <nav class="actions" aria-label="Simulation">
+      <button id="fluorescence-toggle" disabled>DIC view</button>
+      <button id="panel-toggle" aria-expanded="false" aria-controls="instrument">Advanced</button>
+    </nav>
+    <p id="live-progress"><span id="step-label">Preparing model</span> · <span id="tally"></span></p>
+    <section id="instrument" hidden aria-label="Advanced observation settings and model notes">
+    <p>Changing mode starts a fresh running preset. Restart keeps this mode and its current controls.</p>
+    <div class="observation-controls">
+      <label>View <select id="optical-mode">
+        <option value="1">Fluorescence-style</option><option value="2">DIC-inspired</option>
+        <option value="3">Brightfield proxy</option><option value="4">Darkfield proxy</option>
+      </select></label>
+      <label>Channel <select id="optical-channel">
+        <option value="0">Composite</option><option value="1">Membrane</option>
+        <option value="2">F-actin</option><option value="3">Cortical motor activity</option>
+        <option value="4">Prey chemical field</option><option value="5">Hunter chemical field</option>
+        <option value="6">Nuclear shape · blue</option>
+      </select></label>
+    </div>
+    <p id="channel-key">Synthetic intensity channels from model state, not calibrated microscopy.</p>
+    <button id="view">Whole dish</button>
+    <p id="rates" style="margin:4px 0;font-size:11px;line-height:1.3"></p>
+      <label class="exploration"><input type="checkbox" id="competition-on" checked /> Front signal competition</label>
+      <label class="exploration"><input type="checkbox" id="environment-on" checked /> Repulsive matrix posts</label>
+      <label class="exploration"><input type="checkbox" id="nucleus-soft" checked /> Deformable nuclear loop</label>
+      <label>Optical quality <select id="optical-quality"><option value="auto">Adaptive · 60 Hz display target</option><option value="high">Full resolution</option><option value="battery">Reduced optical pixels</option></select></label>
+      <label><input type="checkbox" id="filament-detail" checked /> Fine modeled actin filaments</label>
+      <label>Exposure <input id="exposure" type="range" min="0" max="6" step=".1" value="2.4" /></label>
+      <label>DIC shear direction <input id="shear" type="range" min="0" max="180" step="1" value="45" /></label>
+      <p>Composite: actual linked F-actin green, membrane cyan, nuclear shape deep blue, cortical motor activation magenta. The blue fill is stain-inspired shape visualization, not measured chromatin. Fine filaments render existing model links; no extra strands are invented. Motor activation is not myosin abundance.</p>
+      <p>DIC-inspired uses a directional gradient of a 2D structural optical-path proxy. Brightfield uses a density/transmission proxy; darkfield uses an edge/scatter proxy. These are not calibrated PSFs, coherent optical simulations, real microscope reconstructions or light-field acquisitions.</p>
+      <p><a href="reference-footage/">Watch reference dendritic-cell microscopy</a>. This reduced exploratory model is not fitted to those recordings. Broad actin-rich fronts and thin sensory filopodia are different structures.</p>
+      <p class="exploration">Local assembly patches compete for finite actin. Delayed inhibition, turnover and cortex forces produce extension and retraction around an elastic nucleus. A stiff ligand-emitting particle supplies the target assay; physical tip/base receptors sample its diffusing signal. Only membrane contact can initiate wrapping; scission and digestion are explicit coarse closures. The spontaneous assay retains separate cue placement and optional matrix posts. No prescribed path, target-coordinate steering or filopodial prey pulling.</p>
+      <label class="chase">Sensing <select id="sensor-mode"><option value="tip">Filopodial tips</option><option value="base">Base-site control</option><option value="off">Sensing off</option><option value="legacy">Earlier membrane model</option></select></label>
+      <label class="chase"><input type="checkbox" id="cortex-on" checked /> Regulated contractile cortex</label>
+      <label class="target-control"><input type="checkbox" id="cup-program" /> Contact-driven cup programme</label>
+      <label class="target-control"><input type="checkbox" id="contact-memory" /> Finite body contact memory</label>
+      <label class="target-control"><input type="checkbox" id="body-adhesion" checked /> Short-range body adhesion</label>
+      <label class="target-control"><input type="checkbox" id="barbed-load" /> Polymerization-end load</label>
+      <label class="target-control"><input type="checkbox" id="capture-enabled" checked /> Geometric scission / digestion closure</label>
+      <p class="target-control">Control choices are kept in the URL. Restart to compare the same seeded assay with a changed mechanism; parallel GPU runs are not bitwise deterministic.</p>
+      <label>Model-step rate <select id="playback"><option value="60">60 steps/s</option><option value="120">120 steps/s</option><option value="240" selected>240 steps/s</option><option value="480">480 steps/s</option></select></label>
+      <button id="step" disabled>One fixed step</button>
+      <p id="response-status" class="chase"></p><p id="stats"></p>
+      <p class="prey">Space pauses; Restart resets the assay. The target cannot be dragged or teleported. The earlier chase alone permits tap release of additional prey. The image itself carries no labels, tip badges, arrows, touch pulses or other interface graphics.</p>
+      <p class="steer">Tap the image to leave a polarity cue. This is the earlier imposed-cue cohort, not chemical sensing.</p>
+      <p>Microscope views do not change mechanics. Reaction rates, cortical feedback, area constraints and capture/digestion closures are reduced hypotheses. Model time is uncalibrated. This is an AI-built mechanistic demonstration, not a validated whole-cell reconstruction or a claim that all dendritic-cell maturation states share one behaviour.</p>
+    </section>
+    </div>
+    <p id="status" role="status" hidden></p>
+    <nav id="assay-switcher" role="tablist" aria-label="Assay — switching resets and runs">
+      <button type="button" role="tab" data-assay="target" aria-selected="true" disabled>Chase &amp; absorb</button>
+      <button type="button" role="tab" data-assay="explore" aria-selected="false" disabled>Explore</button>
+      <button type="button" role="tab" data-assay="cohort" aria-selected="false" disabled>Tissue</button>
+    </nav>
+    <select id="assay" hidden disabled aria-hidden="true">
+      <option value="target">Chase &amp; absorb</option><option value="explore">Random exploration</option><option value="cohort">Tissue</option>
+    </select>
+  </footer>
+  <!-- Compatibility nodes for older control paths. Never composed into the image or a capture. -->
+  <div hidden><input type="checkbox" id="scent-shown" /><canvas id="signal"></canvas><div id="goal"></div><p id="hint"></p><div id="legend"></div></div>
+</body>
+</html>
