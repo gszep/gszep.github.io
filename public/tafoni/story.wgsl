@@ -12,11 +12,11 @@ struct Params {
   size: vec4<u32>,   // grid width, grid height, frame, unused
   water: vec4<f32>,  // seep from within, evaporation, wetness threshold, sideways spread
   wear: vec4<f32>,   // salt damage, weak-to-firm contrast, deepest hollow, seed
-  tale: vec4<f32>,   // how far salt has reached, how near the end, 1 to draw the sky, unused
+  tale: vec4<f32>,   // how far salt has reached, how near the end, 1 to draw the sky, the depth the bare relief writes out as one
   view: vec4<f32>,   // the part of the picture on screen: left, top, width, height (each 0 to 1)
   sun: vec4<f32>,    // direction toward the light (x right, y up, z into the rock), unused
   frame: vec4<f32>,  // canvas width and height in pixels, seconds gone by, unused
-  look: vec4<f32>,   // 1 to draw in pigment, 1 to keep the rock's outline, strength of relief, amount of grain
+  look: vec4<f32>,   // 1 to draw in pigment or 2 to write out the bare relief, 1 to keep the rock's outline, strength of relief, amount of grain
   tint: vec4<f32>,   // pigment on open rock
   deep: vec4<f32>,   // pigment on the floor of a hollow
 };
@@ -251,6 +251,17 @@ fn heavens(uv: vec2<f32>, pixel: vec2<f32>) -> vec3<f32> {
 
 @fragment
 fn shade(in: Screen) -> @location(0) vec4<f32> {
+  // The bare relief, for a page that draws the rock itself: no light and no
+  // colour, one pixel to each cell of the grid. Depth dug, from none to the
+  // most that can be written, is a sixteen-bit number with its high byte in red
+  // and its low byte in green; blue is how much of the cell is rock.
+  if (P.look.x > 1.5) {
+    let q = min(vec2<i32>(in.position.xy), vec2<i32>(P.size.xy) - 1);
+    let sounding = floor(clamp(textureLoad(shown, q, 0).r / P.tale.w, 0.0, 1.0) * 65535.0 + 0.5);
+    let high = floor(sounding / 256.0);
+    let covered = smoothstep(0.3, 0.7, outlineAt((vec2<f32>(q) + 0.5) / vec2<f32>(P.size.xy)).b);
+    return vec4<f32>(high / 255.0, (sounding - high * 256.0) / 255.0, covered, 1.0);
+  }
   let at = P.view.xy + in.uv * P.view.zw;
   let outline = outlineAt(at);
   let rock = mix(1.0, smoothstep(0.3, 0.7, outline.b), P.look.y) * step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);

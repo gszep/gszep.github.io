@@ -8,6 +8,8 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     steps: 1500, halves: 2,
     seep: 0.012, evaporation: 0.04, wetness: 0.2, spread: 0.2,
     salt: 0.0121, contrast: 3.5, deepest: 14,
+    // The depth that the bare relief writes out as its largest number.
+    sounded: 20,
   };
 
   const adapter = await navigator.gpu?.requestAdapter();
@@ -37,7 +39,10 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   }
   // Asked for in pigment, the rock is drawn from the model's own fields in
   // made-up colour, and the photographs of it are never fetched.
+  // Asked for as bare relief, nothing is drawn at all: the canvas holds the
+  // depth dug, as numbers, for the embedding page to draw from.
   const look = {
+    bare: query.get('material') === 'relief',
     pigment: query.has('pigment'), edge: given('edge', 1, 0, 1) >= 0.5,
     relief: given('relief', 1, 0, 2), grain: given('grain', 0.5, 0, 1),
     tint: [0.86, 0.82, 0.74], deep: [0.46, 0.41, 0.37],
@@ -51,7 +56,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   const blank = () => gpu.createTexture({ size: [1, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING });
   const [module, maps, pictures, grain] = await Promise.all([
     shader('./story.wgsl'), picture('./guide.png'),
-    look.pigment ? blank() : picture('./rock.webp'), look.pigment ? blank() : picture('./grain.png'),
+    look.pigment || look.bare ? blank() : picture('./rock.webp'), look.pigment || look.bare ? blank() : picture('./grain.png'),
   ]);
 
   // The grid lies over the photograph, which is 896 by 1195: by default one
@@ -117,13 +122,20 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   const format = navigator.gpu.getPreferredCanvasFormat();
   const context = canvas.getContext('webgpu');
   const clear = embed && !query.has('sky');
-  context.configure({ device: gpu, format, alphaMode: clear ? 'premultiplied' : 'opaque' });
+  context.configure({ device: gpu, format, alphaMode: clear && !look.bare ? 'premultiplied' : 'opaque' });
   const drawPipeline = await gpu.createRenderPipelineAsync({
     layout: gpu.createPipelineLayout({ bindGroupLayouts: [drawLayout] }),
     vertex: { module, entryPoint: 'screen' },
     fragment: { module, entryPoint: 'shade', targets: [{ format }] },
   });
 
+  // The part of the picture on screen. The bare relief is always all of it,
+  // one pixel of the canvas to each cell, whatever size the canvas is shown at.
+  const seen = () => look.bare ? [0, 0, 1, 1] : framing(canvas.width, canvas.height);
+  const material = look.bare ? {
+    kind: 'relief', size: grid, depth: { high: 'r', low: 'g', bits: 16, range: [0, tale.sounded], unit: '1/144 of the picture width' }, coverage: 'b',
+  } : undefined;
+  if (material) canvas.dataset.material = JSON.stringify(material);
   const paramBytes = new ArrayBuffer(160);
   const paramInts = new Uint32Array(paramBytes, 0, 4);
   const paramFloats = new Float32Array(paramBytes, 16, 36);
@@ -139,11 +151,11 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     paramFloats.set([
       tale.seep * (1 - ease(0.85, 1, progress)), tale.evaporation, tale.wetness, tale.spread,
       tale.salt, tale.contrast, tale.deepest, seed % 1000,
-      0.06 + 1.1 * ease(0, 0.9, progress) ** 1.3, ease(0.82, 1, progress), +!clear, 0,
-      ...framing(canvas.width, canvas.height),
+      0.06 + 1.1 * ease(0, 0.9, progress) ** 1.3, ease(0.82, 1, progress), +!clear, tale.sounded,
+      ...seen(),
       0.5, 0.62, -0.6, 0,
       canvas.width, canvas.height, performance.now() / 1000, 0,
-      +look.pigment, +(look.edge || !look.pigment), look.relief, look.grain,
+      look.bare ? 2 : +look.pigment, +(look.edge || !look.pigment), look.relief, look.grain,
       ...look.tint, 0,
       ...look.deep, 0,
     ]);
@@ -179,7 +191,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   function draw() {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     const dpr = Math.min(devicePixelRatio, 2.5, 1600 / Math.max(width, height)) * resolution;
-    const w = Math.max(1, Math.round(width * dpr)), h = Math.max(1, Math.round(height * dpr));
+    const [w, h] = look.bare ? grid : [Math.max(1, Math.round(width * dpr)), Math.max(1, Math.round(height * dpr))];
     if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
     writeParams();
     const encoder = gpu.createCommandEncoder();
@@ -211,7 +223,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   // The embedding page may steer the rock: { tafoni: { pace, until, paused,
   // zoom, x, y, view, reset } }, and in pigment { tint, shade, relief, grain }.
   // It is told which part of the picture is on screen.
-  const tell = state => say({ state, stepCount, progress: Math.min(1, stepCount / tale.steps), view: framing(canvas.width, canvas.height) });
+  const tell = state => say({ state, stepCount, progress: Math.min(1, stepCount / tale.steps), view: seen(), material });
   const obey = ask => {
     const asked = (name, least, most) => {
       const value = Number(ask[name]);
@@ -268,7 +280,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     if (stepCount >= tale.steps && !finished) { finished = true; tell('done'); }
     // The rock is only redrawn when it or the view of it has changed.
     // The sky's clouds drift, slowly enough that fifteen pictures a second carry them.
-    const looking = [stepCount, seed, aim.zoom, aim.x, aim.y, aim.view, look.relief, look.grain, look.tint, look.deep, canvas.clientWidth, canvas.clientHeight, resolution, clear ? 0 : Math.floor(now / 66)].join();
+    const looking = [stepCount, seed, aim.zoom, aim.x, aim.y, aim.view, look.relief, look.grain, look.tint, look.deep, canvas.clientWidth, canvas.clientHeight, resolution, clear || look.bare ? 0 : Math.floor(now / 66)].join();
     if (looking === drawn) return;
     drawn = looking;
     busy = true;

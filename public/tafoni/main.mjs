@@ -109,8 +109,9 @@ function framing(width, height) {
 function rest(state) {
   canvas.hidden = true;
   // The still is of the photographed rock. A page that asked for the rock in
-  // pigment is told what happened and shows something of its own.
-  if (query.has('pigment')) { say({ state }); return; }
+  // pigment, or for its bare relief, is told what happened and shows
+  // something of its own.
+  if (query.has('pigment') || query.get('material') === 'relief') { say({ state }); return; }
   const still = document.querySelector('#still');
   const place = () => {
     const [left, top, wide, tall] = framing(innerWidth, innerHeight);

@@ -250,6 +250,38 @@ frame is a plain light map, which a page can lay over its own material with
 pigment shows nothing (the still is of the photographed rock) and reports
 `unsupported` or `still`, so the page can show something of its own.
 
+### The story as bare relief
+
+A page that wants to draw the rock entirely by itself can add
+`&material=relief`. Nothing is drawn then. The frame's canvas holds the
+model's depth field as numbers, for a page on the same origin to read, for
+instance with WebGL's `texImage2D(..., frame.contentDocument.querySelector('canvas'))`.
+
+- **Size and crop.** The canvas is exactly the grid: one pixel to each cell,
+  448 x 598 by default and 320 x 427 on a phone (`n` sets the width), whatever
+  size the frame is shown at. It is always the whole picture, never cropped;
+  `x`, `y`, `zoom` and `view` do nothing. Row 0 is the top of the picture.
+- **Red and green: depth dug**, a 16-bit number, high byte in red, low byte
+  in green: `depth = (R * 256 + G) / 65535 * 20`, with R and G as bytes, in
+  units of 1/144 of the picture's width. 0 is the untouched face; the deepest
+  hollow ends near 16. It is linear, and is only the depth dug: the rounding
+  of the face toward the outline is not in it. The two bytes must be put
+  together before any smoothing, so the texture should be read with nearest
+  filtering and smoothed afterwards.
+- **Blue: coverage**, 0 off the rock to 255 on it, soft over about a cell
+  at the outline. It does not change.
+- **Alpha** is always 255 and carries nothing. The canvas is opaque, because
+  a canvas with alpha is stored premultiplied and would spoil the numbers.
+- **Marker.** `canvas.dataset.material` and the `material` field of every
+  message hold `{ kind: 'relief', size, depth: { high, low, bits, range, unit }, coverage }`.
+  A frame without them is not in this mode. `canvas.dataset.pace` holds the
+  current `stepCount`, so a page can skip reading a canvas that has not
+  changed. On `lost`, `still` or `unsupported` the canvas holds nothing
+  useful.
+- The frame pauses, as always, when it is scrolled out of view, when the tab
+  is hidden or when it is `display: none`. To keep it running unseen, give it
+  a few pixels on screen and `opacity: 0`.
+
 The flat story has no camera to turn, so it ignores `yaw`, `pitch` and
 `sway`, in the address and in messages. Its `n` is the grid's width in cells,
 288 to 896 (default 448, or 320 on a phone); smaller values, which were grid
@@ -270,7 +302,7 @@ The embedding page can steer it while it runs, and is told what happens:
     addEventListener('message', e => {
       if (e.source !== frame.contentWindow || e.origin !== origin) return;
       e.data.tafoni.state    // 'ready', 'done', 'lost', 'still' or 'unsupported'
-      e.data.tafoni.version  // the release, for example '20261213-1'
+      e.data.tafoni.version  // the release, for example '20261213-2'
     })
 
 The frame takes messages only from the page it is embedded in, at one
@@ -397,6 +429,11 @@ other work at the time, so timings are rough:
   colours, relief, grain and `view` changed by message, malformed messages
   ignored, nothing shown without WebGPU, and the photographed story
   unchanged beside it.
+- The story as bare relief, in a frame 8 pixels square with `opacity: 0` on
+  a page of the same origin: the canvas uploaded as a WebGL texture and read
+  back gave the same deepest, mean and extent of hollows as the numbers read
+  straight off the GPU, at a quarter, a half and the end, and kept changing
+  while the story ran.
 
 An earlier, three-dimensional story was seen running on a phone by its
 owner. Not verified: this version on any physical phone, frame rate, heat or
