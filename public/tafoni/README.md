@@ -223,6 +223,33 @@ the rock stays in view when the frame is not three by four, 0 to 1), `still`.
 Lab only: `yaw`, `pitch`, `moisture`, `wind`, `bedding`, `water`, `fill`,
 `gradient`.
 
+### The story in pigment
+
+An embedding page that wants the weathering without the photograph can add
+`&pigment`. The story's rock is then drawn from the model's own fields and
+nothing else: the light is the light worked out from the dug surface (sun,
+shadow, how much sky each spot sees) at full strength, and the colour runs
+from `tint` on open rock to `shade` on the floor of a hollow, by how far the
+place has been dug toward its floor and how damp it is. The grain is made
+up. `rock.webp` and `grain.png` are not fetched. The weathering itself is the
+story's and unchanged: where the hollows open still comes from `guide.png`.
+
+| Parameter | In the address | By message | Meaning |
+|---|---|---|---|
+| `pigment` | yes | no | draw in pigment; decided when the frame loads |
+| `tint`, `shade` | `tint=d9c7a8` | `tint: '#d9c7a8'` | the two pigments, six hex digits |
+| `relief` | 0 to 2 | yes | strength of the light; 0 is flat colour, 1 the default |
+| `grain` | 0 to 1 | yes | amount of made-up grain; default 0.5 |
+| `edge` | `edge=0` | no | drop the rock's outline: the whole picture is material and its face is level. Only rock inside the outline weathers, so a faint step shows along it |
+| `view` | `view=0,0,1,1` | `view: [0, 0, 1, 1]` or `null` | the part of the picture that fills the frame: left, top, width, height, as fractions of the picture, exactly, with no cropping to fit; it may reach beyond the picture, where nothing is drawn. `null` returns to `x`, `y`, `zoom`. Works without `pigment` too |
+
+Every message from the story now carries `view`, the part of the picture on
+screen when it was sent. With white `tint`, grey `shade` and no grain the
+frame is a plain light map, which a page can lay over its own material with
+`mix-blend-mode: multiply`. Without WebGPU or with reduced motion a frame in
+pigment shows nothing (the still is of the photographed rock) and reports
+`unsupported` or `still`, so the page can show something of its own.
+
 The flat story has no camera to turn, so it ignores `yaw`, `pitch` and
 `sway`, in the address and in messages. Its `n` is the grid's width in cells,
 288 to 896 (default 448, or 320 on a phone); smaller values, which were grid
@@ -236,13 +263,14 @@ The embedding page can steer it while it runs, and is told what happens:
 
     const origin = 'https://calcifer.tail6e864b.ts.net'  // wherever the frame is served
     frame.contentWindow.postMessage({ tafoni: { until: 0.4, pace: 60 } }, origin)
-    // accepted keys, story: pace, until, paused, zoom, x, y, reset
+    // accepted keys, story: pace, until, paused, zoom, x, y, view, reset
+    // and in pigment: tint, shade, relief, grain
     // accepted keys, lab: pace, paused, moisture, wind, bedding, gradient,
     // water, yaw, pitch, zoom, reset
     addEventListener('message', e => {
       if (e.source !== frame.contentWindow || e.origin !== origin) return;
       e.data.tafoni.state    // 'ready', 'done', 'lost', 'still' or 'unsupported'
-      e.data.tafoni.version  // the release, for example '20261211-4'
+      e.data.tafoni.version  // the release, for example '20261213-1'
     })
 
 The frame takes messages only from the page it is embedded in, at one
@@ -365,6 +393,10 @@ other work at the time, so timings are rough:
   the embedding page ignored. Learning the origin from the first message, as
   needed in Firefox, was not exercised.
 - Story and lab pages at 390 x 844 with touch emulation, over Tailscale.
+- The story in pigment, embedded cross-origin: the photographs not fetched,
+  colours, relief, grain and `view` changed by message, malformed messages
+  ignored, nothing shown without WebGPU, and the photographed story
+  unchanged beside it.
 
 An earlier, three-dimensional story was seen running on a phone by its
 owner. Not verified: this version on any physical phone, frame rate, heat or

@@ -16,6 +16,9 @@ struct Params {
   view: vec4<f32>,   // the part of the picture on screen: left, top, width, height (each 0 to 1)
   sun: vec4<f32>,    // direction toward the light (x right, y up, z into the rock), unused
   frame: vec4<f32>,  // canvas width and height in pixels, seconds gone by, unused
+  look: vec4<f32>,   // 1 to draw in pigment, 1 to keep the rock's outline, strength of relief, amount of grain
+  tint: vec4<f32>,   // pigment on open rock
+  deep: vec4<f32>,   // pigment on the floor of a hollow
 };
 
 @group(0) @binding(0) var<uniform> P: Params;
@@ -170,7 +173,7 @@ fn screen(@builtin(vertex_index) i: u32) -> Screen {
 // whatever has been dug there.
 fn surfaceAt(at: vec2<f32>) -> f32 {
   let there = textureSampleLevel(shown, smooth_, at, 0.0);
-  return there.r + there.g;
+  return there.r + mix(FRONT, there.g, P.look.y);
 }
 
 // A step of so many units across the picture.
@@ -250,7 +253,7 @@ fn heavens(uv: vec2<f32>, pixel: vec2<f32>) -> vec3<f32> {
 fn shade(in: Screen) -> @location(0) vec4<f32> {
   let at = P.view.xy + in.uv * P.view.zw;
   let outline = outlineAt(at);
-  let rock = smoothstep(0.3, 0.7, outline.b) * step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
+  let rock = mix(1.0, smoothstep(0.3, 0.7, outline.b), P.look.y) * step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
   // Behind the rock: the sky, or nothing at all when the page supplies its own.
   var backdrop = vec4<f32>(0.0);
   if (rock < 1.0 && P.tale.z > 0.5) { backdrop = vec4<f32>(heavens(in.uv, in.position.xy), 1.0); }
@@ -290,6 +293,21 @@ fn shade(in: Screen) -> @location(0) vec4<f32> {
     + vec3<f32>(0.20, 0.16, 0.11) * 0.82 * 0.5;
   let weight = vec3<f32>(0.2126, 0.7152, 0.0722);
   let light = dot(lit, weight) / dot(level, weight);
+
+  // In pigment, nothing of the photograph is used. The colour comes from the
+  // model's own fields: how far each place has been dug toward its floor,
+  // and how damp the dug rock is; the light is the light worked out above,
+  // at full strength; the grain is made up.
+  if (P.look.x > 0.5) {
+    let field = textureSampleLevel(shown, smooth_, at, 0.0);
+    let sunk = clamp(field.r / P.wear.z, 0.0, 1.0);
+    let floor_ = clamp(1.2 * sunk * (0.75 + 0.5 * field.b) + 0.25 * (1.0 - occlusion / 0.82), 0.0, 1.0);
+    let grit = at * vec2<f32>(WIDE, TALL);
+    let speck = 0.5 * mottle(vec3<f32>(grit / 0.33, 11.0)) + 0.3 * mottle(vec3<f32>(grit / 0.9, 12.0)) + 0.2 * mottle(vec3<f32>(grit / 4.0, 13.0)) - 0.5;
+    let pigment = mix(P.tint.rgb, P.deep.rgb, floor_) * (1.0 + P.look.w * speck);
+    let shaded = min(pigment * pow(clamp(light, 0.15, 1.8), P.look.z), vec3<f32>(1.0));
+    return vec4<f32>(shaded, 1.0) * rock + backdrop * (1.0 - rock);
+  }
 
   // The rock starts as the picture of it before it weathered and turns into
   // the picture of it today: behind the advancing salt, and in each hollow as

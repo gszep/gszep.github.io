@@ -86,8 +86,17 @@ const phone = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, 
 // height, each as a fraction of the picture. The picture is three wide by
 // four tall and always covers the frame, with a little to spare; x and y say
 // which part of it stays in view, by default the band of hollows.
-const aim = { zoom: given('zoom', 1, 1, 5), x: given('x', 0.42, 0, 1), y: given('y', 0.5, 0, 1) };
+// An embedding page that lays the rock out itself may instead name the part
+// outright, as view: left, top, width, height. Nothing is cropped to fit
+// then, and the part may reach beyond the picture, where nothing is drawn.
+const rect = list => {
+  const r = Array.isArray(list) ? list.map(Number) : [];
+  return r.length === 4 && r.every(Number.isFinite) && r[2] > 0 && r[3] > 0 ?
+    [Math.min(5, Math.max(-5, r[0])), Math.min(5, Math.max(-5, r[1])), Math.min(10, Math.max(0.01, r[2])), Math.min(10, Math.max(0.01, r[3]))] : null;
+};
+const aim = { zoom: given('zoom', 1, 1, 5), x: given('x', 0.42, 0, 1), y: given('y', 0.5, 0, 1), view: rect(query.get('view')?.split(',')) };
 function framing(width, height) {
+  if (aim.view) return aim.view;
   const shape = width / height / 0.75;
   const seen = [0.96 * Math.min(1, shape) / aim.zoom, 0.96 * Math.min(1, 1 / shape) / aim.zoom];
   const from = (centre, part) => Math.min(Math.max(centre - part / 2, 0), 1 - part);
@@ -98,6 +107,10 @@ function framing(width, height) {
 // shown a still of the story's weathered rock, framed as the story would
 // frame it.
 function rest(state) {
+  canvas.hidden = true;
+  // The still is of the photographed rock. A page that asked for the rock in
+  // pigment is told what happened and shows something of its own.
+  if (query.has('pigment')) { say({ state }); return; }
   const still = document.querySelector('#still');
   const place = () => {
     const [left, top, wide, tall] = framing(innerWidth, innerHeight);
@@ -109,12 +122,11 @@ function rest(state) {
   still.alt = words.still;
   still.src = './still.webp' + assetVersion;
   still.hidden = false;
-  canvas.hidden = true;
   say({ state });
 }
 
 const shared = {
-  assetVersion, query, diagnostic, embed, given, ease, aim, framing, canvas, notice, panel, caption, corner, words, phone, quiet, say, listen,
+  assetVersion, query, diagnostic, embed, given, ease, aim, framing, rect, canvas, notice, panel, caption, corner, words, phone, quiet, say, listen,
 };
 if (story && (quiet || query.has('still'))) rest('still');
 else import((story ? './story.mjs' : './lab.mjs') + assetVersion).then(rock => rock.start(shared)).catch(error => {

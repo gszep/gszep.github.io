@@ -1,6 +1,6 @@
 // The story: the photographed rock, seen from the front, weathering in two
 // dimensions until it looks as it does today, then holding still.
-export async function start({ assetVersion, query, diagnostic, embed, given, ease, aim, framing, canvas, notice, panel, caption, corner, words, phone, say, listen }) {
+export async function start({ assetVersion, query, diagnostic, embed, given, ease, aim, framing, rect, canvas, notice, panel, caption, corner, words, phone, say, listen }) {
   // How many steps the story lasts, and the weathering it runs on. Lengths
   // are in units of 1/144 of the picture's width. Each step is taken as two
   // half-steps, so that moisture keeps up with the digging on this finer grid.
@@ -35,8 +35,23 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     gpu.queue.copyExternalImageToTexture({ source: bitmap }, { texture }, size);
     return texture;
   }
+  // Asked for in pigment, the rock is drawn from the model's own fields in
+  // made-up colour, and the photographs of it are never fetched.
+  const look = {
+    pigment: query.has('pigment'), edge: given('edge', 1, 0, 1) >= 0.5,
+    relief: given('relief', 1, 0, 2), grain: given('grain', 0.5, 0, 1),
+    tint: [0.86, 0.82, 0.74], deep: [0.46, 0.41, 0.37],
+  };
+  const colour = text => {
+    const hex = /^#?([0-9a-f]{6})$/i.exec(String(text ?? ''))?.[1];
+    return hex ? [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) : undefined;
+  };
+  look.tint = colour(query.get('tint')) ?? look.tint;
+  look.deep = colour(query.get('shade')) ?? look.deep;
+  const blank = () => gpu.createTexture({ size: [1, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING });
   const [module, maps, pictures, grain] = await Promise.all([
-    shader('./story.wgsl'), picture('./guide.png'), picture('./rock.webp'), picture('./grain.png'),
+    shader('./story.wgsl'), picture('./guide.png'),
+    look.pigment ? blank() : picture('./rock.webp'), look.pigment ? blank() : picture('./grain.png'),
   ]);
 
   // The grid lies over the photograph, which is 896 by 1195: by default one
@@ -50,7 +65,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     label: `rock ${i}`, format: 'rgba32float', size: grid,
     usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC,
   }));
-  const paramBuffer = gpu.createBuffer({ label: 'story', size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const paramBuffer = gpu.createBuffer({ label: 'story', size: 160, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const smooth = gpu.createSampler({ magFilter: 'linear', minFilter: 'linear' });
   const repeating = gpu.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat' });
 
@@ -109,9 +124,9 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     fragment: { module, entryPoint: 'shade', targets: [{ format }] },
   });
 
-  const paramBytes = new ArrayBuffer(112);
+  const paramBytes = new ArrayBuffer(160);
   const paramInts = new Uint32Array(paramBytes, 0, 4);
-  const paramFloats = new Float32Array(paramBytes, 16, 24);
+  const paramFloats = new Float32Array(paramBytes, 16, 36);
   const randomSeed = () => Math.floor(Math.random() * 60000) + 1;
   let current = 0, stepCount = 0, halfCount = 0, seed = Number(query.get('seed')) || randomSeed();
 
@@ -128,6 +143,9 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
       ...framing(canvas.width, canvas.height),
       0.5, 0.62, -0.6, 0,
       canvas.width, canvas.height, performance.now() / 1000, 0,
+      +look.pigment, +(look.edge || !look.pigment), look.relief, look.grain,
+      ...look.tint, 0,
+      ...look.deep, 0,
     ]);
     gpu.queue.writeBuffer(paramBuffer, 0, paramBytes);
   }
@@ -190,8 +208,10 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   canvas.style.cursor = 'default';
   canvas.ariaLabel = words.storyLabel;
 
-  // The embedding page may steer the rock: { tafoni: { pace, until, paused, zoom, x, y, reset } }.
-  const tell = state => say({ state, stepCount, progress: Math.min(1, stepCount / tale.steps) });
+  // The embedding page may steer the rock: { tafoni: { pace, until, paused,
+  // zoom, x, y, view, reset } }, and in pigment { tint, shade, relief, grain }.
+  // It is told which part of the picture is on screen.
+  const tell = state => say({ state, stepCount, progress: Math.min(1, stepCount / tale.steps), view: framing(canvas.width, canvas.height) });
   const obey = ask => {
     const asked = (name, least, most) => {
       const value = Number(ask[name]);
@@ -202,6 +222,11 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     aim.zoom = asked('zoom', 1, 5) ?? aim.zoom;
     aim.x = asked('x', 0, 1) ?? aim.x;
     aim.y = asked('y', 0, 1) ?? aim.y;
+    if (ask.view !== undefined) aim.view = rect(ask.view);
+    look.relief = asked('relief', 0, 2) ?? look.relief;
+    look.grain = asked('grain', 0, 1) ?? look.grain;
+    look.tint = colour(ask.tint) ?? look.tint;
+    look.deep = colour(ask.shade) ?? look.deep;
     if (ask.paused != null) paused = Boolean(ask.paused);
     if (ask.reset != null) reset(Number(ask.reset) > 0 ? Number(ask.reset) : undefined);
   };
@@ -243,7 +268,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
     if (stepCount >= tale.steps && !finished) { finished = true; tell('done'); }
     // The rock is only redrawn when it or the view of it has changed.
     // The sky's clouds drift, slowly enough that fifteen pictures a second carry them.
-    const looking = [stepCount, seed, aim.zoom, aim.x, aim.y, canvas.clientWidth, canvas.clientHeight, resolution, clear ? 0 : Math.floor(now / 66)].join();
+    const looking = [stepCount, seed, aim.zoom, aim.x, aim.y, aim.view, look.relief, look.grain, look.tint, look.deep, canvas.clientWidth, canvas.clientHeight, resolution, clear ? 0 : Math.floor(now / 66)].join();
     if (looking === drawn) return;
     drawn = looking;
     busy = true;
@@ -270,7 +295,7 @@ export async function start({ assetVersion, query, diagnostic, embed, given, eas
   await gpu.queue.onSubmittedWorkDone();
   canvas.dataset.renderer = 'webgpu';
   window.tafoni = {
-    tale, aim, grid,
+    tale, aim, look, grid,
     async advance(count) { advance(count); draw(); await gpu.queue.onSubmittedWorkDone(); return stepCount; },
     async reset(nextSeed) { reset(nextSeed); draw(); await gpu.queue.onSubmittedWorkDone(); },
     async draw() { draw(); await gpu.queue.onSubmittedWorkDone(); },
