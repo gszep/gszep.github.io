@@ -317,7 +317,10 @@ export function makeNacre(canvas) {
       gl.uniform1i(taps,scrolling?5:12);
       gl.uniform3fv(pose,orbit);
       gl.uniform2f(zoom,size/width,size/height);
-      gl.uniform2f(center,mix(.067,.61)+(width-w)/size,mix(-.015,-.025)-(height-h)/size);
+      // Trace the lip through the close-up, rather than freezing the camera
+      // throughout the dolly's middle. Stay centred on the original relief.
+      const trace=Math.sin(Math.PI*2*(t-.5));
+      gl.uniform2f(center,mix(.067,.61+.025*trace)+(width-w)/size,mix(-.015,-.025+.22*trace)-(height-h)/size);
       gl.uniform1f(patina,macro*.92);
       gl.viewport(0,canvas.height-height,width,height);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);

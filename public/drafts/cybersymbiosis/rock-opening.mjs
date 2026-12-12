@@ -32,6 +32,7 @@ function read(root) {
   const gap = root.querySelector('.erosion-study');
   const finale = document.querySelector('.ocean-finale');
   const ocean = oceanScore(schedule);
+  const sea=document.querySelector('#ocean-understory');
   const film = koala(document.querySelector('.koala-film'),reduced);
   let renderer, raf=0, pulse=0, last='', state='loading', paused, leftPage=false;
   let stalled=0, finalUpload=0, settle=0;
@@ -146,11 +147,15 @@ function read(root) {
       pulse=0;
     }
     // On a phone the shell must be gone before the heading reaches it.
-    // The first brush marks wait for the heading to reach the top.
+    // Fade the first brush marks in as the heading rises, rather than
+    // switching on a new background in a single pixel at the top.
     const handoff=stillLife ? Number(past) : ease(1-(exit-margin)/(.29*h));
     plate.hidden=past;
     plate.style.opacity=String(1-handoff);
-    if (handoff>0) ocean.show({exit,clear:finale.getBoundingClientRect().top,h,mobile,stillLife,handoff});
+    if (handoff>0) {
+      sea.style.setProperty('--arrival',stillLife?1:ease(1-exit/(.42*h)));
+      ocean.show({exit,clear:finale.getBoundingClientRect().top,h,mobile,stillLife,handoff});
+    }
     else ocean.hide();
     if (past) return;
 
@@ -165,7 +170,7 @@ function read(root) {
     const arc=gapCenter>=0
       ? .5*clamp(scrollY/Math.max(1,gapCenter+scrollY))
       : .5+.5*clamp(-gapCenter/Math.max(1,exit-gapCenter));
-    const t=stillLife ? (reading.top<h*.78 ? .37 : 0) : arc;
+    const t=stillLife ? (!mobile && reading.top<h*.78 ? .37 : 0) : arc;
     const amount=stillLife ? Number(t>0) : ease((arc-.035)/.32);
     const deck=stillLife ? Number(t===0) : 1-ease(scrollY/(.65*h));
     const reserve=mobile ? 46*deck : 0;
@@ -199,7 +204,7 @@ function read(root) {
     const scale=Math.min(devicePixelRatio,2,Math.sqrt(1_700_000/(w*h)));
     const width=Math.round(w*scale),heightPx=Math.round(h*scale);
     const scrolling=!!settle && !stillLife && macro<1 && scrollY>0;
-    const key=[width,heightPx,macro===1?0:t,macro,artW,artH,amount,scrolling].join('/');
+    const key=[width,heightPx,t,macro,artW,artH,amount,scrolling].join('/');
     if (key===last) return;
     if (cv.width!==width || cv.height!==heightPx) {
       cv.width=width;
