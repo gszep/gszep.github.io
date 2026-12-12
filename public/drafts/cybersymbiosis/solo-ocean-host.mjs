@@ -1,5 +1,7 @@
 // The original painting and its stroke order are unchanged. Compose it with
 // just the translucent seam behind the disk, then leave the work unframed.
+// Pigment shader hash attribution and MIT terms: ./ocean-noise-LICENSE.txt
+import {oceanScore as frames} from './ocean-frame-host.mjs';
 export function oceanScore(schedule) {
   const layer=document.querySelector('#ocean-understory');
   const cv=layer.querySelector('canvas'), still=layer.querySelector('img');
@@ -8,22 +10,13 @@ export function oceanScore(schedule) {
   const ending=document.querySelector('#ocean-ending');
   const lastLine=ending.querySelector('p:last-of-type');
   const levels=[.045,.28,.4,.55,.68,.82,1];
-  let stage=-1,target=0,ready=false;
-  // Scroll through the original shader's rendered frames without shipping
-  // the private brush engine. Reduced motion keeps the finished painting.
-  const film=document.createElement('video');
-  film.setAttribute('playsinline','');
-  film.muted=true;
-  film.preload='none';
-  film.hidden=true;
-  cv.replaceWith(film);
-  function seek(){
-    if (!Number.isFinite(film.duration) || film.seeking || film.hidden) return;
-    const at=Math.round(target*120)/24;
-    if(Math.abs(at-film.currentTime)>.015)film.currentTime=at;
+  let renderer, loading=false, disposed=false, stage=-1, last=-1;
+  let fallback;
+  function useFrames(){
+    if(disposed||fallback)return;
+    fallback=frames(schedule);
+    schedule();
   }
-  film.onloadeddata=()=>{ready=true;schedule()};
-  film.onseeked=seek;
   const clamp=x=>Math.max(0,Math.min(1,x));
   function image(i) {
     if (i===stage) return;
@@ -32,12 +25,15 @@ export function oceanScore(schedule) {
   }
   image(0);
   function hide(){
+    if(fallback)return fallback.hide();
     if(layer.hidden)return;
     layer.hidden=true;
     document.documentElement.removeAttribute('data-understory');
-    film.hidden=true;
+    last=-1;
   }
   function show({exit,clear,h,mobile,stillLife,handoff}){
+    if(!stillLife&&!navigator.gpu)useFrames();
+    if(fallback)return fallback.show({exit,clear,h,mobile,stillLife,handoff});
     const t=clamp(-exit/Math.max(1,clear-exit));
     // Keep the painter's original timing, including the first marks as the
     // heading touches the top. Opening a citation can change the distance.
@@ -55,13 +51,19 @@ export function oceanScore(schedule) {
     layer.style.setProperty('--ocean-align',`${mobile?50*release:50}%`);
     layer.dataset.progress=p.toFixed(4);
     image(levels.findLastIndex(l=>p>=l));
-    film.hidden=stillLife||!ready||p>=1;
-    if (!stillLife && p<1 && !film.hasAttribute('src')) {
-      film.preload='auto';
-      film.src=new URL('./ocean-score.mp4',import.meta.url).href;
-    }
-    target=t;
-    seek();
+    cv.hidden=stillLife||!renderer||p>=1;
+    if (!cv.hidden && last!==p) {
+      layer.dataset.marks=String(renderer.draw(p));
+      last=p;
+    } else if(cv.hidden) last=-1;
+    if (loading || stillLife || !navigator.gpu || p>=1) return;
+    loading=true;
+    import('./solo-ocean.mjs').then(m=>m.makeSoloOceanRenderer(cv)).then(r=>{
+      if(disposed){r.dispose();return}
+      renderer=r;
+      r.lost.then(()=>{renderer=null;useFrames()});
+      schedule();
+    }).catch(useFrames);
   }
-  return {show,hide,dispose(){film.onloadeddata=film.onseeked=null;film.removeAttribute('src');film.load()}};
+  return {show,hide,dispose(){disposed=true;renderer?.dispose();fallback?.dispose()}};
 }
