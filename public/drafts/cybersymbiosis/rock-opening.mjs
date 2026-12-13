@@ -1,4 +1,4 @@
-import { makeNacre } from './nacre.mjs';
+import { makeNacre } from './nacre.mjs?material=shore';
 import { oceanScore } from './solo-ocean-host.mjs?score=nacre';
 
 const clamp = x => Math.max(0, Math.min(1, x));
@@ -9,21 +9,10 @@ function ease(x) {
   return u*u*(3-2*u);
 }
 
-function relief(field) {
-  const d=field?.depth;
-  return field?.kind==='relief' && field.coverage==='b' && d?.bits===16 &&
-    d.high==='r' && d.low==='g' && d.range?.[0]===0 && d.range?.[1]===20 &&
-    d.unit==='1/144 of the picture width' && field.size?.[0]===320 && field.size?.[1]===427;
-}
-
 function read(root) {
   const plate = root.querySelector('#opening-plate');
   const paper = plate.querySelector('img');
   const cv = plate.querySelector('canvas');
-  const still = root.querySelector('.field-source img');
-  const frame = root.querySelector('iframe');
-  const url = new URL(frame.dataset.src,document.baseURI);
-  const eligible = url.origin === location.origin && url.searchParams.get('material') === 'relief';
   const viewport = root.querySelector('.field-viewport');
   const small = matchMedia('(max-width: 760px) and (orientation: portrait)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,17 +23,11 @@ function read(root) {
   const ocean = oceanScore(schedule);
   const sea=document.querySelector('#ocean-understory');
   const film = koala(document.querySelector('.koala-film'),reduced);
-  let renderer, raf=0, pulse=0, last='', state='loading', paused, leftPage=false;
-  let stalled=0, finalUpload=0, settle=0;
-  let lastUpload=-Infinity, stamp=-1, lastField=null;
-
-  function start() {
-    last = '';
-    lastField = null;
-    stamp = -1;
-    lastUpload = -Infinity;
-    delete plate.dataset.cavities;
-    delete plate.dataset.liveReliefStep;
+  let renderer, attempted=false, raf=0, pulse=0, last='', leftPage=false, settle=0;
+  let tick=0, previous=0;
+  function start(){
+    attempted=true;
+    last=''; previous=0;
     try { renderer = makeNacre(cv); }
     catch (err) { console.warn('Using the printed shell:',err); }
     schedule();
@@ -55,81 +38,8 @@ function read(root) {
     delete plate.dataset.medium;
     schedule();
   });
-  cv.addEventListener('webglcontextrestored',start);
+  cv.addEventListener('webglcontextrestored',()=>{attempted=false;schedule()});
 
-  function pause(value,force=false) {
-    if (!force && value===paused) return;
-    paused = value;
-    root.dataset.paused = String(value);
-    if (!eligible || !navigator.gpu) return;
-    // Subscribe before navigating. Don't start a GPU for a reduced-motion
-    // reader or for a deep link to the other end of the essay.
-    if (!frame.hasAttribute('src')) {
-      if (value) return;
-      frame.src=url.href;
-      stalled=setTimeout(()=>{
-        if(state==='loading') {root.dataset.simulation=state='unsupported';schedule()}
-      },8000);
-      return;
-    }
-    frame.contentWindow.postMessage({tafoni:{paused:value,until:value?0:1}},url.origin);
-  }
-  frame.addEventListener('load',()=>pause(paused??true,true));
-  addEventListener('message',event=>{
-    const msg = event.data?.tafoni;
-    if (!eligible || event.origin!==url.origin || event.source!==frame.contentWindow ||
-        !['ready','done','lost','still','unsupported'].includes(msg?.state)) return;
-    clearTimeout(stalled);
-    state = (msg.state==='ready'||msg.state==='done') && !relief(msg.material)
-      ? 'unsupported' : msg.state;
-    root.dataset.simulation = state;
-    if (msg.version) root.dataset.simulationVersion = msg.version;
-    if (state==='ready') pause(paused??true,true);
-    if (state==='done') {
-      // The final message is sent just before presentation. Sample that
-      // last picture even if a previous upload was less than 125 ms ago.
-      clearTimeout(finalUpload);
-      finalUpload=setTimeout(schedule,160);
-    }
-    schedule();
-  });
-
-  // Max 8 changed grids/s. No canvas readback, no finished render as height.
-  // Wait for the producer rather than showing a mature field for a frame.
-  function ingest() {
-    const frozen = reduced.matches || !eligible || !navigator.gpu ||
-      ['lost','still','unsupported'].includes(state);
-    if (frozen) {
-      if (lastField!==still && still.naturalWidth===320 && still.naturalHeight===427) {
-        renderer.upload(still);
-        stamp=-1;
-        lastField=still;
-        plate.dataset.cavities='static-depth';
-        delete plate.dataset.liveReliefStep;
-        last='';
-      }
-      return;
-    }
-    if (performance.now()-lastUpload<125 || (state!=='ready' && state!=='done')) return;
-    const source = frame.contentDocument?.querySelector('canvas[data-material][data-renderer="webgpu"]');
-    if (!source) return;
-    let field,pace;
-    try {
-      field=JSON.parse(source.dataset.material);
-      pace=JSON.parse(source.dataset.pace);
-    } catch { return; }
-    const step=pace?.stepCount;
-    if (!relief(field) || source.width!==320 || source.height!==427 ||
-        !Number.isInteger(step) || step<0 || step>1500 ||
-        (step===stamp && lastField===source)) return;
-    renderer.upload(source);
-    lastUpload=performance.now();
-    stamp=step;
-    lastField=source;
-    plate.dataset.cavities='live-depth';
-    plate.dataset.liveReliefStep=String(step);
-    last='';
-  }
   function draw() {
     raf=0;
     if (document.hidden || leftPage) return;
@@ -139,13 +49,12 @@ function read(root) {
     const exit = anchor.getBoundingClientRect().top - (visualViewport?.offsetTop||0);
     const past = exit<=margin+1;
     const stillLife = reduced.matches;
+    if(!past && !stillLife && !attempted)start();
     root.dataset.sceneExited = String(past);
-    pause(past || stillLife || !renderer);
+    const active=!past && !stillLife && !!renderer;
+    root.dataset.paused=String(!active);
     film(true);
-    if (past || stillLife || !renderer || state!=='ready') {
-      clearTimeout(pulse);
-      pulse=0;
-    }
+    if(!active){clearTimeout(pulse);pulse=0;previous=0}
     // On a phone the shell must be gone before the heading reaches it.
     // Fade the first brush marks in as the heading rises, rather than
     // switching on a new background in a single pixel at the top.
@@ -171,7 +80,7 @@ function read(root) {
       ? .5*clamp(scrollY/Math.max(1,gapCenter+scrollY))
       : .5+.5*clamp(-gapCenter/Math.max(1,exit-gapCenter));
     const t=stillLife ? (!mobile && reading.top<h*.78 ? .37 : 0) : arc;
-    const amount=stillLife ? Number(t>0) : ease((arc-.035)/.32);
+    const amount=stillLife ? 0 : ease((arc-.67)/.29);
     const deck=stillLife ? Number(t===0) : 1-ease(scrollY/(.65*h));
     const reserve=mobile ? 46*deck : 0;
     const artW=mobile?w:w*(.54+.46*macro);
@@ -182,8 +91,8 @@ function read(root) {
     plate.style.height=`${renderer && macro>0 ? h : artH}px`;
     plate.dataset.detail=macro.toFixed(3);
     plate.dataset.turn=t.toFixed(3);
-    if (!renderer) {
-      const print=macro>.6?'nacre-detail':amount>.35?'nacre-weathered':'nacre';
+    if (!renderer || stillLife) {
+      const print=macro>.6?'shore-detail':amount>.35?'shore-unfold':'shore-torus';
       if (paper.dataset.print!==print) {
         paper.dataset.print=print;
         paper.src=new URL(`./${print}.webp`,import.meta.url).href;
@@ -195,23 +104,24 @@ function read(root) {
     // Skip obsolete poses rather than building a GPU queue during a flick.
     // Never block on a fence, and always draw the last pose at full quality.
     if (renderer.busy()) {schedule();return}
-    if (amount>0) {
-      ingest();
-      if (!stillLife && !pulse && state==='ready') {
-        pulse=setTimeout(()=>{pulse=0;schedule()},130);
-      }
+    const now=performance.now();
+    if(active){
+      if(!previous)previous=now;
+      const steps=Math.min(8,Math.floor((now-previous)*.06));
+      if(steps){tick=renderer.advance(steps);previous=now;plate.dataset.cellStep=String(tick)}
+      if(!pulse)pulse=setTimeout(()=>{pulse=0;schedule()},78);
     }
     const scale=Math.min(devicePixelRatio,2,Math.sqrt(1_700_000/(w*h)));
     const width=Math.round(w*scale),heightPx=Math.round(h*scale);
     const scrolling=!!settle && !stillLife && macro<1 && scrollY>0;
-    const key=[width,heightPx,t,macro,artW,artH,amount,scrolling].join('/');
+    const key=[width,heightPx,t,macro,artW,artH,amount,scrolling,tick].join('/');
     if (key===last) return;
     if (cv.width!==width || cv.height!==heightPx) {
       cv.width=width;
       cv.height=heightPx;
       cv.style.width=`${w}px`;
     }
-    renderer.draw(t,lastField?amount:0,macro,Math.round(artW*scale),Math.round(artH*scale),scrolling);
+    renderer.draw(t,amount,macro,Math.round(artW*scale),Math.round(artH*scale),scrolling);
     last=key;
     cv.hidden=false;
     paper.hidden=true;
@@ -227,7 +137,7 @@ function read(root) {
     pulse=0;
     clearTimeout(settle);
     settle=0;
-    pause(true,true);
+    previous=0;root.dataset.paused='true';
     film(false);
   }
   addEventListener('scroll',()=>{
@@ -240,19 +150,18 @@ function read(root) {
   addEventListener('resize',schedule);
   visualViewport?.addEventListener('resize',schedule);
   visualViewport?.addEventListener('scroll',schedule);
-  still.addEventListener('load',schedule);
   reduced.addEventListener('change',schedule);
   document.addEventListener('visibilitychange',()=>document.hidden?suspend():schedule());
   addEventListener('pagehide',e=>{
     leftPage=true;
     suspend();
-    if(!e.persisted){clearTimeout(stalled);clearTimeout(finalUpload);ocean.dispose()}
+    if(!e.persisted){ocean.dispose()}
   });
   addEventListener('pageshow',()=>{leftPage=false;schedule()});
   new ResizeObserver(schedule).observe(document.querySelector('article.post'));
   document.fonts?.ready.then(schedule);
   root.dataset.scored='';
-  start();
+  schedule();
 }
 
 function koala(wrapper,reduced) {
