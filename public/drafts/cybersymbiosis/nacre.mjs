@@ -40,8 +40,18 @@ void main() {
   float facing = focus*smoothstep(-.12,.5,cos(a));
   float ridge = 1.-.76*facing*smoothstep(-.6,.37,cos(b));
   float rib = 1.-(.27*lip+.04*cos(6.*f))*ridge;
+  // Locate the lower fold in the original opening pose, then carry that
+  // selection with its material coordinates (not with the screen).
+  vec2 orig=turn(twist-.48*opening)*vec2(wide*sin(b),.265*cos(b))*(1.-.27*lip-.04*cos(6.*f));
+  vec3 mark=vec3((radius+orig.x)*vec2(cos(a),1.08*sin(a)),h+orig.y);
+  mark.yz=turn(-.47)*mark.yz;mark.xz=turn(-.34)*mark.xz;mark.xy=turn(-.37)*mark.xy;
+  float seamY=-.59+.17*(mark.x-.17)*(mark.x-.17)+.10*mark.x+.025*sin(9.*a-2.*b);
+  float groove=(1.-smoothstep(.065,.215,abs(mark.y-seamY)))*
+    smoothstep(-.42,-.17,mark.x)*(1.-smoothstep(.70,.94,mark.x));
+  float hollow=smoothstep(-.30,.82,.66*cos(28.*a+3.*sin(6.*b))+.49*cos(14.*b-5.*a)+.29*sin(35.*a+13.*b));
+  float erosion=groove*(.43+.57*hollow);
   vec2 section = vec2((wide+.052*facing)*sin(b),.265*cos(b));
-  section = turn(twist*(1.-.93*facing))*(section*rib);
+  section = turn(twist*(1.-.93*facing))*(section*(rib-.092*erosion));
 
   h *= 1.-.54*facing;
   vec3 p = vec3((radius+section.x)*vec2(cos(a),sin(a)),h+section.y);
@@ -53,7 +63,7 @@ void main() {
   // CPU readback. Both the cast shadow and view use these exact vertices.
   vec3 bytes = round((p/3.+.5)*65535.);
   vec3 hi = floor(bytes/256.);
-  highPart = vec4(hi/255.,1.);
+  highPart = vec4(hi/255.,erosion);
   lowPart = vec4((bytes-hi*256.)/255.,lip*ridge);
 }`;
 
@@ -105,6 +115,7 @@ const material = `#version 300 es
 precision highp float;
 uniform highp sampler2DShadow shadow;
 uniform highp sampler2D living;
+uniform float tide;
 uniform int taps;
 in vec3 normal;
 in vec2 angles;
@@ -135,13 +146,31 @@ void main() {
   float v=(state.b*256.+state.a)/257.;
   // V moves the boundary between the *existing* pigments; it is neither
   // another layer of spots nor a perturbation to the surface normal.
-  pearl=clamp(pearl+seamAt(pearl)*(.36*smoothstep(.10,.31,v)-.09),0.,1.);
+  float coast=pearl;
+  pearl=clamp(pearl+seamAt(pearl)*(.11*smoothstep(.10,.31,v)-.03),0.,1.);
   float porcelain = smoothstep(.10,.82,pearl);
   vec3 ink = vec3(.025,.144,.205), celadon = vec3(.24,.695,.69);
   vec3 clay = mix(ink,celadon,smoothstep(.06,.38,pearl));
   clay = mix(clay,vec3(.985,.92,.78),porcelain);
   float warm = smoothstep(.5,1.,cos(f*3.+.7*sin(f)-.69))*smoothstep(.40,.94,pearl);
   clay = mix(clay,vec3(.99,.55,.24),warm*.82);
+  // One breaking front runs up the sand, thins, and drains away. The next
+  // arrives from the blue. Distances are in the torus chart, never screen X/Y.
+  float phase=fract(tide+.045*sin(3.*a)+.017*sin(8.*a-b));
+  float run=smoothstep(0.,.64,phase)-smoothstep(.64,1.,phase);
+  float shore=.28+.38*run+.024*sin(9.*a+2.*sin(2.*b))+.055*(v-.16);
+  float d=coast-shore;
+  float fade=smoothstep(.015,.14,phase)*(1.-smoothstep(.72,.99,phase));
+  float strip=smoothstep(.08,.28,coast)*(1.-smoothstep(.67,.81,coast));
+  float water=strip*(1.-smoothstep(-.035,.012,d));
+  clay=mix(clay,mix(vec3(.035,.37,.54),vec3(.18,.76,.80),smoothstep(-.20,.02,d)),water*.82);
+  float lace=.50+.24*cos(48.*a-14.*b+3.*sin(11.*a))+ .26*cos(21.*b+13.*a);
+  float foam=(1.-smoothstep(.008,.034,abs(d)))+
+    .72*(1.-smoothstep(.009,.031,abs(d+.060+.019*sin(21.*a))))*smoothstep(.22,.64,lace+v*.6);
+  clay=mix(clay,vec3(.98,.995,.93),clamp(foam*fade*strip,0.,1.));
+  // Chalk in the lower fold: warm, dry edges, cooler in the scoops.
+  // Bounce light keeps the recesses pale without flattening their relief.
+  float chalk=smoothstep(.035,.55,wear.x);
   float ao=1.-.45*wear.y;
   float sky = .5+.5*n.y;
   vec3 ambient = mix(vec3(.41,.32,.24),vec3(.39,.54,.61),sky);
@@ -152,11 +181,14 @@ void main() {
   color += exposed*vec3(1.,.97,.82)*(.18*pow(shine,14.)+.23*pow(shine,88.));
   color += ao*vec3(.43,.72,.74)*(.54*rim+.16*max(n.x,0.));
   color += vec3(.07,.12,.17)*(1.-porcelain)*(.6+.4*sky);
+  vec3 limestone=mix(vec3(1.,.922,.788),vec3(.96,.969,.954),smoothstep(.09,.60,wear.x));
+  float diffuse=.74+.085*sky+.14*nd+.105*exposed-.07*wear.x;
+  color=mix(color,limestone*diffuse,chalk);
   // Raked hairlines wrap the folds. Filter the strokes at grazing angles.
   float score = f*115.+7.*sin(3.*a+b)+2.*cos(6.*a);
   float line = cos(score)*(1.-smoothstep(.8,3.2,fwidth(score)));
-  color += (.015+.03*(1.-porcelain))*line*ao;
-  color += .018*(grain-.5);
+  color += (.015+.03*(1.-porcelain))*line*ao*(1.-.85*chalk);
+  color += (.018+.032*chalk)*(grain-.5);
   frag = vec4(color,1.);
 }`;
 
@@ -205,7 +237,9 @@ export function makeNacre(canvas) {
       throw Error('No render target for the shell');
     return target;
   };
-  const advance=shoreCells(gl,quad,program,tex,fbo);
+  const evolve=shoreCells(gl,quad,program,tex,fbo);
+  let waveStep=126;
+  function advance(n){waveStep=(waveStep+n)%396;return evolve(n)}
   const mesh = fbo([gl.COLOR_ATTACHMENT0,tex(1,around,across)],
     [gl.COLOR_ATTACHMENT1,tex(2,around,across)]);
   const light = fbo([gl.DEPTH_ATTACHMENT,tex(3,shadowSize,shadowSize,gl.DEPTH_COMPONENT24,gl.LINEAR)]);
@@ -243,7 +277,7 @@ export function makeNacre(canvas) {
   gl.uniform1i(view('shadow'),3);gl.uniform1i(view('living'),4);
   const opening=form('opening'),spread=form('unfold'),focus=form('focus'),pose=view('angle'),lamp=depth('angle');
   const fieldGrid=form('grid'),viewGrid=view('grid'),lightGrid=depth('grid'),taps=view('taps');
-  const zoom=view('scale'),center=view('offset');
+  const zoom=view('scale'),center=view('offset'),tide=view('tide');
   let fence;
   return {
     busy() {
@@ -284,6 +318,7 @@ export function makeNacre(canvas) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.drawElements(gl.TRIANGLES,k,gl.UNSIGNED_INT,0);
       gl.useProgram(paint);
+      gl.uniform1f(tide,waveStep/396);
       gl.bindFramebuffer(gl.FRAMEBUFFER,null);
       gl.uniform2i(viewGrid,u,v);
       gl.uniform1i(taps,scrolling?5:12);
