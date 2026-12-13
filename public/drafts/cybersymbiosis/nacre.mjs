@@ -1,5 +1,5 @@
-// A shell in three passes: form in material coordinates, light-space depth,
-// then the view. Scroll turns the same surface; only the field weathers it.
+import {shoreCells} from './shore-cells.mjs';
+// The material evolves on the smooth parameterized torus, independent of scroll.
 const around = 432, across = 192, shadowSize = 896;
 const quad = `#version 300 es
 void main() {
@@ -22,31 +22,12 @@ float roll(float a, float b) {
 
 const model = `#version 300 es
 precision highp float;
-uniform highp sampler2D rawField;
+
 uniform vec2 grid;
-uniform float opening, cut, focus;
+uniform float opening, unfold, focus;
 layout(location=0) out vec4 highPart;
 layout(location=1) out vec4 lowPart;
 ${shape}
-// The producer exports one opaque pixel per cell, top row first. Each
-// sounding is in 1/144 picture widths. Decode BEFORE reconstructing the
-// continuous surface: an interpolated low byte is not a sounding.
-float dug(ivec2 cell) {
-  vec3 v = texelFetch(rawField, cell, 0).rgb;
-  return dot(round(255.*v.rg),vec2(256.,1.)) * (20./65535.) * v.b;
-}
-float sounding(vec2 uv) {
-  vec2 at = clamp(uv*vec2(textureSize(rawField,0)),vec2(2.),vec2(textureSize(rawField,0))-2.);
-  ivec2 cell = ivec2(floor(at));
-  vec2 f = fract(at);
-  vec2 l = .5*(1.-f)*(1.-f), r = .5*f*f;
-  vec2 m = 1.-l-r;
-  vec3 xw = vec3(l.x,m.x,r.x), yw = vec3(l.y,m.y,r.y);
-  float depth = 0.;
-  for (int j=0; j<3; j++) for (int i=0; i<3; i++)
-    depth += xw[i]*yw[j]*dug(cell+ivec2(i-1,j-1));
-  return depth;
-}
 void main() {
   vec2 ab = tau*floor(gl_FragCoord.xy)/grid;
   float a = ab.x, b = ab.y;
@@ -56,31 +37,23 @@ void main() {
   float radius = .615+.074*sin(2.*a-.35)+.029*cos(3.*a+1.);
   float twist = .88*sin(a+.86) - .38*cos(2.*a) + .48*opening;
   float h = .236*sin(2.*a+.54) + .12*cos(a-.45);
-  float front = smoothstep(.22,.6,cos(a))*smoothstep(.02,.61,cos(b));
   float facing = focus*smoothstep(-.12,.5,cos(a));
-  float weather = 0.;
-  if (front*cut>0.) {
-    // Give the guide's seaward band the long sweep of the right lip.
-    // This chart moves with the material, never with the camera.
-    float y = .53+.38*atan(sin(a),cos(a));
-    float x = .288+.235*y*y+.335*sin(b-.06)-.022*cos(3.*a);
-    weather = cut*front*sounding(vec2(x,y));
-  }
-  // As the lip unrolls its broad face is almost parallel to the light.
-  // The soundings carve into the face, not sideways towards the spine.
   float ridge = 1.-.76*facing*smoothstep(-.6,.37,cos(b));
   float rib = 1.-(.27*lip+.04*cos(6.*f))*ridge;
   vec2 section = vec2((wide+.052*facing)*sin(b),.265*cos(b));
-  section = turn(twist*(1.-.93*facing))*(section*(rib-weather*.021*(1.-facing)));
-  section.y -= weather*.0086*facing;
+  section = turn(twist*(1.-.93*facing))*(section*rib);
+
   h *= 1.-.54*facing;
   vec3 p = vec3((radius+section.x)*vec2(cos(a),sin(a)),h+section.y);
   p.y *= 1.08;
+  // The material chart stays attached as the orbit stretches into a shore.
+  // This broad silhouette change is scroll-only, never a cell displacement.
+  p=mix(p,vec3(1.38*cos(a)+.11*sin(b),.26*sin(a)+.31*sin(b+.3*sin(a)),.19*cos(b)+.15*sin(a)),unfold);
   // Signed positions in two core RGBA8 targets; no float extensions or
   // CPU readback. Both the cast shadow and view use these exact vertices.
   vec3 bytes = round((p/3.+.5)*65535.);
   vec3 hi = floor(bytes/256.);
-  highPart = vec4(hi/255.,weather/20.);
+  highPart = vec4(hi/255.,1.);
   lowPart = vec4((bytes-hi*256.)/255.,lip*ridge);
 }`;
 
@@ -131,7 +104,7 @@ void main() {
 const material = `#version 300 es
 precision highp float;
 uniform highp sampler2DShadow shadow;
-uniform float patina;
+uniform highp sampler2D living;
 uniform int taps;
 in vec3 normal;
 in vec2 angles;
@@ -163,10 +136,15 @@ void main() {
   clay = mix(clay,vec3(.985,.92,.78),porcelain);
   float warm = smoothstep(.5,1.,cos(f*3.+.7*sin(f)-.69))*smoothstep(.40,.94,pearl);
   clay = mix(clay,vec3(.99,.55,.24),warm*.82);
-  float chalk = patina*smoothstep(-.05,.73,cos(a))*smoothstep(-.7,.7,cos(b));
-  clay = mix(clay,vec3(.96,.895,.78),.81*chalk);
-  float cavity = wear.x;
-  float ao = (1.-.45*wear.y)*(1.-.88*cavity);
+  vec4 state=texture(living,angles/tau);
+  float v=(state.b*256.+state.a)/257.;
+  float island=smoothstep(.115,.27,v);
+  float edge=1.-smoothstep(.017,.065,abs(v-.176));
+  vec3 lagoon=mix(vec3(.08,.46,.54),vec3(.29,.79,.74),pearl);
+  vec3 sand=mix(vec3(.91,.69,.40),vec3(1.,.92,.75),pearl);
+  clay=mix(clay,mix(lagoon,sand,island),.55);
+  clay=mix(clay,vec3(.96,.80,.52),.32*edge);
+  float ao=1.-.45*wear.y;
   float sky = .5+.5*n.y;
   vec3 ambient = mix(vec3(.41,.32,.24),vec3(.39,.54,.61),sky);
   vec3 key = vec3(1.,.91,.76)*(.78*max(0.,nd)+.21)*exposed;
@@ -176,13 +154,11 @@ void main() {
   color += exposed*vec3(1.,.97,.82)*(.18*pow(shine,14.)+.23*pow(shine,88.));
   color += ao*vec3(.43,.72,.74)*(.54*rim+.16*max(n.x,0.));
   color += vec3(.07,.12,.17)*(1.-porcelain)*(.6+.4*sky);
-  vec3 chalkLight = 1.-.18*exp(-max(color-.82,0.)/.18)-max(.82-color,0.);
-  color = mix(color,chalkLight,patina);
   // Raked hairlines wrap the folds. Filter the strokes at grazing angles.
   float score = f*115.+7.*sin(3.*a+b)+2.*cos(6.*a);
   float line = cos(score)*(1.-smoothstep(.8,3.2,fwidth(score)));
   color += (.015+.03*(1.-porcelain))*line*ao;
-  color += (.036+.069*chalk)*(grain-.5);
+  color += .018*(grain-.5);
   frag = vec4(color,1.);
 }`;
 
@@ -231,7 +207,7 @@ export function makeNacre(canvas) {
       throw Error('No render target for the shell');
     return target;
   };
-  tex(0,320,427);
+  const advance=shoreCells(gl,quad,program,tex,fbo);
   const mesh = fbo([gl.COLOR_ATTACHMENT0,tex(1,around,across)],
     [gl.COLOR_ATTACHMENT1,tex(2,around,across)]);
   const light = fbo([gl.DEPTH_ATTACHMENT,tex(3,shadowSize,shadowSize,gl.DEPTH_COMPONENT24,gl.LINEAR)]);
@@ -259,17 +235,17 @@ export function makeNacre(canvas) {
   }
   const full=topology(around,across), moving=topology(around/2,across/2);
   gl.useProgram(build);
-  gl.uniform1i(form('rawField'),0);
+
   for (const [p,loc] of [[paint,view],[cast,depth]]) {
     gl.useProgram(p);
     gl.uniform1i(loc('topBytes'),1);gl.uniform1i(loc('bottomBytes'),2);
     gl.uniform1i(loc('shadowPass'),p===cast?1:0);
   }
   gl.useProgram(paint);
-  gl.uniform1i(view('shadow'),3);
-  const opening=form('opening'),cut=form('cut'),focus=form('focus'),pose=view('angle'),lamp=depth('angle');
+  gl.uniform1i(view('shadow'),3);gl.uniform1i(view('living'),4);
+  const opening=form('opening'),spread=form('unfold'),focus=form('focus'),pose=view('angle'),lamp=depth('angle');
   const fieldGrid=form('grid'),viewGrid=view('grid'),lightGrid=depth('grid'),taps=view('taps');
-  const zoom=view('scale'),center=view('offset'),patina=view('patina');
+  const zoom=view('scale'),center=view('offset');
   let fence;
   return {
     busy() {
@@ -279,14 +255,12 @@ export function makeNacre(canvas) {
       fence=null;
       return false;
     },
-    upload(image) {
-      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,image);
-    },
+    advance,
     draw(t, amount, macro=0, w=canvas.width, h=canvas.height, scrolling=false) {
       // Dolly into the lip, then back to the same orbit. Keep one backing
       // store even when the stage opens to the full viewport mid-scroll.
       const mix = (a,b) => a+(b-a)*macro;
-      const orbit=[mix(-.47+.8*t,-.17),mix(-.34+.54*t,.075),mix(-.37+1.28*t,.03)];
+      const orbit=[mix(-.47+.8*t,-.17),mix(-.34+.54*t,.075),mix((-.37+1.28*t)*(1-amount),.03)];
       const magnify=mix(.82+.072*Math.sin(t*Math.PI),2.56);
       const size=Math.min(w,h)*magnify;
       // During the dolly, w/h frame the subject, not the drawing area.
@@ -300,7 +274,7 @@ export function makeNacre(canvas) {
       gl.viewport(0,0,u,v);
       gl.uniform2f(fieldGrid,u,v);
       gl.uniform1f(opening,mix(t,.78));
-      gl.uniform1f(cut,amount);
+      gl.uniform1f(spread,amount);
       gl.uniform1f(focus,macro);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.enable(gl.DEPTH_TEST);
@@ -321,7 +295,7 @@ export function makeNacre(canvas) {
       // throughout the dolly's middle. Stay centred on the original relief.
       const trace=Math.sin(Math.PI*2*(t-.5));
       gl.uniform2f(center,mix(.067,.61+.025*trace)+(width-w)/size,mix(-.015,-.025+.22*trace)-(height-h)/size);
-      gl.uniform1f(patina,macro*.92);
+
       gl.viewport(0,canvas.height-height,width,height);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.drawElements(gl.TRIANGLES,k,gl.UNSIGNED_INT,0);
