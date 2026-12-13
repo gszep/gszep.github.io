@@ -1,4 +1,4 @@
-import {shoreCells} from './shore-cells.mjs';
+import {shoreCells,seamGLSL} from './shore-cells.mjs?glaze=seam';
 // The material evolves on the smooth parameterized torus, independent of scroll.
 const around = 432, across = 192, shadowSize = 896;
 const quad = `#version 300 es
@@ -112,6 +112,7 @@ in vec2 wear;
 in vec3 lightUV;
 out vec4 frag;
 ${shape}
+${seamGLSL}
 float lightAt(float cosine, float noise) {
   vec2 d = turn(noise*tau)*vec2(1.,0.);
   float visibility = 0.;
@@ -129,21 +130,18 @@ void main() {
   float nd = dot(n,sun);
   float grain = fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   float exposed = lightAt(nd,grain);
-  float pearl = .5+.5*sin(f+.6*sin(a));
+  float pearl = pearlAt(angles);
+  vec4 state=texture(living,angles/tau);
+  float v=(state.b*256.+state.a)/257.;
+  // V moves the boundary between the *existing* pigments; it is neither
+  // another layer of spots nor a perturbation to the surface normal.
+  pearl=clamp(pearl+seamAt(pearl)*(.36*smoothstep(.10,.31,v)-.09),0.,1.);
   float porcelain = smoothstep(.10,.82,pearl);
   vec3 ink = vec3(.025,.144,.205), celadon = vec3(.24,.695,.69);
   vec3 clay = mix(ink,celadon,smoothstep(.06,.38,pearl));
   clay = mix(clay,vec3(.985,.92,.78),porcelain);
   float warm = smoothstep(.5,1.,cos(f*3.+.7*sin(f)-.69))*smoothstep(.40,.94,pearl);
   clay = mix(clay,vec3(.99,.55,.24),warm*.82);
-  vec4 state=texture(living,angles/tau);
-  float v=(state.b*256.+state.a)/257.;
-  float island=smoothstep(.115,.27,v);
-  float edge=1.-smoothstep(.017,.065,abs(v-.176));
-  vec3 lagoon=mix(vec3(.08,.46,.54),vec3(.29,.79,.74),pearl);
-  vec3 sand=mix(vec3(.91,.69,.40),vec3(1.,.92,.75),pearl);
-  clay=mix(clay,mix(lagoon,sand,island),.55);
-  clay=mix(clay,vec3(.96,.80,.52),.32*edge);
   float ao=1.-.45*wear.y;
   float sky = .5+.5*n.y;
   vec3 ambient = mix(vec3(.41,.32,.24),vec3(.39,.54,.61),sky);

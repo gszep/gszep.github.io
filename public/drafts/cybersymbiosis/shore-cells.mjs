@@ -1,13 +1,23 @@
 // A Gray–Scott color study, not a model of rock erosion or biological cells.
 // RGBA8 holds two unsigned 16-bit concentrations. Neighbours wrap at both
 // torus seams. The CPU dispatches steps; it never copies the evolving field.
+// Use the same pearl coordinate as the original glaze. Only its transition
+// ribbon is a habitat for V; outside it the exact rest state is (1,0).
+export const seamGLSL=`
+float pearlAt(vec2 ab){
+  float fold=ab.y-ab.x-.74*sin(ab.x+.5)+.32*cos(2.*ab.x-.6)+.34;
+  return .5+.5*sin(fold+.6*sin(ab.x));
+}
+float seamAt(float pearl){return 1.-smoothstep(.085,.185,abs(pearl-.46));}
+`;
 export function shoreCells(gl,quad,program,tex,fbo){
-  const w=192,h=80;
+  const w=640,h=256;
   const [p,loc]=program(quad,`#version 300 es
 precision highp float;
 uniform highp sampler2D stateTex;
 uniform bool seed;
 out vec4 result;
+${seamGLSL}
 vec2 readUV(ivec2 q){
   ivec2 size=textureSize(stateTex,0);
   vec4 s=texelFetch(stateTex,(q+size)%size,0);
@@ -15,20 +25,21 @@ vec2 readUV(ivec2 q){
 }
 void main(){
   ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv;
-  if(seed){
-    vec2 ab=6.2831853*gl_FragCoord.xy/vec2(192.,80.);
-    float s=cos(6.*ab.x+1.2*sin(2.*ab.y)+.8*sin(3.*ab.x-ab.y))+
-      .75*cos(3.*ab.y-ab.x+.9*sin(2.*ab.x))+.45*cos(4.*ab.x+2.*ab.y);
-    float core=smoothstep(.48,.79,s);
+  vec2 ab=6.2831853*gl_FragCoord.xy/vec2(${w}.,${h}.);
+  float seam=seamAt(pearlAt(ab));
+  if(seam<=0.)uv=vec2(1.,0.);
+  else if(seed){
+    float s=cos(37.*ab.x-12.*ab.y+2.*sin(9.*ab.x+ab.y))+
+      .73*cos(15.*ab.y+9.*ab.x+1.4*sin(5.*ab.x))+.45*cos(26.*ab.x+5.*ab.y);
+    float core=seam*(1.-smoothstep(.30,.74,abs(s-.35)));
     uv=mix(vec2(1.,0.),vec2(.48,.28),core);
   }else{
     ivec2 x=ivec2(1,0),y=ivec2(0,1);
     uv=readUV(q);
     vec2 lap=readUV(q+x)+readUV(q-x)+readUV(q+y)+readUV(q-y)-4.*uv;
     float r=uv.x*uv.y*uv.y;
-    // Mild periodic feed variation: worm-like borders give way to islands.
-    float feed=.036+.004*sin(6.2831853*float(q.x)/192.);
-    float kill=.0604;
+    float feed=mix(.08,.035,seam);
+    float kill=mix(.12,.060,seam);
     uv+=.95*(vec2(.16,.08)*lap+vec2(-r+feed*(1.-uv.x),r-(feed+kill)*uv.y));
   }
   vec2 b=round(65535.*clamp(uv,0.,1.));vec2 hi=floor(b/256.);
