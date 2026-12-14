@@ -1,0 +1,72 @@
+---
+interface Props { lang: 'en' | 'ja' }
+const ja = Astro.props.lang === 'ja';
+const report = '13:34';
+const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+const events = [
+  ['13:43', 'Card skimmer first appears', 'カード情報を盗む版が初めて出現'],
+  ['16:10', 'Flaw fixed', '欠陥を修正'],
+  ['16:52', 'All attacker sessions ended', '攻撃者の全セッションを終了'],
+  ['22:24', 'Last affected project cleaned', '全対象プロジェクトで除去完了'],
+].map(([time, en, jp]) => ({
+  time, label: ja ? jp : en, elapsed: minutes(time) - minutes(report),
+}));
+const duration = (n: number) => {
+  const hours = Math.floor(n / 60);
+  return (hours ? `${hours}${ja ? '時間' : 'h '}` : '') + `${n % 60}${ja ? '分' : 'm'}`;
+};
+---
+<div class="clocks">
+  <div class="stamp">OPTIMIZELY &nbsp; / &nbsp; 2026-11-16 &nbsp; UTC</div>
+  <div class="origin">
+    <time datetime={`2026-11-16T${report}Z`}>{report}</time>
+    <strong>{ja ? '顧客からの通報を起点に' : 'Time since the customer’s report'}</strong>
+  </div>
+  {events.map(({ time, label, elapsed }) => (
+    <div class="event">
+      <time datetime={`2026-11-16T${time}Z`}>{time}</time>
+      <span>{label}</span>
+      <strong>{duration(elapsed)}</strong>
+      <div class="track" aria-hidden="true">
+        <i style={{ width: `${elapsed / events[events.length - 1].elapsed * 100}%` }}></i>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .clocks {
+    --response: #14746c;
+    --attack: #b24120;
+    max-width: 44rem;
+    margin: auto auto 1rem;
+    text-align: start;
+    font: 0.96rem/1.4 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.dark) .clocks { --response: #68d5be; --attack: #ffa580; }
+  .stamp, time { font: 0.82rem/1.45 ui-monospace, monospace; color: var(--post-caption); }
+  .stamp { padding-top: 1rem; letter-spacing: 0.06em; border-top: 1px solid var(--post-separator); }
+  .origin, .event {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr auto;
+    align-items: baseline;
+    gap: 0.4rem 0.55rem;
+    margin-top: 1.15rem;
+  }
+  .origin strong { grid-column: 2 / -1; }
+  .event { --ink: var(--response); }
+  .origin + .event { --ink: var(--attack); }
+  .event strong { color: var(--ink); white-space: nowrap; }
+  .track { grid-column: 2 / -1; background: var(--post-separator); height: 3px; margin-right: 5px; }
+  i { display: block; height: 100%; background: var(--ink); position: relative; }
+  i::after {
+    content: ''; position: absolute; right: -4px; top: -3px; width: 9px; height: 9px;
+    background: var(--ink); border-radius: 50%;
+  }
+  .origin + .event i::after { border-radius: 0; transform: rotate(45deg); }
+  @media (max-width: 480px) {
+    .event, .origin { grid-template-columns: 2.75rem 1fr auto; font-size: 0.875rem; }
+    .stamp, time { font-size: 0.75rem; }
+  }
+</style>

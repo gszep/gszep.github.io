@@ -1,0 +1,124 @@
+---
+import { replay, windows } from './response-queue';
+interface Props { lang: 'en' | 'ja' }
+const ja = Astro.props.lang === 'ja';
+const capacities = [1, 2, 3];
+const date = new Intl.DateTimeFormat(ja ? 'ja-JP' : 'en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const sum = (counts: number[]) => counts.reduce((total, n) => total + n, 0);
+const rows = windows.map(({ start, arrivals }) => {
+  const first = Date.parse(start);
+  const last = first + (arrivals.length - 1) * 86_400_000;
+  const late = capacities.map(capacity => replay(arrivals, capacity));
+  const peaks = arrivals.slice(2).map((_, i) => sum(arrivals.slice(i, i + 3)));
+  return {
+    period: `${date.format(first)}–${date.format(last)}`, arrivals,
+    late, total: sum(arrivals), peak: Math.max(...peaks),
+  };
+});
+---
+<fieldset class="queue">
+  <legend>{ja ? '1日何件こなせば間に合うか' : 'How many jobs a day would keep up?'}</legend>
+  <div class="settings">
+    <div class="options">
+      {capacities.map(capacity => (
+        <label>
+          <input type="radio" name="daily-capacity" value={capacity} checked={capacity === 2} />
+          <span>{capacity}{ja ? '件/日' : ' / day'}</span>
+        </label>
+      ))}
+    </div>
+    <div class="key">
+      <span><i></i>{ja ? '期限内' : 'On time'}</span>
+      <span><i class="miss"></i>{ja ? '期限超過' : 'Late'}</span>
+    </div>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {rows.map(({ period, arrivals, late, total, peak }) => (
+      <div class="row">
+        <div class="summary">
+          <strong>{period}</strong>
+          <span>{ja ? `3日間で最多${peak}件` : `3-day peak: ${peak}`}</span>
+          {late.map((counts, i) => (
+            <b data-rate={capacities[i]} class:list={{ warning: sum(counts) > 0 }}>
+              {ja ? `${total}件中${sum(counts)}件超過` : `${sum(counts)} of ${total} late`}
+            </b>
+          ))}
+        </div>
+        <div class="days" aria-hidden="true">
+          {arrivals.map((count, day) => (
+            <div class="day">
+              {Array.from({ length: count }, (_, j) => (
+                <i class:list={capacities.map((n, k) => j < late[k][day] && `late-${n}`)}></i>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</fieldset>
+
+<style>
+  .queue {
+    --on-time: #14746c;
+    --late: #b24120;
+    max-width: 44rem;
+    min-width: 0;
+    margin: 0 auto 1rem;
+    color: var(--post-text);
+    font: 0.92rem/1.45 system-ui, sans-serif;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.dark) .queue { --on-time: #68d5be; --late: #ffa580; }
+  legend {
+    font-size: 1.15rem;
+    font-weight: 600;
+    padding-top: 1rem;
+    width: 100%;
+    color: var(--post-heading);
+    border-top: 1px solid var(--post-separator);
+  }
+  .settings, .key, .options, .summary, .key span { display: flex; align-items: center; }
+  .settings { flex-wrap: wrap; gap: 0.7rem; justify-content: space-between; margin: 0.85rem 0 1rem; }
+  .options { border: 1px solid var(--post-separator); border-radius: 0.3rem; }
+  label { cursor: pointer; position: relative; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  label span { display: grid; place-items: center; padding: 0 1rem; min-height: 44px; border-radius: 0.22rem; }
+  input:checked + span { background: var(--post-heading); color: var(--post-pre-bg); }
+  input:focus-visible + span { outline: 2px solid var(--post-link); outline-offset: 3px; }
+  .key { gap: 1rem; font-size: 0.82rem; }
+  .key span { gap: 0.5rem; }
+  .summary { justify-content: space-between; gap: 0.4rem; margin-top: 1rem; }
+  .summary span { color: var(--post-caption); font-size: 0.83rem; }
+  b { color: var(--on-time); font-weight: 600; }
+  b.warning { color: var(--late); }
+  .queue:has(input[value="1"]:checked) b:not([data-rate="1"]),
+  .queue:has(input[value="2"]:checked) b:not([data-rate="2"]),
+  .queue:has(input[value="3"]:checked) b:not([data-rate="3"]) { display: none; }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    border-bottom: 1px solid var(--post-separator);
+    background: repeating-linear-gradient(to right, var(--post-separator) 0 1px, transparent 1px calc(100% / 30));
+    margin-top: 0.45rem;
+  }
+  .day { display: flex; flex-direction: column; gap: 3px; align-items: center; justify-content: end; padding: 4px 0; }
+  i { display: block; width: clamp(6px, 1.45vw, 9px); aspect-ratio: 1; background: var(--on-time); border-radius: 50%; }
+  .miss, .queue:has(input[value="1"]:checked) .late-1,
+  .queue:has(input[value="2"]:checked) .late-2, .queue:has(input[value="3"]:checked) .late-3 {
+    background: var(--late); border-radius: 0; transform: rotate(45deg) scale(0.88);
+  }
+  @media (max-width: 520px) {
+    .settings { gap: 0.5rem; }
+    .options { width: 100%; }
+    label { flex: 1; }
+    label span { padding: 0 0.2rem; }
+    .summary, .summary span { font-size: 0.8rem; }
+  }
+  @media (max-width: 400px) {
+    .summary { display: grid; grid-template-columns: auto 1fr; row-gap: 0; }
+    .summary span { grid-row: 2; }
+    b { grid-column: 2; grid-row: 1 / 3; justify-self: end; }
+  }
+</style>
