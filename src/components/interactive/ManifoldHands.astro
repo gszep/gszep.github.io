@@ -7,10 +7,14 @@ const { lang = 'en' } = Astro.props;
 const source = lang === 'ja'
   ? '元のインタラクティブ作品を見る'
   : 'open the original interactive work';
+const sketchAlt = lang === 'ja'
+  ? 'ノートのページをめくる人のペン画。額と両手首のカメラから伸びる金色の線が、手元を捉える画角を示す。'
+  : 'Pen-and-ink sketch of a worker turning a notebook page. Gold lines trace the fields of view of cameras on their forehead and both wrists.';
 ---
 
 <div class="manifold-hands l-screen" data-manifold-hands>
-  <a class="manifold-hands__source" href="/manifold/">{source} ↗</a>
+  <img class="manifold-hands__sketch" src="/images/manifold-wearables.webp" width="1024" height="1024" alt={sketchAlt} />
+  <a class="manifold-hands__source" href={new URL('/manifold/', Astro.site)}>{source} ↗</a>
   <div class="manifold-hands__status" role="status">loading trajectories…</div>
 </div>
 
@@ -18,9 +22,21 @@ const source = lang === 'ja'
   .manifold-hands {
     height: min(76vh, 760px);
     min-height: 460px;
-    margin: 0 0 3rem;
+    margin-bottom: 3rem;
     position: relative;
     pointer-events: none;
+  }
+
+  .manifold-hands__sketch {
+    position: absolute;
+    inset-block: 0;
+    margin-block: auto;
+    left: max(6vw, calc((100vw - 900px) / 2));
+    width: auto;
+    height: min(56vw, 56%, 24rem);
+  }
+  :global(.dark) .manifold-hands__sketch {
+    filter: invert(1) hue-rotate(180deg);
   }
 
   .manifold-hands__source,
@@ -96,7 +112,7 @@ const source = lang === 'ja'
 
   @media (max-width: 640px) {
     .manifold-hands { min-height: 390px; height: 62vh; }
-    .manifold-hands__source { right: 1rem; max-width: 15rem; text-align: right; }
+    .manifold-hands__source { right: 1rem; max-width: calc(100% - 2rem); text-align: right; }
     :global(.manifold-canvas.is-visible) { opacity: 0.58; }
   }
 </style>
@@ -240,6 +256,12 @@ const source = lang === 'ja'
       visible = rect.top < innerHeight && rect.bottom > 0;
       renderer.domElement.classList.toggle('is-visible', visible);
 
+      // Start the fingertips opposite the sketch until the text takes over.
+      const stage = mount.getBoundingClientRect();
+      handTarget = stage.top > 0
+        ? { x: innerWidth * 0.52, y: stage.top + stage.height * 0.26 }
+        : null;
+
       const written = article.querySelector('.written-by-hands');
       if (written && typeChars.length && !reduced) {
         const wr = written.getBoundingClientRect();
@@ -255,8 +277,6 @@ const source = lang === 'ja'
         if (reveal > 0 && reveal < 1 && typeCursor) {
           const cr = typeCursor.getBoundingClientRect();
           handTarget = { x: cr.left + cr.width / 2, y: cr.top + cr.height * 0.65 };
-        } else {
-          handTarget = null;
         }
       }
     }
