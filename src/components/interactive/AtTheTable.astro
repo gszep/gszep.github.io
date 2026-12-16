@@ -3,11 +3,17 @@ import type { Lang } from './reasoning-opacity-data';
 interface Props { lang: Lang }
 const ja = Astro.props.lang === 'ja';
 const alt = ja
-  ? '真上から見たポーカーのテーブルを囲む七人の鉛筆とペンの絵。ピカード艦長が身を乗り出してカードを配る。向かいにはサンバイザーをかぶったデータ。'
-  : 'Pencil and ink, seen from above. Seven friends around a poker table. Picard reaches across to deal a card. Opposite him sits Data in his poker visor.';
+  ? '真上から見たポーカーのテーブルを囲む七人の鉛筆とペンの絵。ピカード艦長が身を乗り出してカードを配る。問いかけの言葉から短い線が伸び、その先には左上でサンバイザーをかぶったデータ。'
+  : 'Pencil and ink, seen from above. Seven friends around a poker table. Picard reaches across to deal a card. A short line curves from the invitation to Data in his poker visor at the upper left.';
 ---
 <figure class="l-body endpiece" id="the-card-game">
-  <img src="/images/picard-at-the-table.webp" width="1488" height="1488" alt={alt} loading="lazy" decoding="async" />
+  <div class="tabletop">
+    <img src="/images/picard-at-the-table.webp" width="1488" height="1488" alt={alt} loading="lazy" decoding="async" />
+    <svg class="voice" aria-hidden="true" focusable="false" viewBox="0 0 30 100" preserveAspectRatio="none">
+      <path d="M28 98 Q18 86 12 69 C7 56 3 44 4 29 Q3 19 6 2" fill="none"
+        stroke="currentColor" stroke-width="1.65" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+    </svg>
+  </div>
   <figcaption>
     <a href="https://tng35.trekcentral.net/portfolios/the-card-game/">
       {ja ? 'Jenny R Johnson《The Card Game》をもとに' : 'After Jenny R Johnson’s The Card Game'}
@@ -23,8 +29,19 @@ const alt = ja
     scroll-margin-top: 5rem;
     break-inside: avoid;
   }
-  .endpiece img { display: block; width: 100%; margin-bottom: .35rem; }
+  .tabletop { position: relative; margin-bottom: .35rem; }
+  .tabletop img { display: block; width: 100%; margin-bottom: 0; }
+  /* Data sits at the same point in the square, even when the question wraps. */
+  .voice {
+    position: absolute; left: 6%; top: -1.15rem; width: 6%; height: calc(23% + 1.15rem);
+    overflow: visible; pointer-events: none;
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .voice { clip-path: inset(0); transition: clip-path .56s ease-out; }
+    :global(#the-invitation[data-encoded]) ~ .endpiece .voice { clip-path: inset(100% 0 0); }
+  }
   :global(.dark) .endpiece img { filter: invert(1) hue-rotate(180deg); }
+  .endpiece figcaption { text-wrap: balance; }
   .endpiece figcaption a { color: inherit; text-decoration-thickness: 1px; text-decoration-color: var(--post-separator); }
   .endpiece figcaption a:hover { color: var(--post-link-hover); }
 </style>

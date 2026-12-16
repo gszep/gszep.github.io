@@ -11,7 +11,7 @@
 :root { --mn-ink: #2747a8; --mn-rule: rgba(39, 71, 168, 0.22); --mn-strip: 2.75rem; }
 .dark { --mn-ink: #a9c0ff; --mn-rule: rgba(169, 192, 255, 0.25); }
 
-.post-content > :is(p, h2, ol, ul), .reasoning-way > :is(p, h3) { position: relative; }
+.post-content > :is(p, h2, ol, ul) { position: relative; }
 
 /* ---------- marks over the text ---------- */
 .mn-mark { position: relative; }
@@ -47,6 +47,7 @@
 .mn-s4, .mn-s5 { --mn-sym: 0.4em; }
 .mn-sym.mn-dots path { stroke-width: 2.6px; }
 .mn-sym.mn-smile { --mn-sym: .85em; vertical-align: -.1em; }
+[data-mn="at-table"] .mn-hand { text-wrap: balance; }
 .mn-sym.mn-smile path { stroke-width: 1.15px; }
 .mn-scrawl { display: block; max-width: 100%; height: auto; overflow: visible; }
 .mn-scrawl path { stroke-width: 1.15px; }
@@ -85,9 +86,9 @@
 
 /* ---------- phones and tablets: a slim ruled margin on the right ---------- */
 @media (max-width: 1179.98px) {
-  .post-content > :is(p, h2, ol, ul), .reasoning-way > :is(p, h3) { padding-right: var(--mn-strip); }
+  .post-content > :is(p, h2, ol, ul) { padding-right: var(--mn-strip); }
   /* A faint pencil rule marks the margin wherever there is running text. */
-  .post-content > :is(p, h2, ol, ul)::after, .reasoning-way > :is(p, h3)::after {
+  .post-content > :is(p, h2, ol, ul)::after {
     content: ''; position: absolute; top: -1.3rem; bottom: -1.3rem; right: calc(var(--mn-strip) - 0.45rem); width: 1px; background: var(--mn-rule); pointer-events: none;
   }
   .mn-note { display: none; }
@@ -144,15 +145,16 @@
   :lang(ja) .mn-note.mn-ph-side.mn-s4 .mn-hand { font-size: 13px; }
   :lang(ja) .mn-note.mn-ph-side.mn-s5 .mn-hand { font-size: 12px; letter-spacing: -0.8px; transform: none; }
   .mn-note.mn-ph-side[data-mn$="-story"] .mn-hand { font: 500 19px/1 'MN Hand', cursive; }
+  .mn-note.mn-ph-side[data-mn="b-story"] { top: max(0px, 100% - 11rem); }
   .mn-note.mn-scripted .mn-script { height: 23px; width: auto; }
+  /* Let the first inscription finish before the arrow for the next pair of paths. */
+  .mn-note.mn-ph-side[data-mn="n-fork"] { top: max(0px, 100% - 6rem); }
   .mn-note.mn-ph-side .mn-scrawl { width: var(--mn-len) !important; }
   .mn-note.mn-ph-side .mn-tail { display: none; }
   /* Their copy under the paragraph is not needed, except for the trailing glyphs and numbers of the last note. */
   .mn-below.mn-ph-side:not(.mn-has-tail), .mn-cue.mn-ph-side { display: none; }
   .mn-below.mn-ph-side.mn-has-tail { margin-top: 0.7rem; margin-right: 0; }
   .mn-below.mn-ph-side.mn-has-tail .mn-pointer, .mn-below.mn-ph-side.mn-has-tail .mn-scrawl { display: none; }
-  /* Give the last line of shorthand its own length of margin before the first fork. */
-  .mn-note.mn-ph-side[data-mn="e19"] { top: 0; }
 }
 
 /* ---------- drawn in as it scrolls into view ---------- */

@@ -1,0 +1,82 @@
+---
+import { inscription } from './inside-script';
+import { langOf } from './marginalia';
+
+interface Props { parts: [string, string, string, string, string] }
+const { parts } = Astro.props;
+const space = langOf(Astro.url.pathname) === 'ja' ? '' : ' ';
+const hand = ['offer', 'guest', 'play', 'deal', 'address'] as const;
+---
+<p id="the-invitation">
+  {parts.map((part, i) => (
+    <Fragment>{i ? space : ''}<span class="phrase"><span class="words">{part}</span><span
+      class="ink" aria-hidden="true" set:html={inscription(hand[i])}
+    /></span></Fragment>
+  ))}
+</p>
+
+<style>
+  #the-invitation { scroll-margin-top: 32vh; text-wrap: balance; }
+  .phrase { display: inline-block; position: relative; white-space: nowrap; }
+  .ink {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--mn-ink); opacity: 0; pointer-events: none; user-select: none;
+  }
+  .ink :global(.mn-script) { width: 100%; max-height: 1.6em; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-encoded] .words { opacity: 0; }
+    [data-encoded] .ink { opacity: 1; }
+  }
+  @media print, (prefers-reduced-motion: reduce) {
+    .words { opacity: 1 !important; }
+    .ink { display: none; }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const line = document.getElementById('the-invitation');
+    if (!line || !line.animate || !window.IntersectionObserver ||
+        !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+    // The printed words always hold their place, even while the ink is visible.
+    function flicker(levels, duration, delay, stagger) {
+      line.querySelectorAll('.phrase').forEach((part, i) => {
+        const timing = {
+          duration, delay: delay + stagger * i, easing: 'ease-in-out',
+          fill: levels[0] === 0 ? 'backwards' : 'none',
+        };
+        part.querySelector('.words').animate({ opacity: levels }, timing);
+        part.querySelector('.ink').animate({ opacity: levels.map(n => 1 - n) }, timing);
+      });
+    }
+
+    const entry = new IntersectionObserver(([item]) => {
+      if (item.intersectionRatio < 0.8 && item.boundingClientRect.top > 0) return;
+      entry.disconnect();
+      line.removeAttribute('data-encoded');
+      if (!item.isIntersecting) return;
+
+      const start = performance.now();
+      // The first reading comes into focus a few words at a time.
+      flicker([0, 0, 0, 0.68, 0.18, 1], 790, 0, 95);
+      const art = document.querySelector('#the-card-game img');
+      function atTable() {
+        const top = line.getBoundingClientRect().top;
+        const picture = art?.getBoundingClientRect();
+        // On short screens the line can leave before the whole drawing fits.
+        if (top > innerHeight * 0.36 && picture && picture.bottom - picture.height * 0.2 > innerHeight) return;
+        removeEventListener('scroll', atTable);
+        removeEventListener('resize', atTable);
+        // Leave enough time to read it even if one swipe brought both into view.
+        const pause = Math.max(0, start + 1940 - performance.now());
+        flicker([1, 0.3, 0.58, 0, 0, 0, 0, 0.36, 1], 770, pause, 28);
+      }
+      addEventListener('scroll', atTable, { passive: true });
+      addEventListener('resize', atTable);
+      atTable();
+    }, { threshold: 0.8 });
+    line.setAttribute('data-encoded', '');
+    entry.observe(line);
+  })();
+</script>

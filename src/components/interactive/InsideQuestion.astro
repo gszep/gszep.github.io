@@ -1,0 +1,28 @@
+---
+import MessageStrip, { type Drift } from './MessageStrip.astro';
+
+interface Props { id: string; kind: Drift; title: string }
+const { id, kind, title } = Astro.props;
+---
+<h2 id={id} class="inside-question scroll-mt-24">
+  <MessageStrip kind={kind} />
+  <span>{title}</span>
+</h2>
+
+<style>
+  /* The post title is the first of the six questions. */
+  :global(.post:has(.inside-question) > header h1) { text-wrap: balance; }
+  :global(.post:has(.inside-question) > header h1:lang(ja)) { font-size: clamp(2rem, 10vw, 2.25rem); }
+  .inside-question {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    line-height: 1.28;
+    text-wrap: balance;
+    break-after: avoid;
+  }
+  .inside-question :global(.strip) { flex: none; width: min(18vw, 6.75rem); }
+  @media (max-width: 600px) {
+    :global(.post-content) h2.inside-question { gap: 0.55rem; font-size: clamp(1.2rem, 5.6vw, 1.32rem); }
+  }
+</style>

@@ -13,7 +13,7 @@ const pines = [
   [120, 157, 1.13, 4], [143, 151, .55, -5],
 ];
 ---
-<figure class="ro fork l-body" id="word-or-numbers">
+<figure class="fork l-body" id="word-or-numbers">
   <svg role="img" aria-label={description} viewBox="0 0 396 193" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
     <g class="woods">
       <path d="M5 55q14-5 35-4m20 6q12-6 21 0m8 3q6-7 16-8m18 2q16-6 30-2M6 111l15-3m2 12 17-3m73 1 19-4 10-1m-14 43 21-4M7 156q18-4 37 0"/>
@@ -52,12 +52,14 @@ const pines = [
 <style>
   :global(.post-content) figure.fork { max-width: 37rem; padding: 0; margin-block: 1.75rem; scroll-margin-top: 6rem; }
   .fork svg { display: block; width: 100%; }
-  .woods { color: var(--ro-grey); }
+  .fork { --pencil: #615e59; }
+  :global(.dark) .fork { --pencil: #c3bfb8; }
+  .woods { color: var(--pencil); }
   .pen, .reply, .numbers { color: var(--mn-ink); }
   text { font: 500 21px 'MN Hand', cursive; text-anchor: middle; stroke: none; fill: currentColor; }
   .reply { font-size: 28px; }
   .numbers { font-size: 20px; }
-  .aside { font-size: 16px; color: var(--ro-grey); }
+  .aside { font-size: 16px; color: var(--pencil); }
   :lang(ja) :is(.label, .reply, .aside) { font-family: 'MN Hand JA', sans-serif; font-size: 16px; }
   :lang(ja) .reply { font-size: 23px; }
   :lang(ja) .aside { font-size: 13px; }
