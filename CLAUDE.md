@@ -4,12 +4,14 @@ Personal blog / lab notebook. Astro 5 static site with MDX, deployed to GitHub P
 
 ## Deployment
 
-All work happens on `staging`. Never push directly to `main`.
+Per Grisha on 16 December 2026, staging is no longer used. Changes go to `main` through a pull request. Never push directly to `main`, and do not push to `staging`.
 
-1. Switch to `staging` branch
+1. Create a branch from the latest `origin/main`
 2. Make changes, run `npm run build` to verify
-3. Commit and push to `staging` (deploys to staging.gszep.com)
-4. Only merge to `main` with explicit user approval (deploys to gszep.com)
+3. Commit, push the branch and open a pull request into `main`
+4. Check that the pull request contains only the intended changes, then merge it (deploys to gszep.com)
+
+This replaces the older `staging` instructions elsewhere in this file, including the last line of Constraints. The `sync-staging` workflow, staging.gszep.com and its password gate still exist but are not part of the process.
 
 ## Tech Stack
 
