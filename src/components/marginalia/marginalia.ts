@@ -1,7 +1,7 @@
 // Hand-annotation layer: pen marks over the printed text and notes in the margins.
 // The notes for a post live in a JSON file; the components in this folder draw them.
 // Everything is drawn when the site is built, so the page reads the same with JavaScript off.
-import data from './secret-language-notes.json';
+import data from './inside-language-notes.json';
 
 export type Lang = 'en' | 'ja';
 export interface NoteText { anchor: string; note: string | null; plain: string }
