@@ -1,4 +1,4 @@
-import { makeNacre } from './nacre.mjs?material=shore';
+import { makeNacre } from './nacre.mjs?material=whole-shore';
 import { oceanScore } from './solo-ocean-host.mjs?score=nacre';
 
 const clamp = x => Math.max(0, Math.min(1, x));
@@ -18,7 +18,6 @@ function read(root) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const anchor = root.querySelector('#nonhuman-partnership');
   const prose = root.querySelector('.symbiosis-prose');
-  const gap = root.querySelector('.erosion-study');
   const finale = document.querySelector('.ocean-finale');
   const ocean = oceanScore(schedule);
   const sea=document.querySelector('#ocean-understory');
@@ -59,6 +58,11 @@ function read(root) {
     // Fade the first brush marks in as the heading rises, rather than
     // switching on a new background in a single pixel at the top.
     const handoff=stillLife ? Number(past) : ease(1-(exit-margin)/(.29*h));
+    // On phones the paper behind the sculpture also masks departing lines.
+    // Keep those lines behind the reading edge when the paper dissolves.
+    prose.style.clipPath=mobile && !stillLife && handoff>0
+      ? `inset(${Math.max(0,Math.min(margin,exit)-prose.getBoundingClientRect().top)}px 0 0)`
+      : '';
     plate.hidden=past;
     plate.style.opacity=String(1-handoff);
     if (handoff>0) {
@@ -68,35 +72,20 @@ function read(root) {
     else ocean.hide();
     if (past) return;
 
-    const reading=prose.getBoundingClientRect();
-    const {top,height}=gap.getBoundingClientRect();
-    // No intercepted wheel/touch events, synthetic scroll or inertial lag.
-    // Open the view *only* between the last line leaving and the next entering.
-    const windowLength=height-innerHeight+margin;
-    const through=clamp((margin-top)/Math.max(1,windowLength));
-    const macro=stillLife ? 0 : ease(through/.36)*ease((1-through)/.36);
-    const gapCenter=top+.5*height-(h+margin)*.5;
-    const arc=gapCenter>=0
-      ? .5*clamp(scrollY/Math.max(1,gapCenter+scrollY))
-      : .5+.5*clamp(-gapCenter/Math.max(1,exit-gapCenter));
-    const t=stillLife ? (!mobile && reading.top<h*.78 ? .37 : 0) : arc;
-    const amount=stillLife ? 0 : ease((arc-.67)/.29);
-    const deck=stillLife ? Number(t===0) : 1-ease(scrollY/(.65*h));
+    // One reversible turn over the actual reading distance. The last part
+    // of the turn opens out into a shoreline before the ocean takes over.
+    const t=stillLife ? 0 : clamp(scrollY/Math.max(1,scrollY+exit-margin));
+    const amount=ease((t-.67)/.29);
+    const deck=stillLife ? 1 : 1-ease(scrollY/(.65*h));
     const reserve=mobile ? 46*deck : 0;
-    const artW=mobile?w:w*(.54+.46*macro);
-    const artH=mobile?h*(.42+.11*deck+.58*macro)-reserve:h;
+    const artW=mobile?w:w*.54;
+    const artH=mobile?margin+(.11*h-46)*deck:h;
 
     plate.style.top=`${reserve}px`;
-    plate.style.width=`${renderer && macro>0 ? w : artW}px`;
-    plate.style.height=`${renderer && macro>0 ? h : artH}px`;
-    plate.dataset.detail=macro.toFixed(3);
+    plate.style.width=`${artW}px`;
+    plate.style.height=`${artH}px`;
     plate.dataset.turn=t.toFixed(3);
     if (!renderer || stillLife) {
-      const print=macro>.6?'shore-detail':amount>.35?'shore-unfold':'shore-torus';
-      if (paper.dataset.print!==print) {
-        paper.dataset.print=print;
-        paper.src=new URL(`./${print}.webp`,import.meta.url).href;
-      }
       paper.hidden=false;
       cv.hidden=true;
       return;
@@ -113,15 +102,15 @@ function read(root) {
     }
     const scale=Math.min(devicePixelRatio,2,Math.sqrt(1_700_000/(w*h)));
     const width=Math.round(w*scale),heightPx=Math.round(h*scale);
-    const scrolling=!!settle && !stillLife && macro<1 && scrollY>0;
-    const key=[width,heightPx,t,macro,artW,artH,amount,scrolling,tick].join('/');
+    const scrolling=!!settle && scrollY>0;
+    const key=[width,heightPx,t,artW,artH,scrolling,tick].join('/');
     if (key===last) return;
     if (cv.width!==width || cv.height!==heightPx) {
       cv.width=width;
       cv.height=heightPx;
       cv.style.width=`${w}px`;
     }
-    renderer.draw(t,amount,macro,Math.round(artW*scale),Math.round(artH*scale),scrolling);
+    renderer.draw(t,amount,Math.round(artW*scale),Math.round(artH*scale),scrolling);
     last=key;
     cv.hidden=false;
     paper.hidden=true;
