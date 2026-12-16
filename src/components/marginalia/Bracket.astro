@@ -1,0 +1,14 @@
+---
+// A hand-drawn brace down the side of a block (a list, say), with its note.
+import { langOf, sideNote, endNotes, braceSvg } from './marginalia';
+import './marginalia.css';
+interface Props { id: string }
+const { id } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+---
+<div class="mn-block" data-mn-block={id}>
+  <span class="mn-brace-wrap" aria-hidden="true" data-mn={id} set:html={braceSvg()} />
+  <Fragment set:html={sideNote(id, lang)} />
+  <slot />
+  <Fragment set:html={endNotes([id], lang)} />
+</div>

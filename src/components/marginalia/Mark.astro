@@ -1,0 +1,11 @@
+---
+// A pen mark over a phrase, with its note in the margin. Use `extra` for a second mark that belongs to the same note.
+import { langOf, markHtml, sideNote } from "./marginalia";
+import "./marginalia.css";
+interface Props { id: string; extra?: boolean; n?: number }
+const { id, extra = false, n = 0 } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const inner = await Astro.slots.render("default");
+const html = (extra ? "" : sideNote(id, lang)) + markHtml(id, inner, n);
+---
+<Fragment set:html={html} />

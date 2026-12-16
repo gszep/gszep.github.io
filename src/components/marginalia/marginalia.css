@@ -1,0 +1,180 @@
+/* Hand-annotation layer: pen marks over the text and notes in the margins.
+   This stylesheet is only loaded by pages that use the marginalia components. */
+
+/* Handwriting, self-hosted and cut down to the characters the notes use. All four are under the SIL Open Font License;
+   see public/fonts/marginalia/README.md. */
+@font-face { font-family: 'MN Hand'; src: url('/fonts/marginalia/caveat-notes.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'MN Quick'; src: url('/fonts/marginalia/reeniebeanie-notes.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'MN Hand JA'; src: url('/fonts/marginalia/zenkurenaido-notes.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'MN Quick JA'; src: url('/fonts/marginalia/yomogi-notes.woff2') format('woff2'); font-display: swap; }
+
+:root { --mn-ink: #2747a8; --mn-rule: rgba(39, 71, 168, 0.22); --mn-strip: 2.75rem; }
+.dark { --mn-ink: #a9c0ff; --mn-rule: rgba(169, 192, 255, 0.25); }
+
+.post-content > p, .post-content > h2, .post-content > ol, .post-content > ul, .mn-block { position: relative; }
+
+/* ---------- marks over the text ---------- */
+.mn-mark { position: relative; }
+.mn-circle { white-space: nowrap; }
+.mn-ring { position: absolute; left: -0.34em; top: -0.1em; width: calc(100% + 0.66em); height: calc(100% + 0.26em); overflow: visible; pointer-events: none; }
+.mn-ring path, .mn-brace path, .mn-pointer path, .mn-sym path, .mn-scrawl path {
+  fill: none; stroke: var(--mn-ink); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round;
+}
+.mn-underline, .mn-double {
+  background-repeat: no-repeat; background-position: 0 100%; background-size: 100% 0.42em; padding-bottom: 0.14em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 0.8s ease-out;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5 C 18 2, 34 7, 52 4 S 84 3, 99 5' fill='none' stroke='%232747a8' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+.mn-double {
+  background-size: 100% 0.6em; padding-bottom: 0.24em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M1 4 C 20 1, 36 6, 54 3 S 86 2, 99 4 M3 9 C 22 11, 40 7, 60 9 S 88 10, 97 8' fill='none' stroke='%232747a8' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+.dark .mn-underline { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5 C 18 2, 34 7, 52 4 S 84 3, 99 5' fill='none' stroke='%23a9c0ff' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+.dark .mn-double { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M1 4 C 20 1, 36 6, 54 3 S 86 2, 99 4 M3 9 C 22 11, 40 7, 60 9 S 88 10, 97 8' fill='none' stroke='%23a9c0ff' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+
+/* ---------- the notes ---------- */
+.mn-note, .mn-below, .mn-cue, .mn-brace-wrap {
+  pointer-events: none; -webkit-user-select: none; user-select: none; color: var(--mn-ink);
+  font-style: normal; font-weight: 400; letter-spacing: normal; text-transform: none; white-space: normal;
+}
+.mn-note, .mn-below { line-height: 1.1; }
+.mn-hand { transition: opacity 0.5s ease-out, clip-path 0.9s ease-out; }
+.mn-hand { display: block; font-family: 'MN Hand', 'Bradley Hand', 'Segoe Print', cursive; font-weight: 500; }
+:lang(ja) .mn-hand { font-family: 'MN Hand JA', 'Hiragino Maru Gothic ProN', cursive; font-weight: 400; line-height: 1.3; }
+.mn-s4 .mn-hand, .mn-s5 .mn-hand, .mn-digits { font-family: 'MN Quick', 'Bradley Hand', cursive; font-weight: 400; }
+:lang(ja) .mn-s4 .mn-hand, :lang(ja) .mn-s5 .mn-hand { font-family: 'MN Quick JA', 'Hiragino Maru Gothic ProN', cursive; }
+.mn-sym { display: inline-block; height: var(--mn-sym, 0.56em); width: calc(var(--w) * var(--mn-sym, 0.56em)); vertical-align: 0; overflow: visible; margin: 0 0.08em; }
+.mn-s4, .mn-s5 { --mn-sym: 0.4em; }
+.mn-sym.mn-dots path { stroke-width: 2.6px; }
+.mn-scrawl { display: block; max-width: 100%; height: auto; overflow: visible; }
+.mn-scrawl path { stroke-width: 1.15px; }
+.mn-tail { display: block; }
+.mn-glyphs { margin-top: 2px; }
+.mn-digits { display: block; font-size: 13px; letter-spacing: -0.5px; transform: skewX(-14deg) rotate(-2deg); opacity: 0.85; white-space: nowrap; }
+.mn-pointer { position: absolute; width: 30px; height: 17px; overflow: visible; }
+.mn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The hand gets smaller and quicker down the page. */
+.mn-s0 .mn-hand { font-size: 21px; }
+.mn-s1 .mn-hand { font-size: 24px; }
+.mn-s2 .mn-hand { font-size: 22px; }
+.mn-s3 .mn-hand { font-size: 20px; letter-spacing: -0.2px; }
+.mn-s4 .mn-hand { font-size: 28px; }
+.mn-s5 .mn-hand { font-size: 24px; letter-spacing: -0.4px; transform: skewX(-9deg); }
+:lang(ja) .mn-s0 .mn-hand { font-size: 15px; }
+:lang(ja) .mn-s1 .mn-hand { font-size: 17px; }
+:lang(ja) .mn-s2 .mn-hand { font-size: 16px; }
+:lang(ja) .mn-s3 .mn-hand { font-size: 15px; letter-spacing: -0.3px; }
+:lang(ja) .mn-s4 .mn-hand { font-size: 15.5px; letter-spacing: -0.6px; }
+:lang(ja) .mn-s5 .mn-hand { font-size: 14px; letter-spacing: -1.1px; transform: skewX(-9deg); }
+
+/* ---------- wide screens: notes in the side margins ---------- */
+@media (min-width: 1180px) {
+  .mn-note { position: absolute; left: calc(100% + 38px); width: 205px; margin-top: calc(-0.15em + var(--mn-dy, 0em)); text-align: left; transform: rotate(var(--mn-rot)); transform-origin: 0 50%; }
+  .mn-note.mn-left { left: auto; right: calc(100% + 38px); text-align: right; transform-origin: 100% 50%; }
+  h2 > .mn-note { margin-top: 0.25em; }
+  .mn-block > .mn-note { margin-top: 0; }
+  .mn-note .mn-pointer { left: -36px; top: 0.15em; }
+  .mn-note.mn-left .mn-pointer { left: auto; right: -36px; }
+  .mn-below, .mn-cue { display: none; }
+  .mn-brace-wrap { position: absolute; left: calc(100% + 6px); top: 0; bottom: 0; width: 13px; }
+  .mn-brace { width: 100%; height: 100%; overflow: visible; }
+  .mn-block > .mn-note { top: 22%; }
+  .mn-block > .mn-note .mn-pointer { display: none; }
+}
+
+/* ---------- phones and tablets: a slim ruled margin on the right ---------- */
+@media (max-width: 1179.98px) {
+  .post-content > p, .post-content > h2, .post-content > ol, .post-content > ul, .mn-block { padding-right: var(--mn-strip); }
+  /* A faint pencil rule marks the margin wherever there is running text. */
+  .post-content > p::after, .post-content > h2::after, .post-content > ol::after, .post-content > ul::after, .mn-block::after {
+    content: ''; position: absolute; top: -1.3rem; bottom: -1.3rem; right: calc(var(--mn-strip) - 0.45rem); width: 1px; background: var(--mn-rule); pointer-events: none;
+  }
+  .mn-note { display: none; }
+  .mn-note .mn-pointer { display: none; }
+
+  /* One plain note sits in the other margin, up the left edge. */
+  .mn-note.mn-ph-left {
+    display: block; position: absolute; left: -0.93rem; width: max-content; white-space: nowrap; margin-top: 0.2em;
+    transform-origin: 0 0; transform: rotate(-90deg) translateX(-100%);
+  }
+  .mn-ph-left .mn-hand { font-size: 12.5px; line-height: 1; }
+  :lang(ja) .mn-note.mn-ph-left { writing-mode: vertical-rl; -webkit-writing-mode: vertical-rl; transform: none; left: -0.95rem; }
+  :lang(ja) .mn-ph-left .mn-hand { font-size: 10.5px; line-height: 1; }
+
+  /* Notes squeezed in under their paragraph, slanting out into the margin. */
+  .mn-below {
+    display: block; position: relative; width: fit-content; max-width: min(calc(100% + var(--mn-strip) - 2.3rem), 21rem);
+    margin: 0.7rem calc(0.25rem - var(--mn-strip)) 0.35rem auto;
+    transform: rotate(calc(var(--mn-rot) * 0.6)); transform-origin: 100% 50%;
+  }
+  .mn-below .mn-pointer { left: -1.9rem; top: -0.5rem; width: 26px; }
+  .mn-below.mn-s1 .mn-hand { font-size: 22px; }
+  .mn-below.mn-s2 .mn-hand { font-size: 21px; }
+  .mn-below.mn-s3 .mn-hand { font-size: 19.5px; }
+  .mn-below.mn-s4 .mn-hand { font-size: 25px; }
+  .mn-below.mn-s5 .mn-hand { font-size: 22px; }
+  :lang(ja) .mn-below.mn-s1 .mn-hand { font-size: 16px; }
+  :lang(ja) .mn-below.mn-s2 .mn-hand { font-size: 15.5px; }
+  :lang(ja) .mn-below.mn-s3 .mn-hand { font-size: 14.5px; }
+  :lang(ja) .mn-below.mn-s4 .mn-hand { font-size: 14px; }
+  :lang(ja) .mn-below.mn-s5 .mn-hand { font-size: 12.5px; }
+  .mn-cue { position: absolute; right: 0.3rem; width: 24px; height: 17px; margin-top: 0.35em; }
+  .mn-cue .mn-pointer { position: static; width: 24px; }
+  h2 > .mn-cue { display: none; }
+
+  .mn-brace-wrap { position: absolute; right: calc(var(--mn-strip) - 0.45rem - 13px); top: 0; bottom: 0; width: 10px; }
+  .mn-brace { width: 100%; height: 100%; overflow: visible; }
+  .mn-block > .mn-cue { display: none; }
+  .mn-block > .mn-below { margin-right: 0.6rem; max-width: min(calc(100% - 2.6rem), 21rem); }
+}
+
+/* ---------- phones: short, late notes run down the margin itself ---------- */
+@media (max-width: 699.98px) {
+  .mn-note.mn-ph-side {
+    display: block; position: absolute; right: 0.05rem; width: max-content; white-space: nowrap; margin-top: 0.1em;
+    transform-origin: 100% 0; transform: rotate(calc(90deg + var(--mn-rot) * 0.3)) translateX(100%);
+  }
+  .mn-ph-side .mn-hand { line-height: 1; }
+  .mn-note.mn-ph-side.mn-s3 .mn-hand { font-size: 17px; }
+  .mn-note.mn-ph-side.mn-s4 .mn-hand { font-size: 23px; }
+  .mn-note.mn-ph-side.mn-s5 .mn-hand { font-size: 20px; }
+  .mn-block > .mn-note.mn-ph-side { top: 2%; right: 0; }
+  .mn-block > .mn-note.mn-ph-side .mn-hand { font-size: 19px; }
+  :lang(ja) .mn-note.mn-ph-side:not(.mn-is-scrawl) {
+    width: auto; white-space: normal; max-height: var(--mn-len); writing-mode: vertical-rl; -webkit-writing-mode: vertical-rl;
+    transform: rotate(calc(var(--mn-rot) * 0.3)); transform-origin: 100% 0;
+  }
+  :lang(ja) .mn-note.mn-ph-side .mn-hand { line-height: 1.12; }
+  :lang(ja) .mn-note.mn-ph-side.mn-s3 .mn-hand { font-size: 13.5px; }
+  :lang(ja) .mn-note.mn-ph-side.mn-s4 .mn-hand { font-size: 13px; }
+  :lang(ja) .mn-note.mn-ph-side.mn-s5 .mn-hand { font-size: 12px; letter-spacing: -0.8px; transform: none; }
+  :lang(ja) .mn-block > .mn-note.mn-ph-side .mn-hand { font-size: 11.5px; }
+  .mn-note.mn-ph-side .mn-scrawl { width: var(--mn-len) !important; }
+  .mn-note.mn-ph-side .mn-tail { display: none; }
+  /* Their copy under the paragraph is not needed, except for the trailing glyphs and numbers of the last note. */
+  .mn-below.mn-ph-side:not(.mn-has-tail), .mn-cue.mn-ph-side { display: none; }
+  .mn-below.mn-ph-side.mn-has-tail { margin-top: 0.3rem; }
+  .mn-below.mn-ph-side.mn-has-tail .mn-pointer, .mn-below.mn-ph-side.mn-has-tail .mn-scrawl:not(.mn-glyphs) { display: none; }
+}
+
+/* ---------- drawn in as it scrolls into view ---------- */
+.mn-js [data-mn]:not(.mn-in) .mn-draw { opacity: 0; }
+.mn-js .mn-underline:not(.mn-in), .mn-js .mn-double:not(.mn-in) { background-size: 0% 0.42em; }
+.mn-js [data-mn]:not(.mn-in) > .mn-hand { opacity: 0; clip-path: inset(-20% 100% -20% -20%); }
+.mn-js [data-mn].mn-in > .mn-hand { opacity: 1; clip-path: inset(-20% -20% -20% -20%); }
+@media (prefers-reduced-motion: reduce) {
+  .mn-underline, .mn-double, .mn-hand { transition: none; }
+}
+@media print {
+  .mn-key { display: none; }
+}
+
+/* ---------- the key at the end ---------- */
+.mn-key { margin-top: 2.5rem; font-size: 0.9rem; line-height: 1.55; color: var(--post-caption, #737373); }
+.mn-key summary { cursor: pointer; color: var(--post-link, #2563eb); }
+.mn-key p { margin: 0.75rem 0; }
+.mn-key ol { padding-left: 1.4rem; margin: 0; }
+.mn-key li { margin-bottom: 0.7rem; }
+.mn-key li > span { display: block; }
+.mn-key-plain { color: var(--post-text, #353535); }
