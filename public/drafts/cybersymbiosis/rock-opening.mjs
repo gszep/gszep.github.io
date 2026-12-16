@@ -1,6 +1,6 @@
 import { makeNacre } from './nacre.mjs?material=whole-shore';
 import { oceanScore } from './solo-ocean-host.mjs?score=nacre';
-import { koala } from './koala-drift.mjs';
+import { koala } from './koala-drift.mjs?grain=2';
 
 const clamp = x => Math.max(0, Math.min(1, x));
 const root = document.querySelector('[data-symbiosis-reading]');

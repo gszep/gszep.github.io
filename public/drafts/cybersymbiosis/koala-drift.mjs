@@ -231,7 +231,7 @@ export function koala(wrapper,sea,reduced,schedule) {
   const button=wrapper.querySelector('button'), poster=new Image();
   const previous=wrapper.parentElement.previousElementSibling.lastElementChild;
   const next=wrapper.nextElementSibling, ending=document.querySelector('#ocean-ending');
-  let renderer, failed=false, active=false, scene, pose, last=0;
+  let renderer, failed=false, active=false, posterReady=false, scene, pose, last=0;
   let callback=0, fresh=true, uploaded=-1, userPaused=false, blocked=false;
   const auto=()=>!reduced.matches && !navigator.connection?.saveData;
   video.controls=false;
@@ -282,7 +282,11 @@ export function koala(wrapper,sea,reduced,schedule) {
   video.addEventListener('pause',()=>{controls();stopWatching();decoded()});
   video.addEventListener('loadeddata',decoded);
   video.addEventListener('seeked',decoded);
-  poster.onload=()=>{if (video.readyState<2) decoded()};
+  // JPEG dimensions are available before the pixels can be uploaded.
+  poster.onload=()=>{
+    posterReady=true;
+    if (video.readyState<2) decoded();
+  };
   poster.onerror=()=>{if (video.readyState<2) fallback()};
   controls();
 
@@ -302,7 +306,7 @@ export function koala(wrapper,sea,reduced,schedule) {
     const poll=usingFilm && !video.paused && !video.requestVideoFrameCallback;
     if (poll && Math.abs(video.currentTime-uploaded)>=1/30) fresh=true;
     try {
-      if (fresh && (usingFilm || (uploaded<0 && poster.naturalWidth))) {
+      if (fresh && (usingFilm || (uploaded<0 && posterReady))) {
         renderer.expose(source);
         uploaded=usingFilm?video.currentTime:-1;
         fresh=false;
