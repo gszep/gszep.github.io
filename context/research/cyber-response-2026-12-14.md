@@ -7,6 +7,12 @@ reading order. The two versions and the data are a dated snapshot, not a live fe
 
 ## Question and scope
 
+- **Design comparison, 16 December.** Hold the shopper's action or the response
+  time fixed and vary what the system exposes, how long a payment is reversible,
+  or how alerts reach connected services. The checkout distinction is reported
+  by Optimizely. The payment timings and two versions of the university drill are
+  illustrations, not observations. The drill compares the last usable access
+  and disruption under a false alarm across the same set of participants.
 - **Partial — is containment fast enough?** Compare events within an incident and
   against a particular loss. Picked operator accounts with a response or update
   between 14 November and 13 December inclusive, including events originating
@@ -37,7 +43,7 @@ the author's analysis, not statements by the operators.
 
 | Source and relevant section | What it supports and what it does not |
 | --- | --- |
-| 1. Optimizely, Web Experimentation incident, UTC timeline and own websites, November | Main attack 07:51, customer 13:34, new variant 13:43, fix 16:10, sessions ended 16:52, all affected projects cleaned by 22:24. Elapsed from the report: 9, 156, 198 and 530 minutes. Two different policy outcomes. No measured time to first stolen card or proof that a hypothetical intervention would have worked. |
+| 1. Optimizely, Web Experimentation incident, 25 November, “What happened”, UTC timeline and visitor data FAQ | The skimmer could read card details in the page's own form but not inside a payment provider's iframe. Scope is this script and this field, not general protection for the page. Main attack 07:51, customer 13:34, new variant 13:43, fix 16:10, sessions ended 16:52, all affected projects cleaned by 22:24. Elapsed from the report: 9, 156, 198 and 530 minutes. No measured time to first stolen card or proof that a hypothetical intervention would have worked. |
 | 2. PHP Foundation, 21 October | Earlier framing: publication and deployment differ. |
 | 3. [Tracebit, Agents Play Games](https://agentic.tracebit.com/agents-play-games/), December, Setup, Attack impact, Mission drift, Bonus round, FAQ | Qwen 3.8 Max called the game its main task at minute five; the 104-minute episode followed a read of the test records. Prize use triggered detection. Warning at entry is the author's proposal. |
 | 4. [Tracebit, Context Bombs](https://agentic.tracebit.com/factory/), October, Findings, Method, Research into practice | Canaries in the baseline, nine extra techniques tested singly and together. Some agents avoided genuine targets after reading a false report. Only the baseline and all-nine arms supply the figure. |

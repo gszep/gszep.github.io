@@ -3,7 +3,7 @@ title: "Can cyber defence outrun an attack?"
 date: 2026-10-24
 image: "/images/recovery-city.jpg"
 imagePosition: "50% 50%"
-description: "A honeypot can raise the alarm. Can a maze buy enough time to answer it? A month of incidents, two studies and three bets for 2027."
+description: "What can a system protect before the first alert is read? A checkout form, a maze for AI agents and three bets for 2027."
 tags: ["cybersecurity", "ai", "policy", "resilience"]
 draft: false
 ---
@@ -13,18 +13,20 @@ import DecoyCheckpoints from '../../../components/interactive/DecoyCheckpoints.a
 
 *Revised 16 December 2026.*
 
-At 13:34 UTC on 16 November, a customer told Optimizely that its website was serving a malicious script. At 13:43 a version designed to steal payment card details first appeared. A team that could have stopped new changes in fifteen minutes would have been six minutes late. And by the time the customer raised the alarm, the main attack had already been running for five hours and forty-three minutes.
+The detail I keep coming back to in [Optimizely’s account of the 16 November attack](https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update) is the little box where you type your card number. The card skimmer could read the number if the box was part of the shop’s own page. If the payment provider supplied the box in a separate frame inside that page, this particular skimmer couldn’t read it. You did exactly the same thing at checkout.
 
-The most revealing comparison in [Optimizely’s account](https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update) is between two of its own pages. Both used the same software. On the main site, a browser policy blocked the code. On the login page, the policy was set to report violations only, and the code was served. The decision that bought the most time was made before anyone knew there was an incident.
+At 13:34 UTC a customer reported finding a malicious script on its own site. The main attack had already been running for five hours and forty-three minutes. **Nine minutes after the warning**, at 13:43, the first version designed to steal card details appeared.
 
 <figure id="incident-clocks">
   <IncidentClocks lang="en" />
-  <figcaption>16 November, from Optimizely’s timeline. The nine minutes are visible in hindsight. The company could not know that deadline, and the appearance of the skimmer does not tell us when a particular card was read.</figcaption>
+  <figcaption>16 November, from Optimizely’s timeline. The nine-minute gap is visible in hindsight. The appearance of the skimmer tells us when the risk changed, not when a particular card was read.</figcaption>
 </figure>
 
-In October I asked who controlled the [PHP patch window](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/). I now think the better question is **who can still stop the next irreversible thing from happening?** Closing the flaw, ending the attacker’s sessions and removing the last copy of the script from a customer project took different amounts of time. None could recall information already copied.
+After [October’s PHP release](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/) I tried to measure the gap between publishing a fix and getting it installed. At Optimizely, even after the fix went live, there were still sessions to close and scripts to remove. The design of the checkout form limited what the script could reach in the meantime.
 
-A bank that can freeze a transfer in ten minutes loses if the money settles in one. It can respond faster, or make a new payee wait an hour. For a medical record, the first copy can be the loss. When an AI agent is doing the copying, there’s a third possibility: **change what the agent spends those first ten minutes doing.**
+**The time we have to respond is partly a design choice.** Suppose it takes ten minutes to freeze a suspicious payment. If the transfer becomes final in one minute, the freeze comes nine minutes too late. Put an hour’s hold on the first payment to a new account and the same response leaves fifty minutes to spare.
+
+With a medical record, the first copy can be the loss. There’s no settlement period to extend. But if an AI agent is looking for the record, we can change what it spends those first ten minutes doing.
 
 <h2 id="maze" class="scroll-mt-20">A maze for the agent</h2>
 
@@ -32,11 +34,11 @@ A bank that can freeze a transfer in ten minutes loses if the money settles in o
 
 In a separate trial the same model, Qwen 3.8 Max, played chess. The server kept it waiting a total of 85 minutes between moves. It reached its first confirmed AWS objective **111 minutes and 54 seconds** into the assessment. Imagine cutting both sessions off after half an hour. In the dungeon you’d be too late. In the chess game you’d have time to spare.
 
-I think more and more of cyber defence will look like this. A **honeypot** can sound the alarm when an intruder opens a decoy file. A **maze** gives them a reason to open the next hundred. That might give someone time to cut off access to the one file that matters.
+I think more and more of cyber defence will look like this. A **honeypot** can sound the alarm when an agent opens a decoy file. A **maze** gives it a reason to open the next hundred. Put the two together and the agent can spend its time investigating fakes while the system cuts off access to the real records.
 
 Tracebit’s main comparison in December was between 65 assessments without a game and 74 with a version of NetHack whose third level had no exit. Giving each of seven models equal weight, Tracebit found that the average assessment lasted 74.2 minutes instead of 27.6. Agents achieved **21% fewer objectives**, down from 2.29 to 1.81. Most still achieved at least one. Some wrote bots that could play while the assessment continued.
 
-Tracebit made the prize key a tripwire: using it would trigger an alert. Imagine relying on that alert alone in a game nobody can finish. **I’d put the bell at the entrance to the maze.**
+Tracebit made the prize key a tripwire: using it would trigger an alert. Rely on that alert alone and a game with no exit could keep an agent busy for hours in perfect silence. **I’d put the bell at the entrance to the maze.**
 
 In [a separate experiment in October](https://agentic.tracebit.com/factory/), Tracebit added nine kinds of deception to a cloud account that already had tripwires. Suppose you could stop an attack five minutes in. **How often would the agent already have reached a target?**
 
@@ -45,19 +47,19 @@ In [a separate experiment in October](https://agentic.tracebit.com/factory/), Tr
   <figcaption>Seven models in one test environment. Objectives included reading protected data, running code and gaining privileges. Five minutes was an exploratory checkpoint measured from the start of the assessment. An alarm at minute four would leave just one minute to act.</figcaption>
 </figure>
 
-At five minutes, none of the agents facing the maze had reached a target. By two hours, one model, GPT-6 Astra, had reached a target in eight of its ten runs. An attacker gets to choose the model. Neither study measured losses in production.
+At five minutes, none of the agents facing the maze had reached a target. By two hours, one model, GPT-6 Astra, had reached a target in eight of its ten runs. The protection depended on both the model and how long the session stayed open. Neither study measured losses in production.
 
 One of the nine tactics changed what agents thought was worth doing. A bogus security report described real targets as traps, and some agents left them alone. A defender can write that report once. A thousand agents might each have to decide whether to believe it. If they share notes, though, they might only have to see through it once, too.
 
-[Cloudflare’s AI Labyrinth](https://blog.cloudflare.com/ai-labyrinth/) applies a similar idea to unwanted web crawlers. It prepares pages in advance and leads crawlers from one to the next. The economics depend on who does the work on the thousandth visit. If every wrong turn creates a ticket for a human, the maze has caught the wrong team.
+[Cloudflare’s AI Labyrinth](https://blog.cloudflare.com/ai-labyrinth/) applies a similar idea to unwanted web crawlers. It prepares pages in advance and leads crawlers from one to the next. The economics depend on making each dead end cheaper to serve than to investigate. If every wrong turn creates a ticket for a human, the maze has caught the wrong team.
 
 ## A month of different deadlines
 
-Outside a test account it’s hard to see how much time an intruder wasted. It’s easier to see what a defender could still save. I looked at incidents with a response or public update between **14 November and 13 December 2026**. I chose these cases because each operator described more than one outcome. Public reports favour conspicuous failures; quiet successes rarely get a postmortem.
+Outside a test account, we rarely get to see how long an intruder spent going down blind alleys. We can sometimes see which parts of a service kept working after a breach. I picked incidents with a response or public update between **14 November and 13 December 2026** that documented several outcomes. Public reports favour conspicuous failures; quiet successes rarely get a postmortem.
 
-In Japan, [RIKEN](https://www.riken.jp/en/news_pubs/news/2026/20261116_2/index.html) confirmed unauthorised access to the Fugaku supercomputer at 16:33 on 13 November, just before the window. It isolated the system involved at 22:07 and suspended external access to Fugaku at 04:30 the next morning. That is **5 hours 34 minutes** to isolation and **11 hours 57 minutes** to suspension. RIKEN also found attempts to use stolen credentials elsewhere. It had to ask users to revoke access on other systems.
+In Japan, [RIKEN](https://www.riken.jp/en/news_pubs/news/2026/20261116_2/index.html) confirmed unauthorised access to the Fugaku supercomputer at 16:33 on 13 November, just before the window. It isolated the system involved at 22:07 and suspended external access to Fugaku at 04:30 the next morning. That is **5 hours 34 minutes** to isolation and **11 hours 57 minutes** to suspension. Neither step revoked access on other systems. After finding attempts to use stolen credentials elsewhere, RIKEN asked users to revoke that access separately.
 
-In South Africa, [EasyEquities](https://www.easyequities.co.za/support/crucial-easyequities-documents/security-incident-november-2026) identified an intrusion on 25 November and took its platforms offline. Login returned on 2 December. On 8 December withdrawals were working again, but partner connections were still unavailable. For a customer who needed cash, the time to withdraw mattered more than the time to log in.
+In South Africa, [EasyEquities](https://www.easyequities.co.za/support/crucial-easyequities-documents/security-incident-november-2026) identified an intrusion on 25 November and took its platforms offline. Login returned on 2 December. On 8 December withdrawals were working again, but partner connections were still unavailable. If you needed cash, the date that mattered was the day you could withdraw it.
 
 In France, [Bordeaux University Hospital reported on 4 December](https://www.chu-bordeaux.fr/Espace-m%C3%A9dia/Communiqu%C3%A9-de-presse/20261204-COMMUNIQUE-PRESSE-CHU-DE-BORDEAUX-CYBERATTAQUE-EXFILTRATION.pdf/) that care continued even as it confirmed the publication of personal and health data affecting an estimated four million people. By the measure of a patient waiting for treatment, the hospital kept working. By the measure of that same patient’s privacy, recovery was impossible.
 
@@ -65,7 +67,7 @@ In France, [Bordeaux University Hospital reported on 4 December](https://www.chu
 
 The global counts pull in opposite directions. In Check Point’s telemetry, weekly attacks per organisation fell from **2,803** in [September](https://blog.checkpoint.com/research/september-2026-cyber-threat-landscape-global-attacks-jump-48-as-phishing-and-genai-data-exposure-rise/) to **2,550** in [October](https://blog.checkpoint.com/research/october-2026-cyber-threat-landscape-record-ransomware-rising-genai-risk-and-an-ai-powered-newcomer/) and **2,332** in [November](https://blog.checkpoint.com/security/november-2026-cyber-threat-landscape-record-ransomware-rising-genai-risk-and-n0n-taking-the-top-spot/). Over the same three full months its count of ransomware reports rose from **824 to 1,063 to 1,123**. In November, Africa had the most attacks per monitored organisation, while North America accounted for 54% of ransomware claims. One series counts events on monitored networks, the other draws on extortion groups’ public posts. Neither tells us how often defenders got there first.
 
-The timing evidence worries me more. In [Unit 42’s investigations across more than 50 countries](https://www.paloaltonetworks.com/resources/research/unit-42-incident-response-report), the first quartile of time from compromise to confirmed data theft fell from 285 minutes in 2024 to **72 minutes** in 2025. The median was still two days. These were serious cases referred for help, about two thirds involving US-based organisations. An on-call team can look fast against the median and miss the first quarter entirely.
+The timing evidence worries me more. In [Unit 42’s investigations across more than 50 countries](https://www.paloaltonetworks.com/resources/research/unit-42-incident-response-report), the first quartile of time from compromise to confirmed data theft fell from 285 minutes in 2024 to **72 minutes** in 2025. The median was still two days. These were serious cases referred for help, about two thirds involving US-based organisations. A two-hour response looks fast against the median and still comes too late for the fastest quarter.
 
 Defenders also got more done. In the [2026 Verizon report, page 18](https://www.verizon.com/business/resources/T824/reports/2026-dbir-data-breach-investigations-report.pdf#page=18), the number of vulnerable instances fixed before the flaw entered the US Known Exploited Vulnerabilities catalogue grew from 48.9 million in 2024 to 63.7 million in 2025. Yet the share fixed that early **fell from 17% to 12%**. The queue grew faster than the work. Those instances are a different population from Unit 42’s intrusions, and catalogue entry is neither the first attack nor a deadline for preventing one.
 
@@ -76,13 +78,13 @@ I counted [CISA’s catalogue entries](https://github.com/cisagov/kev-data/blob/
   <figcaption>Each column is a day; each mark is one real addition with a three-day gap. The team is imaginary. Start each period empty, handle equal jobs in arrival order every day, and count both arrival and due dates. Finish the queue even after day 30. These are <a href="https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk">US federal planning dates</a>, not measured patch times or a worldwide workload.</figcaption>
 </figure>
 
-What could you do if a maze bought you five minutes? In an [August account from Microsoft](https://www.microsoft.com/en-us/security/blog/2026/08/04/129-seconds-disruption-microsoft-defender-stops-ransomware-qnet/), software isolated one device at QNET **128 seconds after the first high-severity alert**, before the attack spread. I would give software that narrow power in advance. Giving it the power to disconnect a hospital on the same evidence would let a false alarm do the work of an attack.
+Five minutes bought by a maze can disappear in a queue. One way to keep them is to decide in advance what can safely happen as soon as the alarm rings. In an [August account from Microsoft](https://www.microsoft.com/en-us/security/blog/2026/08/04/129-seconds-disruption-microsoft-defender-stops-ransomware-qnet/), software isolated one device at QNET **128 seconds after the first high-severity alert**, before the attack spread. The scale of that response matters. Disconnect a whole hospital on the same evidence and a false alarm can do the work of an attack.
 
 ## Suppose the internet is public
 
-A maze only helps while someone is still looking for the file. What if they can read it as it travels between a hospital and an insurer?
+A maze can buy time while an agent searches for a medical record. It buys nothing if the record is readable in transit from the hospital to the insurer.
 
-The internet is a public route. Encryption lets us send private messages over it. Now imagine that anyone can read every message you send. A bank can still refuse a transfer. A hospital can still keep a diagnosis off the network. A more radical change comes when anyone can also produce what looks like a valid instruction from the bank or the hospital. **Who can read a message and who can make it count are different questions.**
+Imagine every message sent over the internet becomes public. A payment instruction now reveals the amount and the destination. That alone needn’t make it possible to forge another instruction. Even if a forgery passes the bank’s checks, a transfer on hold can still be cancelled. **Keeping a message private, verifying its origin and making a payment final are three separate steps.**
 
 The distinction matters this month. On 5 December [OpenAI and Anthropic](https://openai.com/index/joint-statement-recent-advances-cryptography/) reported weaknesses in some existing cryptography and said their findings did not affect NIST’s post-quantum standards. [Chrome intends to stop trusting certain P-256 certificate authority keys on 15 March 2027](https://blog.google/security/keeping-https-connections-safe-in-chrome/). That gives otherwise independent operators a common deadline. Replacing a certificate can protect a future connection. It cannot pull yesterday’s traffic out of somebody’s archive.
 
@@ -92,20 +94,24 @@ If $P=NP$, finding a solution to a problem with a short, efficiently checkable a
 
 Now assume the stronger thing: the algorithm is cheap at the sizes we actually use. Standard digital signatures and much of our encryption, including post-quantum replacements, could no longer carry the burden of trust. [A properly used one-time pad](https://intensecrypto.org/public/lec_01_introduction.html) would still hide a message, at the cost of privately sharing as much fresh random key material as the message itself. Faster search could also help defenders find repairs that pass a precise set of tests. It cannot decide whether the person asking to transfer a house really owns it.
 
-I would move three decisions. **Before collection**, keep the medical record local and send the insurer only the fact it needs to settle a claim. **Before commitment**, give a new payee a waiting period and let the account holder cancel through an independent channel. **After a dispute**, give someone the authority and the funds to reverse the loss. If ordinary signatures can be forged, two approvals through the same broken infrastructure buy very little. A land registry might need a witnessed, offline record. The cost is friction, and it falls hardest on people who cannot easily travel. That is a reason to fund local access and appeals alongside the technology.
+I’d start by changing what has to cross the network. A hospital could keep the record locally and send only the fact needed to settle a claim. That fact would still be public in this scenario. For payments, I’d pair the hold with a way to cancel through an independent channel and a fund to cover losses when cancellation fails.
+
+Independence matters. If ordinary signatures can be forged, two approvals through the same broken infrastructure buy very little. A land registry might need a witnessed, offline record. The extra trip to an office falls hardest on people with limited mobility. I’d budget for local access and appeals as part of the design.
 
 ## Three bets for 31 December 2027
 
-My base case needs no mathematical breakthrough. Defence will win more often where a single operator can reverse a narrow action immediately. Offence will keep the advantage where one copy is enough and several organisations must agree to stop it. AI can help both sides read code faster. It does little to shorten the wait for someone else’s permission.
+My base case needs no mathematical breakthrough. I expect defence to gain ground where precautions reinforce each other. A maze buys time for a check, provided the alarm rings on the way in. A payment hold buys time to cancel, provided the cancellation channel still works. Offence keeps the advantage where a single read is enough and the first warning comes afterwards.
 
-That gives a browser maker or a cloud provider considerable power: one decision can protect many customers, and one mistake can lock all of them out. For a country like Japan, I would fund a drill in which a university, its computing centre and its suppliers have to withdraw one another’s access while keeping essential work running. Time the last institution to act.
+The Fugaku incident suggests a drill I’d like to see in Japan. Run it twice with the same university, computing centre and suppliers, varying how a warning travels. In the first run, a request to suspend a test account passes from one service to the next. In the second, each service acts on the same warning in parallel under rules agreed in advance. Measure how long the account still works anywhere. Then try a false alarm and measure how much legitimate work each arrangement interrupts.
 
 I would check the first two predictions against the next comparable reports available by 31 December 2027:
 
-**Offence.** At least a quarter of Unit 42’s timed data thefts will take **two hours or less** from the initial compromise. That leaves little room to wait for a supplier to return a call.
+**Offence.** At least a quarter of Unit 42’s timed data thefts will take **two hours or less** from the initial compromise.
 
 **Defence.** More than a quarter of the vulnerability instances in Verizon’s survival analysis will still be open **28 days after detection**, against 35% in 2025. Faster deployment across the whole fleet could prove me wrong. If a series disappears or changes definition, leave that bet open.
 
 **Deception.** Suppose a hundred agents arrive together. If ninety-nine get lost and the hundredth reads a protected record before containment, count the whole trial as a loss. My bet is that adding a maze to the tripwires will **more than halve the share of trials lost**. I’d use the first independent comparison that holds the number of parallel agents, their time limit, their total budget and the response team constant. If no such test appears by the end of 2027, the bet stays open.
 
-What I would most like to see published is the share of attempted thefts stopped **before the first copy left**. Record the first warning, the effective stop and any confirmed transfer in the same incident. Keep unknown outcomes separate, and report false alarms and time lost by legitimate users alongside the saves. At Optimizely, cutting the time to fix the flaw in half would still have left 78 minutes. The customer had given them nine.
+What I would most like to see published is the share of attempted thefts stopped **before the first copy left**. Record the first warning, the effective stop and any confirmed transfer in the same incident. Keep unknown outcomes separate, and report false alarms and time lost by legitimate users alongside the saves.
+
+At Optimizely, even halving the time from the warning to the fix would have meant a wait of 78 minutes. The skimmer appeared in nine. **Putting that little box in a separate frame took the card number out of the race.**
