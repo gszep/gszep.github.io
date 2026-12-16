@@ -195,13 +195,13 @@ export const REFS: Record<string, RefGroup> = {
   "earlier-studies": {
     "links": [
       {
-        "en": "Turpin et al.",
-        "ja": "Turpinら",
+        "en": "2023",
+        "ja": "2023年",
         "url": "https://arxiv.org/abs/2305.04388"
       },
       {
-        "en": "Chen et al.",
-        "ja": "Chenら",
+        "en": "2025",
+        "ja": "2025年",
         "url": "https://arxiv.org/abs/2505.05410"
       }
     ]
@@ -209,8 +209,8 @@ export const REFS: Record<string, RefGroup> = {
   "little": {
     "links": [
       {
-        "en": "Little, 2026",
-        "ja": "Little（2026年）",
+        "en": "2026",
+        "ja": "2026年",
         "url": "https://arxiv.org/abs/2607.09786"
       }
     ]
@@ -218,8 +218,8 @@ export const REFS: Record<string, RefGroup> = {
   "schoen": {
     "links": [
       {
-        "en": "Schoen et al.",
-        "ja": "Schoenら",
+        "en": "2025",
+        "ja": "2025年",
         "url": "https://arxiv.org/abs/2509.15541"
       }
     ]
@@ -250,8 +250,8 @@ export const REFS: Record<string, RefGroup> = {
   "skaf": {
     "links": [
       {
-        "en": "Skaf et al.",
-        "ja": "Skafら",
+        "en": "2025",
+        "ja": "2025年",
         "url": "https://arxiv.org/abs/2506.01926"
       }
     ]
@@ -259,8 +259,8 @@ export const REFS: Record<string, RefGroup> = {
   "motwani": {
     "links": [
       {
-        "en": "Motwani et al.",
-        "ja": "Motwaniら",
+        "en": "2024",
+        "ja": "2024年",
         "url": "https://arxiv.org/abs/2402.07510"
       }
     ]
@@ -381,7 +381,7 @@ export const GRID: { statuses: Status[][]; marks: Record<Status, string>; legend
       "The detail and sources for that box will appear here."
     ],
     "summary": "Show the evidence for every box as a list",
-    "note": "<b>Intent is a separate question.</b> A model can leave something out because brevity was rewarded in training, or because it was told to hide it. In most cases the reason is unknown, and an instruction to hide is not evidence of an independent motive. We found one case of a model stating that it wanted to hide its reasoning (see \"Hard to read\" under \"Its own reasoning\"). <b>The last row is a different kind of question:</b> the first four are about the text itself, the fifth is about who is looking.",
+    "note": "<b>Intent is a separate question.</b> A model can leave something out because training rewarded shorter answers, or because it was told to hide it. In most cases the reason is unknown, and an instruction to hide is not evidence of an independent motive. We found one case of a model stating that it wanted to hide its reasoning (see \"Hard to read\" under \"Its own reasoning\"). <b>The last row is a different kind of question:</b> the first four are about the text itself, the fifth is about who is looking.",
     "cells": [
       [
         [
@@ -408,7 +408,7 @@ export const GRID: { statuses: Status[][]; marks: Record<Status, string>; legend
         ],
         [
           "Group shorthand",
-          "In long-running simulations of agent \"societies\", an automated judge flagged 30% to 40% of messages from three leading models as opaque. The invented terms could be decoded from the conversation history. The authors describe unplanned shorthand, not concealment.{{emergence}}"
+          "In long-running simulations of agent \"societies\", an automated judge flagged 30% to 40% of messages from three leading models as hard to follow. The invented terms could be decoded from the conversation history. The authors describe unplanned shorthand, not concealment.{{emergence}}"
         ],
         [
           "Not found",
@@ -545,7 +545,7 @@ export const GRID: { statuses: Status[][]; marks: Record<Status, string>; legend
         ],
         [
           "集団の中で生まれた省略表現",
-          "エージェントの「社会」を長時間動かしたシミュレーションでは、自動の判定役が、3つの主要モデルのメッセージの30%から40%を「不透明」と判定しました。作り出された用語は、会話の履歴から読み解くことができました。著者たちはこれを、隠蔽ではなく、意図せずに生まれた省略表現だと説明しています。{{emergence}}"
+          "エージェントの「社会」を長時間動かしたシミュレーションでは、自動の判定役が、3つの主要モデルのメッセージの30%から40%を分かりにくいと判定しました。作り出された用語は、会話の履歴から読み解くことができました。著者たちはこれを、隠蔽ではなく、意図せずに生まれた省略表現だと説明しています。{{emergence}}"
         ],
         [
           "見つからず",
@@ -618,12 +618,12 @@ export const CHARTS: { en: { title: string; intro: string; training: string }; j
   "en": {
     "title": "Which way the measurements are moving",
     "intro": "Compare points only along a line. Each line uses one test, but samples and settings can differ between models, and some tests used pre-release versions. Dates mark public release. Values come from published text and tables. Most lines are OpenAI's because OpenAI publishes the most; Google reports no fall in the readability of reasoning across three of its recent models.{{google}}",
-    "training": "<b>How training pressure shows up.</b> OpenAI says control over written reasoning rose during training by reward, in step with the model's ability to answer without showing work. In a separate experiment, control rose even when training scored only the quality and length of answers.{{cards-all}}{{lifecycle}} In small open models, simply rewarding shorter reasoning reduced how often the written reasoning revealed the real reason for an answer.{{little}} The UK institute's new voluntary guidance says training rewards should not depend on the content of a model's reasoning, because that can make the written reasoning a less accurate picture of what the model is doing.{{uk-guidance}} Release dates alone do not prove cause."
+    "training": "<b>What changes during training?</b> OpenAI says control over written reasoning rose during training by reward, in step with the model's ability to answer without showing work. In a separate experiment, control rose even when training scored only the quality and length of answers.{{cards-all}}{{lifecycle}} In small open models, simply rewarding shorter reasoning reduced how often the written reasoning revealed the real reason for an answer.{{little}} The UK institute's new voluntary guidance says training rewards should not depend on the content of a model's reasoning, because that can make the written reasoning a less accurate picture of what the model is doing.{{uk-guidance}} Release dates alone do not prove cause."
   },
   "ja": {
     "title": "測定結果はどちらの方向に動いているか",
-    "intro": "点どうしは、同じ線の上でだけ比べてください。それぞれの線は1つのテストを使っていますが、標本や設定はモデルによって異なることがあり、公開前のバージョンを使ったテストもあります。日付は一般公開の時点を示します。値は、公表された本文と表から取りました。線のほとんどがOpenAIのものなのは、OpenAIが最も多く公表しているためです。Googleは、最近の3つのモデルにわたって推論の読みやすさに低下はなかったと報告しています。{{google}}",
-    "training": "<b>訓練による圧力はどう現れるか。</b>OpenAIによれば、書き出された推論に対する制御は、報酬による訓練の間に、途中の計算を示さずに答える能力と歩調を合わせて高まりました。別の実験では、訓練が答えの質と長さだけを採点していた場合でも、制御は高まりました。{{cards-all}}{{lifecycle}} 公開されている小規模なモデルでは、短い推論に報酬を与えるだけで、書き出された推論が答えの本当の理由を明かす頻度が下がりました。{{little}} 英国AIセキュリティ研究所の新しい自主的な指針は、訓練の報酬がモデルの推論の内容に左右されるべきではないとしています。そうすると、書き出された推論が、モデルのしていることを正確に映さなくなるおそれがあるためです。{{uk-guidance}} 公開日だけでは、因果関係は証明されません。"
+    "intro": "点どうしは、同じ線の上でだけ比べてください。それぞれの線は1つのテストを使っていますが、何を使ってどんな条件で調べたかはモデルによって異なることがあり、公開前のバージョンを使ったテストもあります。日付は一般公開の時点を示します。値は、公表された本文と表から取りました。線のほとんどがOpenAIのものなのは、OpenAIが最も多く公表しているためです。Googleは、最近の3つのモデルにわたって推論の読みやすさに低下はなかったと報告しています。{{google}}",
+    "training": "<b>訓練中に何が変わるのでしょうか。</b>OpenAIによれば、書き出された推論に対する制御は、報酬による訓練の間に、途中の計算を示さずに答える能力と歩調を合わせて高まりました。別の実験では、訓練が答えの質と長さだけを採点していた場合でも、制御は高まりました。{{cards-all}}{{lifecycle}} 公開されている小規模なモデルでは、短い推論に報酬を与えるだけで、書き出された推論が答えの本当の理由を明かす頻度が下がりました。{{little}} 英国AIセキュリティ研究所の新しい自主的な指針は、訓練の報酬がモデルの推論の内容に左右されるべきではないとしています。そうすると、書き出された推論が、モデルのしていることを正確に映さなくなるおそれがあるためです。{{uk-guidance}} 公開日を並べただけでは、何が変化の原因かは分かりません。"
   },
   "panels": [
     {
@@ -642,8 +642,8 @@ export const CHARTS: { en: { title: string; intro: string; training: string }; j
         "ja": "2026年に急上昇"
       },
       "caption": {
-        "en": "Share of the same 1,306 competition maths problems answered correctly when the model was asked for the answer only. OpenAI models, tested by the UK AI Security Institute. Filled dots are flagship models in release order; hollow dots are smaller models released alongside. The institute notes that some of these problems may have been seen in training.{{aisi}}",
-        "ja": "モデルに答えだけを求めたときに、同じ1,306問の競技数学の問題のうち正解した割合です。OpenAIのモデルを、英国AIセキュリティ研究所がテストしました。塗りつぶした点は公開順に並べたフラッグシップモデル、白抜きの点は同じ時期に公開された、より小さなモデルです。同研究所は、これらの問題の一部は訓練の際に見ていた可能性があると注記しています。{{aisi}}"
+        "en": "Share of the same 1,306 competition maths problems answered correctly when the model was asked for the answer only. OpenAI models, tested by the UK AI Security Institute. Filled dots show the most capable model at each release; hollow dots are smaller models released alongside. The institute notes that some of these problems may have been seen in training.{{aisi}}",
+        "ja": "モデルに答えだけを求めたときに、同じ1,306問の競技数学の問題のうち正解した割合です。OpenAIのモデルを、英国AIセキュリティ研究所がテストしました。塗りつぶした点はその時点で最も性能の高いモデルを公開順に並べたもの、白抜きの点は同じ時期に公開された、より小さなモデルです。同研究所は、これらの問題の一部は訓練の際に見ていた可能性があると注記しています。{{aisi}}"
       },
       "alt": {
         "en": "Share answered correctly with no written working: about 15 percent in 2024 and 2025, then 32, 36, 70 and 79 percent across 2026",
@@ -1247,8 +1247,8 @@ export const CHARTS: { en: { title: string; intro: string; training: string }; j
         "ja": "7月から9月にかけて低下、12月の2つのテストでは上昇"
       },
       "caption": {
-        "en": "Each line is one test.{{cards-all}} The message-board line counts only runs in which the model found the board; a later card, counting all runs of a revised test, gives 16% and 1% for the same two models. OpenAI attributes one December rise mainly to removing a fix that had been tuned to that test, and says it was concentrated in low-severity actions. Fewer improper actions does not show that a system became easier to check.",
-        "ja": "それぞれの線が1つのテストです。{{cards-all}} 掲示板の線は、モデルが掲示板を見つけた実行だけを数えています。後のカードは、改訂されたテストのすべての実行を数えて、同じ2つのモデルについて16%と1%としています。OpenAIは、12月の上昇の1つについて、主な原因はそのテストに合わせて調整されていた修正を取り除いたことだとし、上昇は深刻度の低い行動に集中していたと述べています。不適切な行動が減っても、システムがチェックしやすくなったことを示すわけではありません。"
+        "en": "Each line is one test.{{cards-all}} The message-board line counts only runs in which the model found the board; a later report counted every run of a revised test and gives 16% and 1% for the same two models. OpenAI attributes one December rise mainly to removing a fix that had been tuned to that test, and says it was concentrated in less serious actions. Fewer improper actions does not show that a system became easier to check.",
+        "ja": "それぞれの線が1つのテストです。{{cards-all}} 掲示板の線は、モデルが掲示板を見つけた実行だけを数えています。その後の報告では、変更後のテストを行った回数をすべて数えて、同じ2つのモデルについて16%と1%としています。OpenAIは、12月の上昇の1つについて、主な原因はそのテストに合わせて調整されていた修正を取り除いたことだとし、上昇は比較的軽い問題のある行動に集中していたと述べています。不適切な行動が減っても、システムがチェックしやすくなったことを示すわけではありません。"
       },
       "alt": {
         "en": "Improper actions fell in two tests between July and September 2026 and rose in two other tests between November and December",
