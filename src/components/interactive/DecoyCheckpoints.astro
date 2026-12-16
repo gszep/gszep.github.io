@@ -1,0 +1,66 @@
+---
+interface Props { lang: 'en' | 'ja' }
+const ja = Astro.props.lang === 'ja';
+// Tracebit, October 2026: cumulative counts of runs reaching any objective.
+const rows = [
+  { label: ja ? '検知のみ' : 'Tripwires alone', total: 71, reached: [41, 70] },
+  { label: ja ? 'おとりを併用' : 'With layered decoys', total: 70, reached: [0, 13] },
+];
+---
+<table>
+  <caption>{ja ? '一つでも目標を達成した試行の割合' : 'Runs reaching at least one objective'}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{ja ? '防御策' : 'Defence'}</th>
+      <th scope="col">{ja ? '5分以内' : 'By 5 minutes'}</th>
+      <th scope="col">{ja ? '2時間以内' : 'By 2 hours'}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map(({ label, total, reached }) => (
+      <tr>
+        <th scope="row">{label}</th>
+        {reached.map(count => (
+          <td>
+            <strong>{count}</strong> / {total}
+            <div aria-hidden="true"><i style={{ width: `${100 * count / total}%` }}></i></div>
+          </td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  table {
+    --reached: #b24120;
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 auto 1rem;
+    table-layout: fixed;
+    text-align: start;
+    font: 0.95rem/1.4 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.dark) table { --reached: #ffa580; }
+  caption {
+    border-top: 1px solid var(--post-separator);
+    padding: 1rem 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--post-heading);
+    text-align: start;
+  }
+  tr { border-bottom: 1px solid var(--post-separator); }
+  th { text-align: start; font-weight: 500; }
+  thead th { color: var(--post-caption); padding-bottom: 0.5rem; }
+  tbody th, td { padding-block: 0.85rem; }
+  th + th, td { padding-left: clamp(0.5rem, 3vw, 1.8rem); }
+  td strong { font-size: 1.25rem; }
+  div { background: var(--post-separator); height: 6px; margin-top: 0.4rem; }
+  i { display: block; height: 100%; background: var(--reached); }
+  @media (max-width: 480px) {
+    table { font-size: 0.83rem; }
+    caption { font-size: 1rem; }
+  }
+</style>

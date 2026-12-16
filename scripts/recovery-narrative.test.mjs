@@ -55,7 +55,9 @@ test('idle slots expire, work can finish on its due date or past the window, old
 
 test('both editions preserve reported times separately from the simulated queue', () => {
   for (const lang of ['en', 'ja']) {
-    const [clocks, queue] = body(lang).match(/<figure\b[^>]*>[\s\S]*?<\/figure>/g);
+    const figures = body(lang).match(/<figure\b[^>]*>[\s\S]*?<\/figure>/g);
+    const clocks = figures.find(f => f.includes('id="incident-clocks"'));
+    const queue = figures.find(f => f.includes('id="response-queue"'));
     const times = Array.from(clocks.matchAll(/datetime="2026-11-16T(\d\d:\d\d)Z"/g), m => m[1]);
     assert.deepEqual(times, ['13:34', '13:43', '16:10', '16:52', '22:24']);
     assert(clocks.includes(lang === 'en' ? '8h 50m' : '8時間50分'));
