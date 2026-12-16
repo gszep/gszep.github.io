@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { windows, replay } from '../src/components/interactive/response-queue.ts';
+import { proofWindows } from '../src/components/interactive/cyber-lifetime.ts';
 
 const article = lang => readFileSync(new URL(`../src/content/blog/${lang}/measured-responses-to-cybersecurity-warnings.mdx`, import.meta.url), 'utf8');
 const en = article('en'), ja = article('ja');
@@ -21,7 +22,9 @@ test('the two editions keep only the current narrative and matching primary link
   assert.deepEqual(sources, urls(body('ja')));
   assert(sources.includes('https://manifold.markets/IsaacKing/does-p-np'));
   assert(sources.includes('https://manifold.markets/Jack1/how-will-p-vs-np-be-resolved-before'));
-  assert(sources.some(url => url.includes('cisagov/kev-data/blob/1f882a9b12d36d6d3d0d29e6b0a02ddba7b501cb/')));
+  assert(sources.includes('https://epoch.ai/benchmarks/frontiermath-erdos#solved-problems'));
+  assert(sources.includes('https://agentic.tracebit.com/factory/'));
+  assert(sources.includes('https://www2.ninjal.ac.jp/cojads/content/cojads_datamanual.pdf#page=2'));
 });
 
 test('generated cover is optimized and used by both listing cards and sharing metadata', () => {
@@ -53,16 +56,26 @@ test('idle slots expire, work can finish on its due date or past the window, old
   assert.deepEqual(replay([2, 3, 8], 3), [0, 0, 0]);
 });
 
-test('both editions preserve reported times separately from the simulated queue', () => {
+test('the 15 December snapshot counts repeat solutions but only the earliest report for each conjecture', () => {
+  assert.deepEqual(proofWindows.map(w => [w.end, w.solutions, w.firsts]), [
+    ['2026-09-22', 6, 5], ['2026-10-20', 19, 12],
+    ['2026-11-17', 12, 1], ['2026-12-15', 37, 6],
+  ]);
+});
+
+test('each edition labels the two different security clocks and the two four-week counts in its charts', () => {
   for (const lang of ['en', 'ja']) {
-    const figures = body(lang).match(/<figure\b[^>]*>[\s\S]*?<\/figure>/g);
-    const clocks = figures.find(f => f.includes('id="incident-clocks"'));
-    const queue = figures.find(f => f.includes('id="response-queue"'));
-    const times = Array.from(clocks.matchAll(/datetime="2026-11-16T(\d\d:\d\d)Z"/g), m => m[1]);
-    assert.deepEqual(times, ['13:34', '13:43', '16:10', '16:52', '22:24']);
-    assert(clocks.includes(lang === 'en' ? '8h 50m' : '8時間50分'));
-    assert(queue.includes(lang === 'en' ? '1 of 36 late' : '36件中1件超過'));
-    assert(queue.includes(lang === 'en' ? 'imaginary' : '架空'));
-    assert.equal((queue.match(/class="day"/g) || []).length, 120);
+    const html = body(lang);
+    assert.doesNotMatch(html, /\*\*|<strong>[^<]*<strong>/);
+    const charts = [...html.matchAll(/<svg\b[^>]*aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)];
+    assert.deepEqual(charts.map(([, label]) => [...label.matchAll(/: (\d+)/g)].map(m => +m[1])), [
+      [98, 84, 62, 48, 29], [21, 16, 10, 11, 14], [6, 19, 12, 37], [5, 12, 1, 6],
+    ]);
+    assert.match(charts[0][1], lang === 'en' ? /Mean minutes/ : /平均時間（分）/);
+    assert.match(charts[1][1], lang === 'en' ? /Median days/ : /中央値（日）/);
+    for (const [, label, svg] of charts) {
+      const visible = Array.from(svg.matchAll(/<text\b[^>]*class="value"[^>]*>(\d+)<\/text>/g), m => +m[1]);
+      assert.deepEqual(visible, Array.from(label.matchAll(/: (\d+)/g), m => +m[1]));
+    }
   }
 });

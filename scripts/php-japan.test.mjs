@@ -82,9 +82,9 @@ test('public data and bilingual prose expose matching sources without private re
 });
 }
 
-if (phase !== 'source') for (const lang of ['en','ja']) test(`${lang}: built article excludes legacy charts and keeps visible sources`, () => {
+if (phase !== 'source') for (const lang of ['en','ja']) test(`${lang}: built article stands alone without the old PHP story or charts`, () => {
   const html=readFileSync(new URL(`../dist/${lang}/blog/measured-responses-to-cybersecurity-warnings/index.html`,import.meta.url),'utf8');
   assert.doesNotMatch(html, /<\/?(?:details|summary)\b|data-japan-detail|id="response-timeline"|id="japan-timeline"|id="japan-containment"|data-heatmap-row=|data-outcome=/);
-  assert.ok(html.includes('https://thephp.foundation/blog/2026/10/21/'));
+  assert.doesNotMatch(html,/thephp\.foundation|id="(?:incident-clocks|response-queue|decoy-checkpoints)"/);
   assert.doesNotMatch(html,/research_notes|Disclosure aligned article completion|\/Users\/|docs\.google\.com|multi-incident-draft/);
 });
