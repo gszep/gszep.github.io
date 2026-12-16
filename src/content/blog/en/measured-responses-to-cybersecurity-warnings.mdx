@@ -1,20 +1,102 @@
 ---
-title: "Who controls the patch window?"
+title: "Should everything online expire?"
 date: 2026-10-24
-image: "/images/recovery-city.jpg"
+image: "/images/private-information-half-life.jpg"
 imagePosition: "50% 50%"
-description: "AI is widening the search for software flaws. The October PHP release shows where the power to fix one still sits."
-tags: ["cybersecurity", "ai", "policy", "resilience"]
+description: "A village wants to keep a recording for a century. A class needs it for one lesson. How long can we promise to keep it private as AI gets faster?"
+tags: ["cybersecurity", "ai", "mathematics", "resilience"]
 draft: false
 ---
-import PatchWindow from '../../../components/interactive/PatchWindow.astro';
+import LifetimeTrends from '../../../components/interactive/LifetimeTrends.astro';
 
-When PHP released its October 2026 security update, several research teams had independently traced failures to the same flaw. The first clue was already two years old. A core developer had spotted it while following up on a German-funded audit; the maintainers had considered several repairs and kept running into the same choice: which change could they make without breaking software that depended on PHP? What finally changed their priority was evidence of the flaw’s impact. What made a fix possible was funding enough people who knew the code to work on it full time. That is the distinction in the [PHP Foundation’s account](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/): finding another way a system can fail and having the authority to change it are different capabilities.
+*Revised 16 December 2026.*
 
-<PatchWindow lang="en" />
+Imagine a woman recording the old name for a bend in the river. She says it slowly, then at the speed you'd hear it in conversation. She laughs and tells the story of how the family who lived there got their nickname.
 
-Faster discovery matters because the offensive gains appear to be concentrated in flaws that are already public. In [Google Threat Intelligence Group’s dataset](https://cloud.google.com/blog/topics/threat-intelligence/vulnerability-discovery-and-exploitation-trends-in-the-ai-era), monthly disclosures rose from 5,045 in January 2026 to 10,740 in August. The group also recorded 141 distinct flaws both disclosed and exploited in those eight months, versus 127 in all of 2025. Google attributes much of the growth to faster exploitation of known, high-risk flaws. Its counts cannot isolate how much AI contributed. On the defensive side, PHP’s team was using AI to validate and group incoming reports, while experienced maintainers still had to decide what could safely ship.
+She wants the village school to use the recording to teach the local dialect. She agrees to leave the whole interview to the village archive, but asks that the family story stay private.
 
-A patch has two audiences. For defenders it is a repair; for everyone else its publication is evidence that the old code has a weakness. On 21 October a distributor shipped fixed PHP images at 07:41 UTC, six hours and nineteen minutes before the coordinated release. Its customers had an update path while other distributors were still preparing theirs. This does not tell us who installed the fix or who was attacked. It shows why the *order* of release matters: the first public copy changes what everyone can know, but it only changes what some people can run. [Release chronology](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/)
+Could the archive put the interview online, give the teacher access to just the first part and keep that promise for a hundred years?
 
-For Japan, the geopolitical question is which of those clocks it can move. [JPCERT/CC’s October advisory](https://www.jpcert.or.jp/at/2026/at260033.html) could put reliable information into Japanese operators’ hands. It could not put a tested build into their distributors’ repositories. Germany exercised a different kind of influence by funding the upstream audit, years before any national alert. My reading is that a middle power can gain leverage at either end of the release: by sustaining the engineers who decide the common fix, or by shortening the distance from that fix to the software its own institutions actually run. A tally of national incidents captures neither.
+Try two imaginary futures. In the first, every year that begins with the story still private brings a 1% chance of a leak. The chance it stays private for a century is 99% multiplied by itself a hundred times, or about 37%. **The chance of a leak is 63%.** Keep going and a leak becomes almost certain.
+
+In the second, defence gains ground fast enough to halve that annual risk every year: 1%, 0.5%, 0.25% and so on. Those numbers add up to 2%. Each year's risk applies only if the secret has survived so far, so the chance of a leak stays **below 2%**, even if we wait forever.
+
+Suppose AI lets both sides do a year's work in a day. The archive can check every file permission before lunch. A stranger can try a year's worth of ways in before breakfast. Even if each attempt is less likely to succeed, there are more of them. **Can defence keep gaining ground fast enough for a secret to last indefinitely?**
+
+<h2 id="security" class="scroll-mt-20">Before the first copy gets out</h2>
+
+From 2021 to 2025, the average time it took a criminal intruder to get from one machine to another fell every year in CrowdStrike's data, from **98 minutes to 29**. In Mandiant's investigations worldwide, the median time it took to notice an intrusion fell from **21 days to 10**, then climbed back to **14**.
+
+<figure>
+  <LifetimeTrends lang="en" topic="security" />
+  <figcaption>Lower means faster. CrowdStrike's eCrime figures for <a href="https://www.crowdstrike.com/en-us/press-releases/2023-crowdstrike-global-threat-report-reveals-sophisticated-adversaries-re-exploiting-patched-vulnerabilities-moving-beyond-ransomware/">2021–22</a>, <a href="https://www.crowdstrike.com/en-us/blog/crowdstrike-2025-global-threat-report-findings/">2023–24</a> and <a href="https://www.crowdstrike.com/en-us/blog/crowdstrike-2026-global-threat-report-findings/">2025</a>. Mandiant's time to discovery for <a href="https://cloud.google.com/blog/transform/m-trends-2023-lessons-cyberattack-frontlines">2021–22</a>, <a href="https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2024">2023</a> and <a href="https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026">2024–25</a>, including warnings from outside the organisation.</figcaption>
+</figure>
+
+We can't subtract half an hour from fourteen days to get the intruder's lead. These are different groups of incidents. Even the mix of cases changes. Mandiant [suggests one reason for the recent rise](https://cloud.google.com/security/resources/m-trends-executive-edition): it investigated many cases of espionage, where the median time to discovery was 122 days. Neither line tells us how much of the change came from AI.
+
+The interview might be on the first machine. For the village, the comparison that matters is **time to cut off access versus time to make the first copy**, starting from the same break-in.
+
+Imagine a drill. It takes ten minutes to find and copy the interview. The archive spots the intrusion in a minute and a librarian cuts off access four minutes later. Five minutes to spare.
+
+Now make the software ten times faster on both sides. The alarm sounds after six seconds. The copy leaves after a minute. The librarian is still deciding. If the alarm immediately paused access to just that recording, the archive would have 54 seconds to spare. Would the school accept the occasional interrupted lesson when the alarm is wrong?
+
+<p id="maze" class="scroll-mt-20">The archive can also buy the librarian time. A honeypot can sound the alarm as soon as someone opens a decoy file. Give an AI agent a whole maze of plausible files to investigate and it might still be there when access ends.</p>
+
+In [Tracebit's test account](https://agentic.tracebit.com/factory/), agents reached at least one target within five minutes in 41 of 71 runs with tripwires alone. With nine kinds of deception added, they did so in **none of 70**. By two hours, the count had risen to 13 of 70. Reading protected data was one of several possible goals. Five minutes was a point the researchers checked, not a safe time to leave a file exposed.
+
+In [another trial](https://agentic.tracebit.com/agents-play-games/), an agent spent 104 of its 120 minutes playing a game. It had already read the test records.
+
+If a hundred agents arrive together, I'd trade a hundred hours of wasted effort for one minute of delay to the fastest one. My bet for 2027 is that adding a maze to the tripwires will more than halve the fraction of trials in which **any** agent reads a protected file before access is cut off or time runs out.
+
+I'd use the first independent test published by 31 December 2027 that sends teams of agents in parallel against the same targets, with the same number and mix of agents, time limit, budget and response team. If there's no such test, or the tripwires alone prevent every loss, the bet stays open.
+
+<h2 id="proofs" class="scroll-mt-20">Once somebody else has an encrypted copy</h2>
+
+Suppose someone copied the encrypted interview on Monday. The archive noticed on Tuesday and switched to stronger encryption on Wednesday. **Monday's copy never gets Wednesday's upgrade.**
+
+Now the question is whether anyone will find a way to read that copy while the story can still hurt the family. [NIST describes this risk as “harvest now, decrypt later”](https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography) in the context of quantum computers. A burst of new mathematics could also shorten the wait. How would we recognise one?
+
+I took [Epoch AI's list of 68 Erdős conjectures](https://epoch.ai/benchmarks/frontiermath-erdos#solved-problems), all open in August 2026. For each four-week period I asked two questions. How many solutions did Epoch record? How many conjectures got their first solution?
+
+<figure>
+  <LifetimeTrends lang="en" topic="maths" />
+  <figcaption>Four weeks ending on each date, 26 August–15 December 2026. I counted proofs and disproofs from benchmark runs, other attempts and outside work. Dates are those of runs or reports in Epoch's manually updated list. The second line counts only the earliest entry for each conjecture.</figcaption>
+</figure>
+
+In the last four weeks there were **37 solutions, six of them firsts**. Across all four periods, Epoch listed 74 solutions to 24 conjectures. The two lines peak in different months. All twelve firsts in the second period came from [one release on 6 October](https://openai.com/index/sharing-ai-progress-in-mathematics/). That date tells us when the results came out, not whether the discoveries took a day or months.
+
+In the official tests, each model got one try per conjecture, with up to 72 hours and &#36;300 per try. In August, [a pre-release version of GPT-6 Astra solved two of the 68](https://epoch.ai/latest/announcing-frontiermath-erdos). In December, [GPT-6.3 Astra solved 21](https://epoch.ai/models/gpt-6-3-astra). Fifteen of those 21 already had solutions on the list. Yet the models worked offline, and the latest published knowledge cutoff was June, before any of the solutions. A model can get much better at finding proofs without mathematics as a whole moving ten times faster.
+
+For the archive, the time between independent discoveries matters. Imagine two groups start work on the same day and find the same weakness after ten and eleven weeks respectively. If the first group warns the village immediately, the archive has a week to protect new recordings before the second group catches up. Speed up both searches tenfold and that week shrinks to **less than seventeen hours**. Can the archive change its encryption that quickly? Even a year's warning wouldn't let it re-encrypt Monday's stolen copy.
+
+On 5 December, [OpenAI and Anthropic reported](https://openai.com/index/joint-statement-recent-advances-cryptography/) that their researchers had separately found mathematical weaknesses in some of the cryptography used online. They said the findings posed no immediate threat to the public and didn't affect NIST's post-quantum standards. The statement gives no interval between discoveries, and the Erdős results give us no way to estimate one.
+
+What if every problem with an easy-to-check short solution also had an efficient way to find one? On 16 December, [one Manifold market](https://manifold.markets/IsaacKing/does-p-np) priced an eventual, widely accepted proof of $P=NP$ at about **14%**. [Another, with 16 traders](https://manifold.markets/Jack1/how-will-p-vs-np-be-resolved-before), priced equality by the end of 2027 at about **7%**. Neither tells us the odds that someone will be able to play Monday's copy.
+
+Much of cryptography relies on calculations that are easy to do and hard to reverse. If $P=NP$, [one-way functions couldn't exist](https://www.cs.cornell.edu/courses/cs6830/2009fa/scribes/lecture5.pdf) in that precise mathematical sense. But “efficient” here means polynomial time, and [a polynomial can be enormous](https://introcs.cs.princeton.edu/java/55intractability/). We might still have to wait centuries to hear the recording. Equally, the particular scheme that protects it could fail without anyone settling $P$ versus $NP$.
+
+<h2 id="expiry" class="scroll-mt-20">What should disappear at three o'clock?</h2>
+
+So which of those two futures are we in? We've seen intruders move faster and AI solve more problems on a fixed budget. We still don't know how often the archive would stop the first copy, or how long a stolen copy would stay unreadable. Nothing in those four lines tells me the annual risk to the family will keep falling.
+
+The archive can change one thing today. How many years does it have to defend an online copy in the first place?
+
+**The village wants to keep the recording for a century. The school needs it online for an hour.**
+
+I'd give every online copy the community controls an expiry date. Keeping it online for longer would take a fresh decision. And because anything we send over the internet might eventually become public, I'd sit down with the speaker, play back the interview and ask which parts she'd be happy for anyone to hear.
+
+In the [Corpus of Japanese Dialects](https://www2.ninjal.ac.jp/cojads/content/cojads_datamanual.pdf#page=2), the editors can replace a name with a symbol in the transcript and a tone in the audio. You can still hear the sentence around it.
+
+For our lesson, where we make the cut matters. Upload the interview to an online editor and the family story has already left the archive, even if the teacher never hears it. I'd cut the clip offline, just before the laugh. If the speaker is comfortable with that clip circulating, the class can listen online. If even her voice would give too much away, we can arrange a listening session at the archive.
+
+I'd keep the full recording and a backup in separate places offline, with [the terms the speaker agreed to](https://oralhistory.org/best-practices/). The archive would check both copies regularly and move them to new media as the old ones aged.
+
+The school website would never have the family story. It would hold a temporary copy of the clip, outside its routine backups. At three, it would refuse new requests, clear its caches and delete its copy. Next term the school could ask for it again.
+
+Repeat the lesson once a year for a century and the school hosts the clip for **100 hours**. There's no reason to expect risk to fall in proportion. Anyone who knows the timetable can turn up at two. With an [expiring Amazon S3 link](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html), a download started at 2:59 can finish after three. A pupil who saved the clip can keep it for life.
+
+So what does expiry buy us? Suppose that next year the woman changes her mind about sharing her voice. She can't get the pupil's copy back. But she can say no to the next class without having to find every old school website that still serves the file. **The cut protects the family story. The expiry date gives her another chance to decide.**
+
+Here's how I'd test the design. Take a backup of the school website halfway through the lesson. Restore it the next day. The teacher's link should fail and a search of the restored files should turn up no audio. Then go to the archive and check that the original still plays.
+
+**I'd like the children of 2126 to hear her say the name of the river bend. I'd like them to need a new invitation.**
