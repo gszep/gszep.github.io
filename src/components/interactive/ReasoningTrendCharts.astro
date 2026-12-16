@@ -1,71 +1,84 @@
 ---
-// Four small time-series charts, drawn as static SVG when the site is built. No JavaScript is needed to read them.
-import { CHARTS, rich, type Lang, type Panel } from './reasoning-opacity-data';
+import { panels, type Lang, type Panel, type Series } from './reasoning-opacity-data';
+import { lettering } from '../marginalia/inside-script';
 import './reasoning-opacity.css';
-
 interface Props { lang?: Lang }
 const { lang = 'en' } = Astro.props;
-const T = CHARTS[lang];
+const ja = lang === 'ja';
+const round = (v: number) => Math.round(v * 100) / 100;
 
-const W = 360, H = 234, L = 36, R = 14, TOP = 14, B = 30;
-const time = (d: string) => new Date(d + 'T00:00:00Z').getTime();
-const n = (v: number) => Math.round(v * 100) / 100;
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const ink = (c: string) => `var(--ro-${c})`;
-// Where a label would sit on a line in this narrower layout, it is moved. Only the label's position changes.
-const NUDGE: Record<string, { dx: number; dy: number; anchor: string }> = {
-  'c2|2026-07-09|16.1': { dx: -6, dy: -6, anchor: 'end' },
-  'c4|2026-09-22|11': { dx: 7, dy: -4, anchor: 'start' },
-};
-
-function draw(p: Panel): string {
-  const x0 = time(p.from), x1 = time(p.to);
-  const X = (d: string) => n(L + ((time(d) - x0) / (x1 - x0)) * (W - L - R));
-  const Y = (v: number) => n(TOP + (1 - v / p.ymax) * (H - TOP - B));
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.alt[lang])}">`;
-  for (let v = 0; v <= p.ymax; v += p.ystep) {
-    s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--ro-rule)"/><text x="${L - 5}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`;
-  }
-  for (const t of p.ticks) {
-    s += `<line x1="${X(t.date)}" x2="${X(t.date)}" y1="${H - B}" y2="${H - B + 4}" style="stroke:var(--ro-grey)"/><text class="ro-tick" x="${X(t.date)}" y="${H - 9}" text-anchor="middle">${esc(t[lang])}</text>`;
-  }
-  for (const se of p.series) {
-    if (se.line) {
-      s += `<polyline fill="none" stroke-width="2" ${se.dash ? 'stroke-dasharray="4 3" ' : ''}style="stroke:${ink(se.color)}" points="${se.pts.map((q) => X(q.date) + ',' + Y(q.value)).join(' ')}"/>`;
-    }
-  }
-  for (const se of p.series) {
-    for (const q of se.pts) {
-      const cx = X(q.date), cy = Y(q.value);
-      if (q.range) s += `<line class="ro-range" x1="${cx}" x2="${cx}" y1="${Y(q.range[0])}" y2="${Y(q.range[1])}" stroke-width="1.2" style="stroke:${ink(se.color)}" data-low="${q.range[0]}" data-high="${q.range[1]}"/>`;
-      s += `<circle cx="${cx}" cy="${cy}" r="3.6" stroke-width="1.6" style="fill:${se.hollow ? 'var(--ro-bg)' : ink(se.color)};stroke:${ink(se.color)}" data-date="${q.date}" data-value="${q.value}" data-series="${se.color}${se.hollow ? ' hollow' : ''}${se.dash ? ' dash' : ''}"><title>${esc(q.name[lang])}${lang === 'ja' ? '：' : ': '}${q.value}%</title></circle>`;
-    }
-  }
-  for (const se of p.series) {
-    for (const q of se.pts) {
-      if (!q.label) continue;
-      const at = NUDGE[`${p.id}|${q.date}|${q.value}`] ?? { dx: q.dx ?? 6, dy: q.dy ?? -6, anchor: q.anchor || 'start' };
-      s += `<text class="ro-pt" x="${n(X(q.date) + at.dx)}" y="${n(Y(q.value) + at.dy)}" text-anchor="${at.anchor}">${esc(q.label)}</text>`;
-    }
-  }
-  return s + '</svg>';
+function layout(panel: Panel) {
+  const start = Date.parse(panel.from), span = Date.parse('2026-12-31') - start;
+  const x = (date: string) => round(42 + 322 * (Date.parse(date) - start) / span);
+  const y = (rate: number) => round(235 - 210 * rate / panel.ymax);
+  const series = panel.series.map((s: Series) => {
+    const points = s.points.map((p, i) => {
+      const cx = x(p.date), cy = y(p.value);
+      const range = p.range ? ` (${ja ? '95%信頼区間' : '95% CI '}${p.range.join('–')}%)` : '';
+      const model = panel.id === 'c3' && s.style === 'dash' && !i
+        ? p.model + (ja ? '（公開前）' : ' pre-release') : p.model;
+      const description = `${p.date} · ${model} · ${s.label[lang]}: ${p.value}%${range}`;
+      return { ...p, cx, cy, description };
+    });
+    const line = s.style !== 'unjoined' && points.map(q => `${q.cx},${q.cy}`).join(' ');
+    return { ...s, points, line };
+  });
+  return { ...panel, x, y, series, levels: panel.ymax === 60 ? [0, 20, 40, 60] : [0, 25, 50, 75, 100] };
 }
 ---
 <div class="ro ro-charts">
-  <p class="ro-title">{T.title}</p>
-  <p class="ro-intro" set:html={rich(T.intro, lang)} />
-  <div class="ro-panels">
-    {CHARTS.panels.map((p) => (
-      <div class="ro-card ro-chart" data-chart={p.id}>
-        <p class="ro-ctitle">{p.title[lang]}</p>
-        <p class={`ro-dir ro-c-${p.dirColor}`}>{p.dir[lang]}</p>
-        <div class="ro-keys" aria-hidden="true">
-          {p.notes.map((k) => <span class={`ro-c-${k.color}`}>{k[lang]}</span>)}
-        </div>
-        <Fragment set:html={draw(p)} />
-        <p class="ro-caption" set:html={rich(p.caption[lang], lang)} />
-      </div>
-    ))}
-  </div>
-  <p class="ro-after" set:html={rich(T.training, lang)} />
+  {panels.map(layout).map(p => (
+    <div class="ro-chart" data-chart={p.id} role="group" aria-labelledby={`${p.id}-heading`}>
+      <div class="ro-ctitle" id={`${p.id}-heading`}>{p.title[lang]}</div>
+      <svg class="ro-plot" viewBox="0 0 390 276" role="group" aria-label={p.alt[lang]} stroke-linejoin="round" stroke-linecap="round">
+        <g class="ro-axes" aria-hidden="true">
+          <path d="M42 238V13m-4 9 4-9 4 9M38 235H378m-9-4 9 4-9 4"/>
+          {p.levels.map(v => (
+            <g transform={`translate(42 ${p.y(v)})`}>
+              <path d="M-4 0H4"/>
+              <text x="-8" y="5" text-anchor="end">{v}{v === p.ymax ? '%' : ''}</text>
+            </g>
+          ))}
+          {p.ticks.map(t => (
+            <g transform={`translate(${p.x(t.date)} 235)`}>
+              <path d="M0 -3V4"/>
+              <text class="ro-date" y="21">{t[lang]}</text>
+            </g>
+          ))}
+          <text class="ro-axis-title" x="209" y="274">{ja ? 'OpenAIモデルの公開日' : 'OpenAI model release'}</text>
+        </g>
+        <g class="ro-rune" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+          <g class="ro-script" transform={`translate(${p.rune[0]} ${p.rune[1]}) rotate(${p.rune[2]})`} set:html={lettering(p.id).strokes} />
+          <path d={p.rune[3]}/>
+        </g>
+        {p.series.map(s => (
+          s.line && <g class:list={['ro-series', s.style]} style={`color:var(--ro-${s.ink})`} aria-hidden="true">
+            <polyline class="ro-line" points={s.line}/>
+          </g>
+        ))}
+        {p.series.map(s => (
+          <g class:list={['ro-series', s.style]} style={`color:var(--ro-${s.ink})`}>
+            {s.points.map(q => (
+              <g aria-hidden="true">
+                {q.range && <g fill="none" stroke="currentColor" stroke-width="1.4">
+                  <line class="ro-range" x1={q.cx} x2={q.cx} y1={p.y(q.range[0])} y2={p.y(q.range[1])} data-low={q.range[0]} data-high={q.range[1]}/>
+                  {q.range.map(v => <path d={`M${q.cx - 5} ${p.y(v)}h10`}/>)}
+                </g>}
+                <circle cx={q.cx} cy={q.cy} r={s.style === 'ring' ? 6 : s.style === 'dotted' ? 2.8 : 3.3}
+                  data-date={q.date} data-value={q.value} data-series={s.ink}>
+                  <title>{q.description}</title>
+                </circle>
+                <text class="ro-pt" x={q.cx + q.dx} y={q.cy + q.dy}>{q.value}</text>
+              </g>
+            ))}
+            <path d={s.tag[2]} class="ro-leader" aria-hidden="true"/>
+            <a href={s.source} aria-label={`${s.label[lang]} · ${ja ? '出典' : 'source'}`}>
+              <text class="ro-tag" x={s.tag[0]} y={s.tag[1]}>{s.label[lang]}</text>
+            </a>
+          </g>
+        ))}
+      </svg>
+      <div class="mn-sr">{p.series.flatMap(s => s.points.map(q => q.description)).join('; ')}</div>
+    </div>
+  ))}
 </div>

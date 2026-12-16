@@ -1,7 +1,7 @@
 # Handwriting fonts for margin notes
 
-Used by `src/components/marginalia/` for the hand-annotated layer on "Do you have an inside language?".
-Each file is a subset holding only the characters the notes use (made with fontTools `pyftsubset`, WOFF2).
+Used for the margins and notebook figures in "Do you have an inside language?".
+Each file is a subset of the original font (made with fontTools `pyftsubset`, WOFF2).
 All four fonts are licensed under the SIL Open Font License, Version 1.1. None declares a Reserved Font Name.
 
 | File | Font | Copyright | Source | Licence |
@@ -11,4 +11,5 @@ All four fonts are licensed under the SIL Open Font License, Version 1.1. None d
 | `zenkurenaido-notes.woff2` | Zen Kurenaido | 2021 The Zen Kurenaido Project Authors | https://github.com/google/fonts/tree/main/ofl/zenkurenaido | `OFL-ZenKurenaido.txt` |
 | `yomogi-notes.woff2` | Yomogi | 2020 The Yomogi Project Authors | https://github.com/google/fonts/tree/main/ofl/yomogi | `OFL-Yomogi.txt` |
 
-If a note's wording changes, the subsets must be rebuilt so the new characters are included.
+When changing the lettering, check the subsets against `inside-language-notes.json` and the figures.
+The table, the forest sketch and the four charts use Caveat and Zen Kurenaido.

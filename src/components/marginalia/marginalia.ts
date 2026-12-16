@@ -2,26 +2,26 @@
 // The notes for a post live in a JSON file; the components in this folder draw them.
 // Everything is drawn when the site is built, so the page reads the same with JavaScript off.
 import data from './inside-language-notes.json';
+import { inscription, type Phrase } from './inside-script';
 
 export type Lang = 'en' | 'ja';
 export interface NoteText { anchor: string; note: string | null; plain: string }
 export interface Note {
   stage: number; mark: string; side: 'left' | 'right'; phone: 'below' | 'side' | 'left' | 'none'; rot: number; len?: number; dy?: number;
   practice?: boolean;
-  scrawl?: { seed: number; lines: number; glyphs: number; digits: string };
+  script?: Phrase;
+  scrawl?: { seed: number; lines: number; digits?: string };
   en: NoteText; ja: NoteText;
 }
 
-export const ORDER: string[] = data.order;
-export const NOTES = data.notes as unknown as Record<string, Note>;
+const NOTES = data.notes as unknown as Record<string, Note>;
 export const langOf = (pathname: string): Lang => (/^\/ja(\/|$)/.test(pathname) ? 'ja' : 'en');
 export function getNote(id: string): Note {
   const n = NOTES[id];
   if (!n) throw new Error(`No margin note called "${id}"`);
   return n;
 }
-/** A note is decorative when it has nothing a reader could recover: scrawl, or a mark with no note. */
-export const isLegible = (n: Note, lang: Lang) => n[lang].note !== null;
+const hasNote = (n: Note, lang: Lang) => n.script || n.scrawl || n[lang].note !== null;
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -52,9 +52,6 @@ export function circleSvg(id: string, index: number): string {
   return `<svg class="mn-ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="mn-draw" d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
-const BRACE = 'M2 1 C 9 2, 8 18, 7 43 C 7 48, 11 50, 11 50 C 7 51, 7 53, 7 57 C 8 82, 9 98, 2 99';
-export const braceSvg = () => `<svg class="mn-brace" viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="mn-draw" d="${BRACE}" vector-effect="non-scaling-stroke"/></svg>`;
-
 /* ---------- small hand-drawn symbols the handwriting fonts do not have ---------- */
 const SYMBOLS: Record<string, [number, string]> = {
   '→': [22, 'M2 9 C 8 7, 13 10, 20 8 M20 8 l -6 -4 M20 8 l -5 5'],
@@ -65,10 +62,11 @@ const SYMBOLS: Record<string, [number, string]> = {
   '∴': [16, 'M8 3.5 l .4 .4 M3 12 l .4 .4 M13 12 l .4 .4'],
   '✓': [16, 'M2 9 l 4 5 C 8 9, 11 5, 15 2'],
   '∃': [13, 'M3 3 L10 2 L10 14 L3 14 M4 8 L10 8'],
+  '☺': [17, 'M7.5 1.2 C15 -0.2 18 9 13 13.1 C8 17.5 0.6 13.8 1.5 7.5 Q2.2 1.7 9 1 M6 5.4 l-.15 1.5 M11 5 l-.2 1.5 M5 9.4 Q8.2 14.2 12.3 8.9'],
 };
 function symbol(ch: string): string {
   const [w, d] = SYMBOLS[ch];
-  return `<svg class="mn-sym${ch === '∴' ? ' mn-dots' : ''}" viewBox="0 0 ${w} 16" style="--w:${Math.round((w / 16) * 100) / 100}" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+  return `<svg class="mn-sym${ch === '∴' ? ' mn-dots' : ch === '☺' ? ' mn-smile' : ''}" viewBox="0 0 ${w} 16" style="--w:${Math.round((w / 16) * 100) / 100}" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 }
 
 /* ---------- the unreadable hand: scrawl, made-up glyphs and strings of numbers ---------- */
@@ -91,34 +89,13 @@ function scrawlLine(rand: () => number, width: number, y: number): string {
   }
   return d;
 }
-function glyph(rand: () => number, x: number, y: number): string {
-  let d = '';
-  const strokes = 2 + Math.floor(rand() * 2);
-  for (let i = 0; i < strokes; i++) {
-    const x1 = x + rand() * 9, y1 = y - rand() * 12, x2 = x + rand() * 9, y2 = y - rand() * 12;
-    d += rand() < 0.5
-      ? ` M${r1(x1)} ${r1(y1)} L${r1(x2)} ${r1(y2)}`
-      : ` M${r1(x1)} ${r1(y1)} Q${r1(x + rand() * 12 - 2)} ${r1(y - rand() * 14)} ${r1(x2)} ${r1(y2)}`;
-  }
-  return d;
-}
 /** Lines of fast, unreadable handwriting. */
-export function scrawlSvg(spec: NonNullable<Note['scrawl']>, width = 150): string {
+function scrawlSvg(spec: NonNullable<Note['scrawl']>, width = 150): string {
   const rand = rng(spec.seed);
   const height = spec.lines * 15 + 3;
   let d = '';
   for (let i = 0; i < spec.lines; i++) d += ' ' + scrawlLine(rand, width * (i === spec.lines - 1 ? 0.6 + rand() * 0.3 : 1), 13 + i * 15);
   return `<svg class="mn-scrawl" viewBox="0 0 ${width} ${height}" style="width:${width}px" aria-hidden="true" focusable="false"><path d="${d.trim()}"/></svg>`;
-}
-/** A row of made-up glyphs and a string of numbers that mean nothing. */
-export function glyphsHtml(spec: NonNullable<Note['scrawl']>): string {
-  if (!spec.glyphs && !spec.digits) return '';
-  const rand = rng(spec.seed * 7 + 3);
-  let d = '';
-  for (let g = 0; g < spec.glyphs; g++) d += glyph(rand, 4 + g * 17 + rand() * 3, 15);
-  const width = spec.glyphs * 17 + 8;
-  return `<span class="mn-tail">` + (spec.glyphs ? `<svg class="mn-scrawl mn-glyphs" viewBox="0 0 ${width} 19" style="width:${width}px" aria-hidden="true" focusable="false"><path d="${d.trim()}"/></svg>` : '')
-    + (spec.digits ? `<span class="mn-digits">${esc(spec.digits)}</span>` : '') + `</span>`;
 }
 
 /* ---------- a note's inside: handwriting, or scrawl ---------- */
@@ -130,12 +107,13 @@ export function noteInner(n: Note, lang: Lang): string {
       <path d="M7 41 C4 45 4 58 11 57 C15 56 17 46 13 40"/><path d="M29 41 C23 45 26 58 32 57 C39 56 36 39 29 41 Z"/>
       <path d="M11 63 C6 65 2 76 6 80 C11 84 20 66 14 63"/><path d="M34 63 C28 60 21 77 26 80 C32 84 40 66 34 63 Z"/>
     </g></svg>`;
-  if (n.scrawl) return scrawlSvg(n.scrawl, n.len ?? 150) + glyphsHtml(n.scrawl);
-  const text = n[lang].note;
-  if (text === null) return '';
-  const out = esc(text);
+  const out = esc(n[lang].note ?? '');
   // Japanese handwriting fonts carry their own arrows and signs, and those turn correctly in vertical writing.
-  return lang === 'en' ? out.replace(/[→←↓↑↺∴✓∃]/g, (ch) => symbol(ch)) : out;
+  const text = out.replace(lang === 'en' ? /[→←↓↑↺∴✓∃☺]/g : /☺/g, symbol);
+  const runes = n.script ? inscription(n.script) : '';
+  if (!n.scrawl) return text + runes;
+  const digits = n.scrawl.digits ? `<span class="mn-digits">${esc(n.scrawl.digits)}</span>` : '';
+  return scrawlSvg(n.scrawl, n.len) + `<span class="mn-tail">${runes}${digits}</span>`;
 }
 
 // The little arrow that leads from a note back to the text.
@@ -149,7 +127,7 @@ export const pointerSvg = (dir: keyof typeof POINTERS) =>
   `<svg class="mn-pointer mn-pointer-${dir}" viewBox="0 0 32 18" aria-hidden="true" focusable="false"><path class="mn-draw" d="${POINTERS[dir]}"/></svg>`;
 
 export function noteClasses(n: Note): string {
-  return `mn-s${n.stage} mn-${n.side} mn-ph-${n.phone}${n.practice ? ' mn-practice' : ''}${n.scrawl ? ' mn-is-scrawl' : ''}`;
+  return `mn-s${n.stage} mn-${n.side} mn-ph-${n.phone}${n.practice ? ' mn-practice' : ''}${n.script ? ' mn-scripted' : ''}`;
 }
 export function noteStyle(n: Note): string {
   return `--mn-rot:${n.rot}deg;--mn-len:${n.len ?? 150}px;--mn-dy:${n.dy ?? 0}em`;
@@ -159,11 +137,9 @@ export function noteStyle(n: Note): string {
 export function sideNote(id: string, lang: Lang): string {
   const n = getNote(id);
   let html = '';
-  if (n.scrawl || n[lang].note !== null) {
-    html += `<span class="mn-note ${noteClasses(n)}" style="${noteStyle(n)}" aria-hidden="true" data-mn="${id}">${pointerSvg(n.side === 'left' ? 'right' : 'left')}<span class="mn-hand">${noteInner(n, lang)}</span></span>`;
-  }
-  const hasNote = n.scrawl || n[lang].note !== null;
-  if (hasNote && (n.phone === 'below' || n.phone === 'side')) html += `<span class="mn-cue mn-ph-${n.phone}" aria-hidden="true" data-mn="${id}">${pointerSvg('down')}</span>`;
+  if (!hasNote(n, lang)) return '';
+  html += `<span class="mn-note ${noteClasses(n)}" style="${noteStyle(n)}" aria-hidden="true" data-mn="${id}">${pointerSvg(n.side === 'left' ? 'right' : 'left')}<span class="mn-hand">${noteInner(n, lang)}</span></span>`;
+  if (n.phone === 'below' || n.phone === 'side') html += `<span class="mn-cue mn-ph-${n.phone}" aria-hidden="true" data-mn="${id}">${pointerSvg('down')}</span>`;
   return html;
 }
 
@@ -175,18 +151,19 @@ export function endNotes(ids: string[], lang: Lang): string {
     let html = '';
     // The copy that sits under the paragraph. A phone shows it for the longer, early notes; a tablet shows it for all of them.
     // On a phone the made-up glyphs and numbers of the last note also trail off here, where there is room for them.
-    if ((n.phone === 'below' || n.phone === 'side') && (n.scrawl || n[lang].note !== null)) {
-      const tail = n.scrawl && glyphsHtml(n.scrawl) ? ' mn-has-tail' : '';
+    if (!hasNote(n, lang)) return '';
+    if (n.phone === 'below' || n.phone === 'side') {
+      const tail = n.scrawl ? ' mn-has-tail' : '';
       html += `<span class="mn-below ${noteClasses(n)}${tail}" style="${noteStyle(n)}" aria-hidden="true" data-mn="${id}">${pointerSvg('up')}<span class="mn-hand">${noteInner(n, lang)}</span></span>`;
     }
-    if (isLegible(n, lang)) html += `<span class="mn-sr"> ${label}${esc(n[lang].plain)}</span>`;
+    html += `<span class="mn-sr"> ${label}${esc(n[lang].plain)}</span>`;
     return html;
   }).join('');
 }
 
 export function markHtml(id: string, inner: string, index: number): string {
   const n = getNote(id);
-  const kind = n.mark === 'bracket' ? 'underline' : n.mark;
+  const kind = n.mark;
   const ring = kind === 'circle' ? circleSvg(id, index) : '';
   return `<span class="mn-mark mn-${kind} mn-s${n.stage}" data-mn="${id}">${inner}${ring}</span>`;
 }

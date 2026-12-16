@@ -1,0 +1,30 @@
+---
+import type { Lang } from './reasoning-opacity-data';
+interface Props { lang: Lang }
+const ja = Astro.props.lang === 'ja';
+const alt = ja
+  ? '真上から見たポーカーのテーブルを囲む七人の鉛筆とペンの絵。ピカード艦長が身を乗り出してカードを配る。向かいにはサンバイザーをかぶったデータ。'
+  : 'Pencil and ink, seen from above. Seven friends around a poker table. Picard reaches across to deal a card. Opposite him sits Data in his poker visor.';
+---
+<figure class="l-body endpiece" id="the-card-game">
+  <img src="/images/picard-at-the-table.webp" width="1488" height="1488" alt={alt} loading="lazy" decoding="async" />
+  <figcaption>
+    <a href="https://tng35.trekcentral.net/portfolios/the-card-game/">
+      {ja ? 'Jenny R Johnson《The Card Game》をもとに' : 'After Jenny R Johnson’s The Card Game'}
+    </a>
+  </figcaption>
+</figure>
+
+<style>
+  :global(.post-content) figure.endpiece {
+    max-width: 36rem;
+    padding: 0;
+    margin-block: 1.5rem 0;
+    scroll-margin-top: 5rem;
+    break-inside: avoid;
+  }
+  .endpiece img { display: block; width: 100%; margin-bottom: .35rem; }
+  :global(.dark) .endpiece img { filter: invert(1) hue-rotate(180deg); }
+  .endpiece figcaption a { color: inherit; text-decoration-thickness: 1px; text-decoration-color: var(--post-separator); }
+  .endpiece figcaption a:hover { color: var(--post-link-hover); }
+</style>
