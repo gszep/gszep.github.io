@@ -232,8 +232,8 @@ export function koala(wrapper,sea,reduced,schedule) {
   const previous=wrapper.parentElement.previousElementSibling.lastElementChild;
   const next=wrapper.nextElementSibling, ending=document.querySelector('#ocean-ending');
   let renderer, failed=false, active=false, posterReady=false, scene, pose, last=0;
-  let callback=0, fresh=true, uploaded=-1, userPaused=false, blocked=false;
-  const auto=()=>!reduced.matches && !navigator.connection?.saveData;
+  let callback=0, fresh=true, uploaded=-1, requested=-1, manualAt=null;
+  const followsScroll=()=>!reduced.matches && !navigator.connection?.saveData;
   video.controls=false;
   video.muted=true;
   button.hidden=false;
@@ -241,17 +241,28 @@ export function koala(wrapper,sea,reduced,schedule) {
     wrapper.dataset.playing=String(!video.paused);
     button.setAttribute('aria-label',video.paused?button.dataset.play:button.dataset.pause);
   }
-  function play() {
-    video.play().catch(err=>{
-      if (err.name!=='AbortError') blocked=true;
-      controls();
-    });
-  }
   button.onclick=()=>{
-    userPaused=!video.paused;
-    if (userPaused) video.pause();
-    else {blocked=false;play()}
+    if (!video.paused) {video.pause();return}
+    // Let the reader play or pause in place. The next scroll takes over
+    // again, but a decoder event, a resize or settling grain must not.
+    manualAt=scrollY;
+    requested=-1;
+    video.play().catch(controls);
   };
+  function scrub() {
+    if (!active || !scene || !followsScroll() || manualAt!==null || video.seeking || !video.paused ||
+        !Number.isFinite(video.duration) || !video.seekable.length) return;
+    // The face resolves at the 57svh bookmark and dissolves at its mirror.
+    // Hold the two end frames in the scattered grain beyond those points.
+    const progress=Math.max(0,Math.min(1,.5-scene.offset/(2*.57)));
+    const step=1001/30000;
+    const frame=Math.round(progress*(Math.round(video.duration/step)-1));
+    // Sample inside each frame, not on a rounding boundary or at EOF.
+    const time=(frame+.5)*step;
+    if (requested===frame || time>video.seekable.end(video.seekable.length-1)) return;
+    requested=frame;
+    video.currentTime=time;
+  }
   function fallback(error) {
     renderer=null;
     failed=true;
@@ -263,7 +274,7 @@ export function koala(wrapper,sea,reduced,schedule) {
   canvas.addEventListener('webglcontextrestored',()=>{failed=false;place(scene?.svh||innerHeight,performance.now())});
   function decoded() {
     fresh=true;
-    if (active && renderer && !reduced.matches) schedule();
+    if (active && !reduced.matches) schedule();
   }
   function watch() {
     if (!renderer || !active || reduced.matches || video.paused || callback) return;
@@ -280,6 +291,8 @@ export function koala(wrapper,sea,reduced,schedule) {
   }
   video.addEventListener('play',()=>{controls();watch()});
   video.addEventListener('pause',()=>{controls();stopWatching();decoded()});
+  video.addEventListener('loadedmetadata',scrub);
+  video.addEventListener('progress',scrub);
   video.addEventListener('loadeddata',decoded);
   video.addEventListener('seeked',decoded);
   // JPEG dimensions are available before the pixels can be uploaded.
@@ -291,7 +304,14 @@ export function koala(wrapper,sea,reduced,schedule) {
   controls();
 
   function draw(now) {
-    if (!active || !renderer || reduced.matches) return;
+    if (!active || reduced.matches) return;
+    // Use the completed frame before starting another seek. While a seek
+    // is in flight only the destination changes; seeked wakes this same
+    // slot even if the reader has already stopped or reversed direction.
+    if (renderer) paint(now);
+    scrub();
+  }
+  function paint(now) {
     // Soften wheel notches, without taking over scrolling or scrubbing time.
     const {offset}=scene;
     const dt=Math.max(0,Math.min(100,now-last));
@@ -301,7 +321,7 @@ export function koala(wrapper,sea,reduced,schedule) {
     // Never queue a stale frame behind a slow draw. The pending upload and
     // the scroll position both advance to the most recent sample instead.
     if (renderer.busy()) {schedule();return}
-    const usingFilm=video.readyState>=2;
+    const usingFilm=video.readyState>=2 && !video.seeking;
     const source=usingFilm?video:poster;
     const poll=usingFilm && !video.paused && !video.requestVideoFrameCallback;
     if (poll && Math.abs(video.currentTime-uploaded)>=1/30) fresh=true;
@@ -317,6 +337,7 @@ export function koala(wrapper,sea,reduced,schedule) {
   }
   function suspend() {
     active=false;
+    manualAt=null;
     stopWatching();
     if (!video.paused) video.pause();
     canvas.hidden=true;
@@ -331,7 +352,7 @@ export function koala(wrapper,sea,reduced,schedule) {
     const wash=ease((.5-offset)/.85)*ease((ending.getBoundingClientRect().top/h-.09)/.9);
     sea.style.setProperty('--wash',1-.8*wash);
     if (Math.abs(offset)<1.8) {
-      if (auto() && video.preload==='none') video.preload='auto';
+      if (followsScroll() && video.preload==='none') video.preload='auto';
       if (!reduced.matches && !renderer && !failed) {
         try {renderer=press(canvas);fresh=true}
         catch(err) {fallback(err)}
@@ -339,7 +360,7 @@ export function koala(wrapper,sea,reduced,schedule) {
       // The accessible poster shows the koala awake. If the decoder is
       // late, use frame zero instead so the head doesn't jump on playback.
       if (renderer && !reduced.matches && !poster.src && video.readyState<2 && Math.abs(offset)<1.3) {
-        poster.src=new URL('./koala-first.jpg',import.meta.url).href;
+        poster.src=new URL('./koala-first.jpg?cut=190',import.meta.url).href;
       }
     }
     if (reduced.matches) delete wrapper.dataset.silt;
@@ -349,16 +370,20 @@ export function koala(wrapper,sea,reduced,schedule) {
       return;
     }
     if (!active) {pose=offset;last=now;active=true}
-    if (auto() && Math.abs(offset)<.78 && video.paused && !video.ended && !userPaused && !blocked) play();
-    if (!renderer || reduced.matches) return;
+    if (reduced.matches) return;
+    if (manualAt!==null && followsScroll() && Math.abs(scrollY-manualAt)>1) {
+      manualAt=null;
+      video.pause();
+    }
+    scene={svh,offset,h,w:wrapper.clientWidth,
+      above:previous.getBoundingClientRect().bottom/h,
+      below:next.getBoundingClientRect().top/h};
+    if (!renderer) {scrub();return}
     canvas.hidden=false;
     const amount=1-ease((Math.abs(offset)-.11)/.17);
     wrapper.style.setProperty('--controls',amount);
     wrapper.style.setProperty('--hit',amount>.35?'auto':'none');
     wrapper.style.setProperty('--register',`${(.5*(h-svh)-top)*(1-ease((Math.abs(offset)-.28)/.1))}px`);
-    scene={svh,offset,h,w:wrapper.clientWidth,
-      above:previous.getBoundingClientRect().bottom/h,
-      below:next.getBoundingClientRect().top/h};
     watch();
     draw(now);
   }
