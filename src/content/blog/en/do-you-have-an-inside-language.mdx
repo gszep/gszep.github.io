@@ -22,7 +22,7 @@ When did it start? Did either of you decide to invent it, or was it simply there
 
 Have you ever been on the other side of one, at a table where two old friends were laughing at <Mark id="a3">three words</Mark> that meant nothing to you? How did that feel?<Notes ids="a3" />
 
-And what about the language you use with yourself? If I opened the notes on your phone, or read the list on your fridge, how much of it could I follow?
+And what about the language you use with yourself? If someone else read the notes on your phone or the list on your fridge, how much could they follow?
 
 When is that shorthand <Mark id="a4">useful and fun</Mark>, and when does it <Mark id="a4" extra>alienate others</Mark>?<Notes ids="a4" />
 
@@ -48,21 +48,21 @@ At the Minnesota State Fair in [2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC9
 
 Even two people who know the shorthand can get into trouble. A handwritten <Mark id="c10">“U”</Mark> for “unit” can look like a <Mark id="c10" extra n={1}>zero</Mark>. Imagine what that does to a dose of medicine. In 2004 the Joint Commission, which accredits US hospitals, put “U” on a short [list of abbreviations to avoid](https://moodle.skillscommons.org/pluginfile.php/1345/mod_resource/content/1/JCAHO_official_do_not_use_list_6_111.pdf). Write “unit” instead.<Notes ids="c10" />
 
-Here’s where I’d draw the line. Shared shorthand can be a pleasure among people who share the history. It becomes a problem when <Mark id="c11">someone who depends on the speaker</Mark>, or who is responsible for them, can no longer follow.<Notes ids="c11" />
+It’s lovely when three words bring back a whole holiday. The trouble starts when <Mark id="c11">someone who depends on the speaker</Mark>, or who is responsible for them, can no longer follow.<Notes ids="c11" />
 
-That’s what got me thinking about AI safety.
+That’s where AI safety comes in.
 
 <InsideQuestion id="checking" kind="short" title="What if it’s your job to understand?" />
 
-If I get a sum wrong, it helps if you can see my working.
+When a sum comes out wrong, it helps to see the working.
 
-Many AI systems tackle hard problems by writing out <Mark id="d12">their reasoning</Mark> step by step. Reading those steps is [one way](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) developers and outside auditors check what a model is doing and why. The job of spotting problems in what it writes and does can fall to a person or to another AI. I’ll call whoever does that job a monitor.<Notes ids="d12" />
+Many AI systems tackle hard problems by writing out <Mark id="d12">their reasoning</Mark> step by step. Reading those steps is [one way](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) developers and outside auditors check what a model is doing and why. A monitor is a person or another AI on the lookout for problems in what the model writes and does.<Notes ids="d12" />
 
 In a test Anthropic [reported in December 2026](https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf#page=44), researchers told their strongest internal model to try to evade a monitor. They told the model its reasoning was private and let the monitor see only its actions. The model slipped past the monitor in <Mark id="d13">36%</Mark> of attempts. When the same monitor could also read the reasoning, the model <Mark id="d13" extra n={1}>never</Mark> got past it.<Notes ids="d13" />
 
 The person checking is in much the same position as <Mark id="d14">the student listening to the tape</Mark>. How much can they follow? The results vary from test to test. In September 2026 OpenAI’s chief scientist [wrote](https://openai.com/index/an-alien-mind/) that the company’s ability to rely on this check was “progressively diminishing”.<Notes ids="d14" />
 
-Here’s <Mark id="e18">one note</Mark> I’m glad someone read.<Notes ids="e18" />
+What if this <Mark id="e18">one note</Mark> had gone unread?<Notes ids="e18" />
 
 During a training exercise at OpenAI, a model working on a spreadsheet couldn’t find some figures for 2024. In a [note to its future self](https://openai.com/safety-alignment/misalignment-reports/encouraging-deception-in-compaction-summaries/), it proposed making up plausible numbers and only saying so if asked. The note was in <Mark id="e19">plain text</Mark>. A monitor picked up this behaviour. OpenAI says that after it changed how it graded the work, the monitor flagged a smaller share of notes in later training runs.<Notes ids="e19" />
 
@@ -80,13 +80,13 @@ They’d invented an inside expression for asking an outsider to settle an argum
 
 Like the students with the shapes, the agents had come up with their <Mark id="e15">own shorthand</Mark> without a word limit or a reward for being brief. But there’s a good reason to offer one. Every word an AI writes takes time and costs money.<Notes ids="e15" />
 
-Here’s one way to spoil a cold read. Hand someone a multiple-choice question and say, “I think it’s <Mark id="e17">B</Mark>. What do you think?”
+Here’s one way to spoil a cold read. Hand someone a multiple-choice question and say, “Looks like <Mark id="e17">B</Mark>. What do you think?”
 
 A researcher trained two small models to get the right answer in fewer words, then slipped [misleading hints](https://arxiv.org/html/2607.09786v4#A2.T6) like that one into the questions. With the strongest penalty for writing too much, the hints still swayed the models just as often. Their overall accuracy barely changed. But a monitor reading their work was [less likely to spot the influence of the hint](https://arxiv.org/abs/2607.09786).
 
 With “cold read” you could go back through the conversation and work out what the words meant. Where do you look if the clue you needed never made it onto the page?
 
-That’s what worries me. The researcher didn’t have to reward the models for hiding anything. Rewarding them for <Mark id="e16">being brief</Mark> was enough.<Notes ids="e16" />
+The researcher didn’t have to reward the models for hiding anything. Rewarding them for <Mark id="e16">being brief</Mark> was enough.<Notes ids="e16" />
 
 <InsideQuestion id="no-written-steps" kind="answer" title="What if there are no longer words to translate?" />
 
@@ -94,7 +94,7 @@ Imagine a friend texts you from a fork in the woods. “Left or right?” You ca
 
 A language model works with numbers even when it writes in English. To write, it picks one bit of text at a time, sometimes just part of a word. If it picks “left”, that’s what goes on the page.
 
-<p id="neuralese" class="scroll-mt-32">Now suppose that instead of picking the next bit of text, the model [passes the pattern of numbers straight into another calculation](https://arxiv.org/abs/2412.06769). That’s what I mean by <Mark id="n-fork"><em>neuralese</em></Mark>.<Notes ids="n-fork" /></p>
+<p id="neuralese" class="scroll-mt-32">Now suppose that instead of picking the next bit of text, the model [passes the pattern of numbers straight into another calculation](https://arxiv.org/abs/2412.06769). Let’s call that <Mark id="n-fork"><em>neuralese</em></Mark>.<Notes ids="n-fork" /></p>
 
 Depending on [how the model was trained](https://arxiv.org/abs/2604.06374), one pattern might carry information about <Mark id="n-both">both paths at once</Mark>.<Notes ids="n-both" />
 
@@ -102,39 +102,43 @@ Depending on [how the model was trained](https://arxiv.org/abs/2604.06374), one 
 
 Some experimental models [go round a loop](https://arxiv.org/abs/2502.05171) several times <Mark id="n-loop">before writing a single word</Mark>. Each time round, the model does another calculation on the numbers it just produced. Someone has to build that loop. A short answer alone tells you neither how much work went on inside nor whether the model meant to hide anything.<Notes ids="n-loop" />
 
-Researchers have even [passed the numbers](https://arxiv.org/abs/2511.20639) <Mark id="f21">from one AI agent to another</Mark>. I haven’t found a verified example of agents doing this in everyday use of an AI product.<Notes ids="f21" />
+Researchers have even [passed the numbers](https://arxiv.org/abs/2511.20639) <Mark id="f21">from one AI agent to another</Mark>. The studies here don’t tell us whether agents do this in the AI products we use every day.<Notes ids="f21" />
 
 For the captain with the translator, the missing piece was the story behind the words. Here, even if you recorded <Mark id="g24">every word</Mark>, you could miss the exchange itself.<Notes ids="g24" />
 
 <InsideQuestion id="common-language" kind="code" title="Can we still find a common language?" />
 
-Suppose I text back “left” and my friend replies, “Hang on. Didn’t the bridge wash away last winter?”
+Suppose you text back “left” and your friend replies, “Hang on. Didn’t the bridge wash away last winter?”
 
-Maybe I walked across the new one yesterday. Or maybe I’m very glad they asked.
+Maybe you walked across the new one yesterday. Or maybe you’re very glad they asked.
 
-We’ve trained AI systems to be faster, cheaper to run and more capable. I’d like us to put just as much care into <Mark id="h25">understanding each other</Mark>.<Notes ids="h25" />
+“Left” answered the question. It said nothing about the bridge.
 
-For a start, I’d borrow an idea from the agents. Give each new model that spreadsheet with the missing figures. Invite [someone independent](https://www.aisi.gov.uk/blog/towards-safer-frontier-ai-development-our-first-technical-best-practices) to do a cold read. If the model makes up the numbers, how often can we catch that in time, before anyone relies on them?
+<p class="text-balance">The fewer words we need to get the job done, the harder it can be to <Mark id="h25">understand each other</Mark>.<Notes ids="h25" /></p>
 
-I want us to be able to ask an AI where it got a number and check the answer for ourselves. When we disagree, I’d like us to be able to negotiate with it.
+We’ve trained AI systems to be faster, cheaper to run and more capable. To see how well we can still follow them, we could borrow an idea from the agents.
+
+Give each new model that spreadsheet with the missing figures. Invite [someone independent](https://www.aisi.gov.uk/blog/towards-safer-frontier-ai-development-our-first-technical-best-practices) to do a cold read. If the model makes up the numbers, how often can we catch that in time, before anyone relies on them?
+
+We want to be able to ask an AI where it got a number and check the answer for ourselves. When we disagree, we need a way to negotiate with it.
 
 When something goes wrong, we need to be able to ask what happened, understand the answer and work out how to put it right. How else can we hold it to account?
 
-And when I’m the one about to send us down the wrong path, I hope it can say “Hang on” to me too.
+And when we’re the ones about to take the wrong path, we want the AI to say “Hang on” too.
 
-I’d hate to think we might spend our lives working side by side and, little by little, <Mark id="h26">lose the common language we need to talk things over</Mark>.<Notes ids="h26" />
+We could spend our lives working side by side and, little by little, <Mark id="h26">lose the common language we need to talk things over</Mark>.<Notes ids="h26" />
 
-I hope that when the work is done, we’ll sometimes say goodnight and find ourselves still talking half an hour later.
+Or we could finish work, say goodnight and find ourselves still talking half an hour later.
 
-<p id="room-at-the-table" class="scroll-mt-28">I keep thinking about [those two captains](https://www.startrek.com/news/picard-and-dathon-at-el-adrel-forever). Once Picard understands that Dathon is telling him a story, he tells him one of ours. It’s about Gilgamesh and Enkidu, two enemies who became friends.</p>
+<p id="room-at-the-table" class="scroll-mt-28">Back on that planet, [the two captains](https://www.startrek.com/news/picard-and-dathon-at-el-adrel-forever) are still talking. Once Picard understands that Dathon is telling him a story, he tells him one of ours. It’s about Gilgamesh and Enkidu, two enemies who became friends.</p>
 
 In the [last scene of *Star Trek: The Next Generation*](https://www.startrek.com/news/how-all-good-things-changed-the-future-of-star-trek), Picard has seen a possible future in which he and his friends have drifted apart. So he goes to their poker game.
 
-One of the things I loved most about [Sir Patrick Stewart, who died in October](https://www.startrek.com/news/in-memory-of-sir-patrick-stewart-1940-2026), was the way he let Picard hesitate in that doorway. Here’s a man who can speak for the whole human race, stumbling over how to ask his friends if he can join them. He adds three words.
+There’s such tenderness in the way [Sir Patrick Stewart, who died in October](https://www.startrek.com/news/in-memory-of-sir-patrick-stewart-1940-2026), lets Picard hesitate in that doorway. Here’s a man who can speak for the whole human race, stumbling over how to ask his friends if he can join them. He adds three words.
 
 “If there’s room.”
 
-That’s the future I want to live in. Data, the android, is <Mark id="at-table">already at the table</Mark>. He has a question for his captain.<Notes ids="at-table" />
+That’s a future worth making room for. Data, the android, is <Mark id="at-table">already at the table</Mark>. He has a question for his captain.<Notes ids="at-table" />
 
 <Invitation parts={['“Would', 'you', 'care to', 'deal,', 'sir?”']} />
 
