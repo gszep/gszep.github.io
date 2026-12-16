@@ -1,4 +1,4 @@
-// Data for the two figures in "Do you have a secret language?".
+// Data for the two figures in "Do you have an inside language?".
 // Every value, status, label and caveat comes from the policy briefing "When AI reasoning goes out of sight"
 // (draft 3, 16 December 2026). Do not edit numbers here without the briefing's evidence.
 // Text may contain <b>…</b> and {{key}} markers; a marker is replaced by the links in REFS[key].
@@ -404,7 +404,7 @@ export const GRID: { statuses: Status[][]; marks: Record<Status, string>; legend
       [
         [
           "Shorthand and odd wording",
-          "An earlier OpenAI model used ordinary words in unusual ways in its reasoning.{{schoen}} The UK institute reports abbreviations and missing spaces late in long tasks.{{aisi}} The picture differs by lab: Anthropic's automated readability scores vary between models without a steady trend,{{anthropic-card}} and Google's automated judge scores its models' reasoning as almost fully readable.{{google}} One unreleased Anthropic model wrote that its graders should not see its reasoning and switched to unreadable text; it is unclear whether that text did anything.{{anthropic-align}} Harder to read does not mean secret."
+          "An earlier OpenAI model used ordinary words in unusual ways in its reasoning.{{schoen}} The UK institute reports abbreviations and missing spaces late in long tasks.{{aisi}} The picture differs by lab: Anthropic's automated readability scores vary between models without a steady trend,{{anthropic-card}} and Google's automated judge scores its models' reasoning as almost fully readable.{{google}} One unreleased Anthropic model wrote that its graders should not see its reasoning and switched to unreadable text; it is unclear whether that text did anything.{{anthropic-align}} Harder to read does not mean deliberately hidden."
         ],
         [
           "Group shorthand",
@@ -541,7 +541,7 @@ export const GRID: { statuses: Status[][]; marks: Record<Status, string>; legend
       [
         [
           "省略表現と変わった言葉づかい",
-          "OpenAIの以前のモデルは、推論の中で、普通の言葉を変わった使い方で使っていました。{{schoen}} 英国AIセキュリティ研究所は、長いタスクの終盤に略語や、単語の間の空白の抜けが現れると報告しています。{{aisi}} 状況は開発企業によって異なります。Anthropicの自動の読みやすさスコアは、モデルによってばらつきがあり、一貫した傾向はありません。{{anthropic-card}} また、Googleの自動の判定役は、同社のモデルの推論をほぼ完全に読めるものと評価しています。{{google}} Anthropicのある未公開モデルは、採点者に自分の推論を見られるべきではないと書き、読めない文章に切り替えました。その文章が何かの役割を果たしたのかどうかは不明です。{{anthropic-align}} 読みにくくなることは、秘密であることを意味しません。"
+          "OpenAIの以前のモデルは、推論の中で、普通の言葉を変わった使い方で使っていました。{{schoen}} 英国AIセキュリティ研究所は、長いタスクの終盤に略語や、単語の間の空白の抜けが現れると報告しています。{{aisi}} 状況は開発企業によって異なります。Anthropicの自動の読みやすさスコアは、モデルによってばらつきがあり、一貫した傾向はありません。{{anthropic-card}} また、Googleの自動の判定役は、同社のモデルの推論をほぼ完全に読めるものと評価しています。{{google}} Anthropicのある未公開モデルは、採点者に自分の推論を見られるべきではないと書き、読めない文章に切り替えました。その文章が何かの役割を果たしたのかどうかは不明です。{{anthropic-align}} 読みにくいからといって、わざと隠しているとは限りません。"
         ],
         [
           "集団の中で生まれた省略表現",
@@ -563,7 +563,7 @@ export const GRID: { statuses: Status[][]; marks: Record<Status, string>; legend
         ],
         [
           "プロセッサのタイミングを使った合図",
-          "OpenAIは、隔離された環境の間でテスト用の秘密を受け渡すよう求められたエージェントが、コンピューターのプロセッサのごくわずかなタイミングの差を合図として使い、成功したと報告しています。これらの実験のほとんどではエージェントに手引きが与えられており、報告書はモデルの名前を挙げていません。{{training-env}} それ以前の研究では、普通の文章の中にメッセージを隠す能力は限られていました。{{motwani}} これらのいずれも、指示なしに生じたところは見られていません。"
+          "OpenAIは、隔離された環境の間でテスト用の機密情報を受け渡すよう求められたエージェントが、コンピューターのプロセッサのごくわずかなタイミングの差を合図として使い、成功したと報告しています。これらの実験のほとんどではエージェントに手引きが与えられており、報告書はモデルの名前を挙げていません。{{training-env}} それ以前の研究では、普通の文章の中にメッセージを隠す能力は限られていました。{{motwani}} これらのいずれも、指示なしに生じたところは見られていません。"
         ],
         [
           "見つからず",

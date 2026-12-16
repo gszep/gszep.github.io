@@ -1,5 +1,5 @@
 {
-  "_about": "Margin notes for the post 'Do you have a secret language?'. The notes drift from plain sentences (stage 1) to unreadable scrawl (stage 6). They restate or point at the post; they add no claims. 'plain' is the meaning given to screen readers and in the key at the end of the post.",
+  "_about": "Margin notes for the post 'Do you have an inside language?'. The notes drift from plain sentences (stage 1) to unreadable scrawl (stage 6). They restate or point at the post; they add no claims. 'plain' is the meaning given to screen readers and in the key at the end of the post.",
   "order": ["a1", "a3", "a4", "b5", "b6", "b7", "b8", "c9", "c11", "d12", "d13", "d14", "e15", "e17", "e16", "e18", "e19", "f21", "f22", "f23", "g24", "h25", "h26"],
   "notes": {
     "a1": { "stage": 1, "mark": "underline", "side": "right", "phone": "below", "rot": -1.5,
@@ -9,8 +9,8 @@
       "en": { "anchor": "three words", "note": "Now you are the one on the outside. Hold on to that feeling.", "plain": "Now you are the one on the outside. Hold on to that feeling." },
       "ja": { "anchor": "3つの単語", "note": "今度はあなたが外側です。その気持ちを覚えておいてください。", "plain": "今度はあなたが外側です。その気持ちを覚えておいてください。" } },
     "a4": { "stage": 1, "mark": "underline", "side": "right", "phone": "below", "rot": -1,
-      "en": { "anchor": "useful and fun … do harm", "note": "Two questions for the rest of the page: when is it fun, and when does it do harm?", "plain": "Two questions for the rest of the page: when is it fun, and when does it do harm?" },
-      "ja": { "anchor": "役に立って楽しい … 害になる", "note": "この先ずっと持っていく問いは2つ。いつ楽しくて、いつ害になるのか。", "plain": "この先ずっと持っていく問いは2つ。いつ楽しくて、いつ害になるのか。" } },
+      "en": { "anchor": "useful and fun … alienate others", "note": "Two questions for the rest of the page: when is it fun, and when does it alienate others?", "plain": "Two questions for the rest of the page: when is it fun, and when does it alienate others?" },
+      "ja": { "anchor": "役に立って楽しい … ほかの人を置き去りにする", "note": "この先ずっと持っていく問いは2つ。いつ楽しくて、いつほかの人を置き去りにするのか。", "plain": "この先ずっと持っていく問いは2つ。いつ楽しくて、いつほかの人を置き去りにするのか。" } },
     "b5": { "stage": 2, "mark": "circle", "side": "right", "phone": "below", "rot": -2,
       "en": { "anchor": "41 … 8", "note": "41 words down to 8. Call this “the shrink”.", "plain": "41 words went down to 8. From here on the notes call this “the shrink”." },
       "ja": { "anchor": "41語 … 8語", "note": "41語が8語に。これを「縮み」と呼ぼう。", "plain": "41語が8語になった。ここから先の書き込みでは、これを「縮み」と呼ぶ。" } },
@@ -27,8 +27,8 @@
       "en": { "anchor": "\"NPO\"", "note": "11% got “NPO” vs. 75% w/ plain words", "plain": "11% understood “NPO”, against 75% with plain words." },
       "ja": { "anchor": "「NPO」", "note": "NPO→11%　やさしい言葉→75%", "plain": "「NPO」を理解した人は11%、やさしい言葉では75%。" } },
     "c11": { "stage": 3, "mark": "underline", "side": "right", "phone": "below", "rot": 2.2,
-      "en": { "anchor": "someone who depends on the speaker", "note": "∴ OK w/ TP. Not OK: has to follow, b/c depends on you, & can't.", "plain": "So private language is fine among people who took part. It is a problem when someone has to follow, because they depend on you, and cannot." },
-      "ja": { "anchor": "話し手に頼っている人", "note": "∴ 参アリならOK。×：頼ってて、ついていくしかないのに無理な時", "plain": "だから、参加していた人どうしなら内輪の言葉は問題ない。問題になるのは、頼っているからついていくしかない人が、ついていけない時。" } },
+      "en": { "anchor": "someone who depends on the speaker", "note": "∴ OK w/ TP. Not OK: has to follow, b/c depends on you, & can't.", "plain": "So shared shorthand is fine among people who took part. It is a problem when someone has to follow, because they depend on you, and cannot." },
+      "ja": { "anchor": "話し手に頼っている人", "note": "∴ 参アリならOK。×：頼ってて、ついていくしかないのに無理な時", "plain": "だから、参加していた人どうしなら、ひと言で通じる言い回しを使っても問題ない。問題になるのは、頼っているからついていくしかない人が、ついていけない時。" } },
     "d12": { "stage": 3, "mark": "circle", "side": "right", "phone": "side", "rot": -3, "len": 150,
       "en": { "anchor": "written reasoning", "note": "i.e. text sb. else can read", "plain": "That is, text that somebody else can read." },
       "ja": { "anchor": "書き出した推論", "note": "＝他人が読める文章", "plain": "つまり、ほかの誰かが読める文章のこと。" } },
@@ -69,7 +69,7 @@
       "en": { "anchor": "voluntary or proposed", "note": null, "plain": "Unreadable on purpose." },
       "ja": { "anchor": "自主的なものか、提案の段階にあるもの", "note": null, "plain": "わざと読めなくしてある。" } },
     "h26": { "stage": 6, "mark": "double", "side": "right", "phone": "side", "rot": 5, "len": 170, "scrawl": { "seed": 29, "lines": 2, "glyphs": 7, "digits": "7 0 3 1 1 9 4 0 0 2 8 5" },
-      "en": { "anchor": "Who needs to be able to follow, and can they still?", "note": null, "plain": "Unreadable on purpose." },
-      "ja": { "anchor": "ついていける必要があるのは誰で、その人たちはまだついていけるのでしょうか？", "note": null, "plain": "わざと読めなくしてある。" } }
+      "en": { "anchor": "How can people check whether a system is safe if they can’t understand what they’re checking?", "note": null, "plain": "Unreadable on purpose." },
+      "ja": { "anchor": "何を確かめているのかが分からなければ、人はどうやってシステムの安全性を確かめられるでしょうか？", "note": null, "plain": "わざと読めなくしてある。" } }
   }
 }

@@ -1,6 +1,6 @@
 # Handwriting fonts for margin notes
 
-Used by `src/components/marginalia/` for the hand-annotated layer on "Do you have a secret language?".
+Used by `src/components/marginalia/` for the hand-annotated layer on "Do you have an inside language?".
 Each file is a subset holding only the characters the notes use (made with fontTools `pyftsubset`, WOFF2).
 All four fonts are licensed under the SIL Open Font License, Version 1.1. None declares a Reserved Font Name.
 

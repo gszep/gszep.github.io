@@ -9,6 +9,10 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: 'https://gszep.com',
   output: 'static',
+  redirects: {
+    '/en/blog/do-you-have-a-secret-language': '/en/blog/do-you-have-an-inside-language/',
+    '/ja/blog/do-you-have-a-secret-language': '/ja/blog/do-you-have-an-inside-language/',
+  },
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'ja'],
