@@ -1,0 +1,38 @@
+---
+import MessageStrip, { type Drift } from './MessageStrip.astro';
+
+interface Props { kind: Drift; title: string }
+const { kind, title } = Astro.props;
+const ways: Record<Drift, [number, string]> = {
+  short: [1, 'shorthand'],
+  gap: [2, 'left-out'],
+  code: [3, 'disguise'],
+  answer: [4, 'no-written-steps'],
+  detour: [5, 'somewhere-else'],
+};
+const [number, id] = ways[kind];
+---
+<section class="reasoning-way" aria-labelledby={id}>
+  <h3 id={id}>
+    <MessageStrip kind={kind} />
+    <span><b>{number}.</b> {title}</span>
+  </h3>
+  <slot />
+</section>
+
+<style>
+  .reasoning-way h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    line-height: 1.3;
+    text-wrap: balance;
+    scroll-margin-top: 5rem;
+    break-after: avoid;
+  }
+  .reasoning-way h3 :global(.strip) { flex: none; width: clamp(4.5rem, 19vw, 6.75rem); }
+  .reasoning-way h3 b { color: var(--mn-ink); }
+  @media (max-width: 600px) {
+    .reasoning-way h3 { gap: 0.55rem; font-size: 1.2rem; }
+  }
+</style>

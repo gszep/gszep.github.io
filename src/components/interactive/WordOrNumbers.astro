@@ -1,0 +1,64 @@
+---
+import type { Lang } from './reasoning-opacity-data';
+interface Props { lang: Lang }
+const ja = Astro.props.lang === 'ja';
+const description = ja
+  ? '森の分かれ道。言葉にすると、紙に残るのは「左」。数字の並びをそのまま次の計算に渡すと、両方の道の情報が残ることもある。数字は架空の例。'
+  : 'A fork in the woods. The written reply says “left”. Passing a pattern of numbers straight into the next calculation may keep information about both paths. The numbers are invented.';
+// x, y (at the roots), height scale, lean
+const pines = [
+  [13, 53, .53, 4], [32, 47, .86, -4], [72, 52, .65, -2], [89, 57, 1.03, 3],
+  [103, 44, .44, -5], [139, 49, .67, 4], [18, 107, .92, -4], [35, 115, .62, 4],
+  [128, 114, .73, -4], [147, 108, 1.05, 3], [11, 150, .68, 4], [34, 155, 1.2, -3],
+  [120, 157, 1.13, 4], [143, 151, .55, -5],
+];
+---
+<figure class="ro fork l-body" id="word-or-numbers">
+  <svg role="img" aria-label={description} viewBox="0 0 396 193" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+    <g class="woods">
+      <path d="M5 55q14-5 35-4m20 6q12-6 21 0m8 3q6-7 16-8m18 2q16-6 30-2M6 111l15-3m2 12 17-3m73 1 19-4 10-1m-14 43 21-4M7 156q18-4 37 0"/>
+      {pines.map(([x, y, scale, lean]) => (
+        <g transform={`translate(${x} ${y}) rotate(${lean}) scale(${scale})`}>
+          <path d="M-1 1l.8-12M1-3l.6-5M-1-8l-12 1q7-7 8-12l-6 2q6-7 8-13l-4 1q5-8 7-16 3 12 8 16l-5-1q2 7 8 12l-6-1q4 7 9 11L1-9"/>
+          <path d="M-6-9l6-6m-3 6 4-3m-6-9 5-5m-2 5 3-3m-4-7 3-4" stroke-width="1"/>
+        </g>
+      ))}
+      <path stroke-width="2" d="M48 163C86 123 63 99 42 83S18 56 49 32M53 31Q34 59 62 71C88 85 75 85 99 71S126 47 111 28M115 29Q150 54 115 81T104 163"/>
+      <path d="M50 158q12-17 11-25M72 80l8 5 7-5m12 19q2-6 11-13M31 68q-4-7 0-14M51 100l-4-6m5 12-8-5m64 34 4-7m-3 9 8-6M50 49l5-4m-5 7 7-1M64 67l1-7m3 8 4-5m22 6 3-8m0 6 6-4"/>
+      <path d="M6 161l24-4m-10 5 11-2m98 0 20-3M66 116l-4-5m4 4 1-6m23 39 5 4m-6 1 4 3M57 83l4 1m-11-4 2 2m49-5 4-3" stroke-width=".95"/>
+    </g>
+    <g class="pen" stroke-width="2">
+      <path d="M75 144C81 127 85 110 79 94Q76 86 58 76C44 68 33 59 44 40m-8 5 9-7 3 11"/>
+      <path d="M80 95C97 82 141 69 118 38m-2 9 1-10 9 4" stroke-dasharray="4 4"/>
+      <path d="M158 84q16-27 39-30m-8-4 10 4-6 7M159 96q11 29 37 34m-5-6 8 7-10 4" stroke-width="1.45"/>
+    </g>
+    <g transform="rotate(-4 253 48)">
+      <path d="M213 33q32 1 76-2l-1 37-60 1-10 9 2-10-9 1z"/>
+      <text class="reply" x="250" y="57">{ja ? '左' : 'left'}</text>
+      <path class="pen" d="M300 51q11-2 25-1m-6-5 7 5-7 5M351 65q2-16-10-28m1 8-2-9 9 3" stroke-width="2"/>
+    </g>
+    <g transform="rotate(2 265 126)">
+      <path d="M219 116l-8-1-1 26 8-1m83-25 8 1-1 25-7 1"/>
+      <text class="numbers" x="259" y="134">.4  –.7  .9  …</text>
+      <path class="pen" d="M317 129l15-1m-4-4 6 4-5 5M356 144q1-14-12-29m1 8-2-10 9 3M356 134q0-8 10-20m-8 2 10-3-1 10" stroke-width="2"/>
+      <text x="380" y="122">?</text>
+    </g>
+    <text class="label" x="259" y="20">{ja ? '言葉にすると' : 'Write a word'}</text>
+    <text class="label" x="281" y="104">{ja ? '次の計算に渡すと' : 'Pass the numbers on'}</text>
+    <text class="aside" x="261" y="170">{ja ? '（数字は架空の例）' : '(made-up numbers)'}</text>
+  </svg>
+</figure>
+
+<style>
+  :global(.post-content) figure.fork { max-width: 37rem; padding: 0; margin-block: 1.75rem; scroll-margin-top: 6rem; }
+  .fork svg { display: block; width: 100%; }
+  .woods { color: var(--ro-grey); }
+  .pen, .reply, .numbers { color: var(--mn-ink); }
+  text { font: 500 21px 'MN Hand', cursive; text-anchor: middle; stroke: none; fill: currentColor; }
+  .reply { font-size: 28px; }
+  .numbers { font-size: 20px; }
+  .aside { font-size: 16px; color: var(--ro-grey); }
+  :lang(ja) :is(.label, .reply, .aside) { font-family: 'MN Hand JA', sans-serif; font-size: 16px; }
+  :lang(ja) .reply { font-size: 23px; }
+  :lang(ja) .aside { font-size: 13px; }
+</style>

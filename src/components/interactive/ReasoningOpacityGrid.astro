@@ -1,80 +1,75 @@
 ---
-// Five ways that AI reasoning or communication can go out of view (rows) against four places (columns).
-// Every box links to its evidence, so the figure works without JavaScript; the script only keeps the reader in place.
-import { GRID, rich, type Lang } from './reasoning-opacity-data';
+import { columns, rows, type Lang } from './reasoning-opacity-data';
+import MessageStrip from './MessageStrip.astro';
 import './reasoning-opacity.css';
-import MessageStrip, { type Drift } from './MessageStrip.astro';
-// Grid evidence starts with omission, then shorthand (the illustrated sequence starts with shorthand).
-const rowMarks: Drift[] = ['gap','short','code','answer','detour'];
-
 interface Props { lang?: Lang }
 const { lang = 'en' } = Astro.props;
-const T = GRID[lang];
-const colon = lang === 'ja' ? '：' : ': ';
-const stop = lang === 'ja' ? '。' : '.';
-// A soft hyphen lets the one word that is wider than a phone-sized box break cleanly.
-const soft = (label: string) => label.replace('Unsanctioned', 'Unsanc\u00ADtioned');
-const cells = T.rows.flatMap((row, i) => T.cells[i].map(([label, detail], j) => ({
-  i, j, row: row[0], col: T.cols[j], status: GRID.statuses[i][j], mark: GRID.marks[GRID.statuses[i][j]], label, detail, id: `ro-box-${i + 1}-${j + 1}`,
-})));
+const ja = lang === 'ja';
+const blank = ja ? '今回の調査では例が見つからなかった' : 'No example found in this review';
+const rules = [
+  'M1 3 Q23 2 41 3.4 T78 3 Q90 2.3 99 3.4',
+  'M0 3.3 Q15 2 34 3 T61 2.6 Q91 4 100 2.5',
+  'M1 2 Q26 4.8 50 3 T98 3.2',
+];
 ---
-<div class="ro ro-grid" data-ro-grid>
-  <p class="ro-title">{T.title}</p>
-  <p class="ro-intro">{T.intro}</p>
-  <div class="ro-card">
-    <div class="ro-cells">
-      {T.cols.map((c) => <div class="ro-colhead">{c}</div>)}
-      {T.rows.map((row, i) => (
-        <>
-          <div class={`ro-rowhead${i === T.rows.length - 1 ? ' ro-other' : ''}`}><MessageStrip kind={rowMarks[i]} small/><b>{row[0]}</b> <span>· {row[1]}</span></div>
-          {cells.filter((c) => c.i === i).map((c) => (
-            <a class={`ro-cell ro-${c.status}`} href={`#${c.id}`} data-status={c.status} data-row={c.i} data-col={c.j} aria-label={`${c.row}, ${c.col}${colon}${c.label}`}>
-              <span class="ro-mark" aria-hidden="true">{c.mark}</span><span class="ro-label">{soft(c.label)}</span>
-            </a>
+<div class="ro ro-grid">
+  <table>
+    <caption class="mn-sr">{ja ? 'AIのやり取りが見えにくくなる五つの場合と四つの場所' : 'Five ways AI communication slips out of view, in four places'}</caption>
+    <thead>
+      <tr>
+        <th scope="col">
+          <span class="ro-corner">{ja ? 'どこで？' : 'Where?'}</span>
+          <svg aria-hidden="true" viewBox="0 0 60 15"><path d="M2 14 Q22 10 56 2 M43 2l14 0-7 6"/></svg>
+          <span>{ja ? 'どう？' : 'How?'}</span>
+        </th>
+        {columns.map((col, i) => (
+          <th scope="col">
+            <svg aria-hidden="true" viewBox="0 0 60 46">
+              {i === 0 && <g>
+                <path d="M14 29C3 29 0 15 13 13Q14 4 26 7Q34-1 43 9C56 6 61 23 49 26Q46 34 35 31Q28 38 20 31Q14 32 13 27"/>
+                <path d="M14 34c-6 1-4 7 1 5s3-6-2-5M7 41q-4 1-1 3t2-3M22 20l.5.5M31 19l.4.6m8-1.6.4.5" stroke-width="2.3"/>
+              </g>}
+              {i === 1 && <g>
+                <path d="M32 24q-4 3-13 2l-9 7 2-9C-3 18 4 5 20 4s23 6 18 14M28 15q-6-1-15 1m2 4 8-1"/>
+                <path d="M39 18c18-5 24 12 12 17l3 8-11-6c-14 3-24-6-15-14q4-4 13-5M36 27l.4.3m6-.6.4.3m6-.8.5.4"/>
+              </g>}
+              {i === 2 && <g>
+                <path d="M10 38Q11 25 8 6L34 3l10 9 .2 6M34 4l1 10 10-2M10 38l20-2M16 16l13-1m-12 6 9-.8m-8 6 5-.5"/>
+                <path d="M44 18C28 16 26 40 42 42S62 17 43 18M43 22v8l6 3M34 30l1 0m8 9v-1m10-8h-1"/>
+              </g>}
+              {i === 3 && <g>
+                <path d="M13 5Q30 6 46 3l1 16m-1 10 .5 12-32 1Q15 24 12 4M19 12l20-1m-20 7 16-.8M20 24l8-.3m-8 6 6-.5m-6 6 9-.4"/>
+                <path class="ro-check" d="M32 27q4 2 7 8Q44 24 55 14M34 28l5 5 10-13" stroke-width="2.2"/>
+              </g>}
+            </svg>
+            {col[lang]}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row, i) => (
+        <tr>
+          <th scope="row">
+            <svg class="ro-rule" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+              <path d={rules[i % 3]} vector-effect="non-scaling-stroke"/>
+              {i === 0 && <path d="M0 5Q28 4 52 5T100 5" vector-effect="non-scaling-stroke"/>}
+            </svg>
+            <MessageStrip kind={row.kind} small />
+            {row.label[lang]}
+          </th>
+          {row.cells.map(cell => (
+            <td>
+              {cell
+                ? <a href={cell.url} title={cell.detail[lang]}>{cell.label[lang]}<span class="mn-sr">: {cell.detail[lang]}</span></a>
+                : <><span aria-hidden="true" class="ro-blank">–</span><span class="mn-sr">{blank}</span></>}
+            </td>
           ))}
-        </>
+        </tr>
       ))}
-    </div>
-    <div class="ro-legend">
-      {T.legend.map((text, k) => <span><b class={`ro-c-${GRID.legendColors[k].color}`}>{GRID.legendColors[k].mark}</b> {text}</span>)}
-    </div>
-    <div class="ro-detail" aria-live="polite">
-      <div class="ro-placeholder"><p class="ro-dh">{T.placeholder[0]}</p><p>{T.placeholder[1]}</p></div>
-      {cells.map((c) => (
-        <div class={`ro-d ro-d-${c.status}`} id={c.id}>
-          <p class="ro-dh">{c.row} · {c.col}</p>
-          <p set:html={rich(c.detail, lang)} />
-        </div>
-      ))}
-    </div>
-    <details class="ro-all">
-      <summary>{T.summary}</summary>
-      {cells.filter((c) => c.status !== 'none').map((c) => (
-        <p><b>{c.mark} {c.row} · {c.col}{colon}{c.label}{stop}</b> <Fragment set:html={rich(c.detail, lang)} /></p>
-      ))}
-    </details>
-    <p class="ro-note" set:html={rich(T.note, lang)} />
-  </div>
+    </tbody>
+  </table>
+  <svg class="ro-lines" viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M101 3Q99 19 100 37T99 99M200 1Q202 24 200 52T200 98M299 2Q301 35 300 52T301 100M400 2Q399 17 400 51T399 99" vector-effect="non-scaling-stroke"/>
+  </svg>
 </div>
-
-<script>
-  // Show the evidence for a tapped box in the panel under the grid, without jumping the page.
-  document.querySelectorAll<HTMLElement>('[data-ro-grid]').forEach((root) => {
-    const boxes = [...root.querySelectorAll<HTMLAnchorElement>('.ro-cell')];
-    const show = (box: HTMLAnchorElement) => {
-      boxes.forEach((b) => { b.classList.toggle('ro-sel', b === box); b.setAttribute('aria-pressed', String(b === box)); });
-      root.querySelectorAll('.ro-d').forEach((d) => d.classList.toggle('ro-on', '#' + d.id === box.hash));
-      root.classList.add('ro-picked');
-    };
-    root.classList.add('ro-js');
-    boxes.forEach((box) => {
-      box.setAttribute('role', 'button');
-      box.setAttribute('aria-pressed', 'false');
-      box.addEventListener('click', (e) => { e.preventDefault(); show(box); });
-      box.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); show(box); } });
-    });
-    const linked = boxes.find((b) => b.hash && b.hash === location.hash);
-    if (linked) show(linked);
-    window.addEventListener('beforeprint', () => { const all = root.querySelector<HTMLDetailsElement>('.ro-all'); if (all) all.open = true; });
-  });
-</script>
