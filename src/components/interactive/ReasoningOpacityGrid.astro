@@ -1,0 +1,77 @@
+---
+// Five ways that AI reasoning or communication can go out of view (rows) against four places (columns).
+// Every box links to its evidence, so the figure works without JavaScript; the script only keeps the reader in place.
+import { GRID, rich, type Lang } from './reasoning-opacity-data';
+import './reasoning-opacity.css';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const T = GRID[lang];
+const colon = lang === 'ja' ? '：' : ': ';
+const stop = lang === 'ja' ? '。' : '.';
+// A soft hyphen lets the one word that is wider than a phone-sized box break cleanly.
+const soft = (label: string) => label.replace('Unsanctioned', 'Unsanc\u00ADtioned');
+const cells = T.rows.flatMap((row, i) => T.cells[i].map(([label, detail], j) => ({
+  i, j, row: row[0], col: T.cols[j], status: GRID.statuses[i][j], mark: GRID.marks[GRID.statuses[i][j]], label, detail, id: `ro-box-${i + 1}-${j + 1}`,
+})));
+---
+<div class="ro ro-grid" data-ro-grid>
+  <p class="ro-title">{T.title}</p>
+  <p class="ro-intro">{T.intro}</p>
+  <div class="ro-card">
+    <div class="ro-cells">
+      {T.cols.map((c) => <div class="ro-colhead">{c}</div>)}
+      {T.rows.map((row, i) => (
+        <>
+          <div class={`ro-rowhead${i === T.rows.length - 1 ? ' ro-other' : ''}`}><b>{row[0]}</b> <span>· {row[1]}</span></div>
+          {cells.filter((c) => c.i === i).map((c) => (
+            <a class={`ro-cell ro-${c.status}`} href={`#${c.id}`} data-status={c.status} data-row={c.i} data-col={c.j} aria-label={`${c.row}, ${c.col}${colon}${c.label}`}>
+              <span class="ro-mark" aria-hidden="true">{c.mark}</span><span class="ro-label">{soft(c.label)}</span>
+            </a>
+          ))}
+        </>
+      ))}
+    </div>
+    <div class="ro-legend">
+      {T.legend.map((text, k) => <span><b class={`ro-c-${GRID.legendColors[k].color}`}>{GRID.legendColors[k].mark}</b> {text}</span>)}
+    </div>
+    <div class="ro-detail" aria-live="polite">
+      <div class="ro-placeholder"><p class="ro-dh">{T.placeholder[0]}</p><p>{T.placeholder[1]}</p></div>
+      {cells.map((c) => (
+        <div class={`ro-d ro-d-${c.status}`} id={c.id}>
+          <p class="ro-dh">{c.row} · {c.col}</p>
+          <p set:html={rich(c.detail, lang)} />
+        </div>
+      ))}
+    </div>
+    <details class="ro-all">
+      <summary>{T.summary}</summary>
+      {cells.filter((c) => c.status !== 'none').map((c) => (
+        <p><b>{c.mark} {c.row} · {c.col}{colon}{c.label}{stop}</b> <Fragment set:html={rich(c.detail, lang)} /></p>
+      ))}
+    </details>
+    <p class="ro-note" set:html={rich(T.note, lang)} />
+  </div>
+</div>
+
+<script>
+  // Show the evidence for a tapped box in the panel under the grid, without jumping the page.
+  document.querySelectorAll<HTMLElement>('[data-ro-grid]').forEach((root) => {
+    const boxes = [...root.querySelectorAll<HTMLAnchorElement>('.ro-cell')];
+    const show = (box: HTMLAnchorElement) => {
+      boxes.forEach((b) => { b.classList.toggle('ro-sel', b === box); b.setAttribute('aria-pressed', String(b === box)); });
+      root.querySelectorAll('.ro-d').forEach((d) => d.classList.toggle('ro-on', '#' + d.id === box.hash));
+      root.classList.add('ro-picked');
+    };
+    root.classList.add('ro-js');
+    boxes.forEach((box) => {
+      box.setAttribute('role', 'button');
+      box.setAttribute('aria-pressed', 'false');
+      box.addEventListener('click', (e) => { e.preventDefault(); show(box); });
+      box.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); show(box); } });
+    });
+    const linked = boxes.find((b) => b.hash && b.hash === location.hash);
+    if (linked) show(linked);
+    window.addEventListener('beforeprint', () => { const all = root.querySelector<HTMLDetailsElement>('.ro-all'); if (all) all.open = true; });
+  });
+</script>
