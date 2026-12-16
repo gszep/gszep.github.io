@@ -1,0 +1,92 @@
+---
+import { intrusions, proofWindows } from './cyber-lifetime';
+
+interface Props { lang: 'en' | 'ja'; topic: 'security' | 'maths' }
+const { lang, topic } = Astro.props;
+const ja = lang === 'ja';
+const day = new Intl.DateTimeFormat(ja ? 'ja-JP' : 'en-GB', {
+  day: 'numeric', month: 'short', timeZone: 'UTC',
+});
+const labels = topic === 'security'
+  ? intrusions.map(r => String(r.year))
+  : proofWindows.map(r => day.format(Date.parse(r.end)));
+const charts = topic === 'security' ? [
+  {
+    id: 'attack', title: ja ? '攻撃：別の端末に移るまで' : 'Attack: reaching a second machine',
+    unit: ja ? '最初の侵入からの平均時間（分）' : 'Mean minutes from initial access',
+    values: intrusions.map(r => r.meanMinutesToSecondHost), max: 100,
+  },
+  {
+    id: 'detection', title: ja ? '防御：侵入に気づくまで' : 'Defence: detecting the intrusion',
+    unit: ja ? '侵入から発見までの日数の中央値（日）' : 'Median days from initial access',
+    values: intrusions.map(r => r.medianDaysToDiscovery), max: 24,
+  },
+] : [
+  {
+    id: 'solutions', title: ja ? 'Epochの一覧にある解答の総数' : 'All solutions on Epoch’s list',
+    unit: ja ? '同じ予想への複数の解答も含む（28日間）' : 'Per 28 days, including repeat solutions',
+    values: proofWindows.map(r => r.solutions), max: 40,
+  },
+  {
+    id: 'firsts', title: ja ? '初めて解決した予想の数' : 'Newly resolved conjectures',
+    unit: ja ? '最初の解答だけを数える（28日間）' : 'Per 28 days, first report only',
+    values: proofWindows.map(r => r.firsts), max: 40,
+  },
+];
+const x = (i: number) => 47 + 262 * i / (labels.length - 1);
+const y = (value: number, max: number) => 134 - 106 * value / max;
+---
+<div class="trends">
+  {charts.map(({ id, title, unit, values, max }) => (
+    <div class={id}>
+      <strong>{title}</strong>
+      <div class="unit">{unit}</div>
+      <svg viewBox="0 0 340 164" role="img" aria-label={`${title}. ${unit}. ${values.map((v, i) => `${labels[i]}: ${v}`).join(', ')}`}>
+        {[max, max / 2, 0].map(tick => (
+          <g transform={`translate(0 ${y(tick, max)})`}>
+            <line x1="31" x2="326" stroke-dasharray={tick ? '3 4' : undefined} />
+            <text x="24" y="4" text-anchor="end">{tick}</text>
+          </g>
+        ))}
+        <polyline points={values.map((v, i) => `${x(i)},${y(v, max)}`).join(' ')} />
+        {values.map((v, i) => (
+          <g transform={`translate(${x(i)} 0)`}>
+            <circle cy={y(v, max)} r="4.5" />
+            <text class="value" y={y(v, max) - 10} text-anchor="middle">{v}</text>
+            <text y="156" text-anchor="middle">{labels[i]}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  ))}
+</div>
+
+<style>
+  .trends {
+    max-width: 50rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem 2.25rem;
+    margin: 0 auto 1rem;
+    font: 1rem/1.4 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+  .trends > div { border-top: 2px solid var(--ink); padding-top: 0.65rem; }
+  .attack { --ink: #b24120; }
+  .detection, .firsts { --ink: #14746c; }
+  .solutions { --ink: #6047a5; }
+  :global(.dark) .attack { --ink: #ffa580; }
+  :global(.dark) .detection, :global(.dark) .firsts { --ink: #68d5be; }
+  :global(.dark) .solutions { --ink: #c3afff; }
+  .unit { font-size: 0.875rem; margin-top: 0.2rem; }
+  svg { display: block; width: 100%; margin-top: 0.75rem; }
+  line { stroke: var(--post-separator); }
+  polyline { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  text { fill: var(--post-text); font-size: 13px; }
+  circle, .value { fill: var(--ink); }
+  .value { font-size: 16px; font-weight: 650; }
+  @media (max-width: 760px) {
+    .trends { grid-template-columns: 1fr; max-width: 24rem; }
+  }
+</style>
