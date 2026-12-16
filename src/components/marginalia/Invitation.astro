@@ -36,47 +36,41 @@ const hand = ['offer', 'guest', 'play', 'deal', 'address'] as const;
 <script is:inline>
   (() => {
     const line = document.getElementById('the-invitation');
-    if (!line || !line.animate || !window.IntersectionObserver ||
+    if (!line || !window.IntersectionObserver ||
         !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
-    // The printed words always hold their place, even while the ink is visible.
-    function flicker(levels, duration, delay, stagger) {
-      line.querySelectorAll('.phrase').forEach((part, i) => {
-        const timing = {
-          duration, delay: delay + stagger * i, easing: 'ease-in-out',
-          fill: levels[0] === 0 ? 'backwards' : 'none',
-        };
-        part.querySelector('.words').animate({ opacity: levels }, timing);
-        part.querySelector('.ink').animate({ opacity: levels.map(n => 1 - n) }, timing);
+    const parts = line.querySelectorAll('.phrase');
+    const page = document.documentElement;
+    const style = getComputedStyle(line);
+
+    function scrub() {
+      // From the bottom of the screen to the invitation's anchor, or the end
+      // of the page if a tall screen leaves less room to scroll.
+      const top = line.getBoundingClientRect().top;
+      const travel = Math.min(page.clientHeight - parseFloat(style.scrollMarginTop),
+                              page.scrollHeight - scrollY - top);
+      const progress = (page.clientHeight - top) / travel;
+
+      // Draw the speech line on the first reveal. Keep it through the flicker.
+      line.toggleAttribute('data-encoded', progress < 0.26);
+      parts.forEach((part, i) => {
+        // Switch whole fragments so stopping mid-gesture never blurs two alphabets.
+        const unread = progress < 0.26 + i * 0.03;
+        const flicker = progress >= 0.84 + i * 0.006 && progress < 0.93 + i * 0.012;
+        part.toggleAttribute('data-encoded', unread || flicker);
       });
     }
 
-    const entry = new IntersectionObserver(([item]) => {
-      if (item.intersectionRatio < 0.8 && item.boundingClientRect.top > 0) return;
-      entry.disconnect();
-      line.removeAttribute('data-encoded');
-      if (!item.isIntersecting) return;
-
-      const start = performance.now();
-      // The first reading comes into focus a few words at a time.
-      flicker([0, 0, 0, 0.68, 0.18, 1], 790, 0, 95);
-      const art = document.querySelector('#the-card-game img');
-      function atTable() {
-        const top = line.getBoundingClientRect().top;
-        const picture = art?.getBoundingClientRect();
-        // On short screens the line can leave before the whole drawing fits.
-        if (top > innerHeight * 0.36 && picture && picture.bottom - picture.height * 0.2 > innerHeight) return;
-        removeEventListener('scroll', atTable);
-        removeEventListener('resize', atTable);
-        // Leave enough time to read it even if one swipe brought both into view.
-        const pause = Math.max(0, start + 1940 - performance.now());
-        flicker([1, 0.3, 0.58, 0, 0, 0, 0, 0.36, 1], 770, pause, 28);
+    // Only follow the reader's thumb near the table, in either direction.
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        addEventListener('scroll', scrub, { passive: true });
+        addEventListener('resize', scrub);
+      } else {
+        removeEventListener('scroll', scrub);
+        removeEventListener('resize', scrub);
       }
-      addEventListener('scroll', atTable, { passive: true });
-      addEventListener('resize', atTable);
-      atTable();
-    }, { threshold: 0.8 });
-    line.setAttribute('data-encoded', '');
-    entry.observe(line);
+      scrub();
+    }, { rootMargin: '200px 0px' }).observe(line);
   })();
 </script>
