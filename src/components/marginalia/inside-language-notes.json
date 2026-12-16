@@ -1,6 +1,6 @@
 {
   "_about": "Margin notes for the post 'Do you have an inside language?'. The notes drift from plain sentences (stage 1) to unreadable scrawl (stage 6). They restate or point at the post; they add no claims. 'plain' is the meaning given to screen readers and in the key at the end of the post.",
-  "order": ["a1", "a3", "a4", "b5", "b6", "b7", "b8", "c9", "c11", "d12", "d13", "d14", "e15", "e17", "e16", "e18", "e19", "f21", "f22", "f23", "g24", "h25", "h26"],
+  "order": ["a1", "a3", "a4", "b5", "b6", "b7", "b8", "c9", "c10", "c11", "d12", "d13", "d14", "e15", "e17", "e16", "e18", "e19", "f21", "f22", "f23", "g24", "h25", "h26"],
   "notes": {
     "a1": { "stage": 1, "mark": "underline", "side": "right", "phone": "below", "rot": -1.5,
       "en": { "anchor": "a word that you and one other person use", "note": "Have you got yours in mind? Keep hold of it.", "plain": "Have you got yours in mind? Keep hold of it." },
@@ -26,6 +26,9 @@
     "c9": { "stage": 3, "mark": "circle", "side": "right", "phone": "below", "rot": -2.5,
       "en": { "anchor": "\"NPO\"", "note": "11% got “NPO” vs. 75% w/ plain words", "plain": "11% understood “NPO”, against 75% with plain words." },
       "ja": { "anchor": "「NPO」", "note": "NPO→11%　やさしい言葉→75%", "plain": "「NPO」を理解した人は11%、やさしい言葉では75%。" } },
+    "c10": { "stage": 3, "mark": "circle", "side": "right", "phone": "none", "rot": -3, "practice": true,
+      "en": { "anchor": "U … zero", "note": "U / 0", "plain": "Three pencil attempts pair the letter U with the digit 0. As the ends of the U draw closer, it looks more like the zero beside it." },
+      "ja": { "anchor": "U … ゼロ", "note": "U / 0", "plain": "余白には、文字のUと数字の0が鉛筆で3組描いてあります。Uの上のすき間が狭くなると、隣の0によく似て見えます。" } },
     "c11": { "stage": 3, "mark": "underline", "side": "right", "phone": "below", "rot": 2.2,
       "en": { "anchor": "someone who depends on the speaker", "note": "∴ OK w/ TP. Not OK: has to follow, b/c depends on you, & can't.", "plain": "So shared shorthand is fine among people who took part. It is a problem when someone has to follow, because they depend on you, and cannot." },
       "ja": { "anchor": "話し手に頼っている人", "note": "∴ 参アリならOK。×：頼ってて、ついていくしかないのに無理な時", "plain": "だから、参加していた人どうしなら、ひと言で通じる言い回しを使っても問題ない。問題になるのは、頼っているからついていくしかない人が、ついていけない時。" } },

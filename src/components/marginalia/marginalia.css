@@ -178,3 +178,13 @@
 .mn-key li { margin-bottom: 0.7rem; }
 .mn-key li > span { display: block; }
 .mn-key-plain { color: var(--post-text, #353535); }
+
+/* Keep the practice pairs upright in the ruled margin, in either language. */
+.mn-practice-sheet { display: block; width: 52px; height: auto; color: #65615d; }
+.dark .mn-practice-sheet { color: #c5c1bb; }
+.mn-practice-label { font: 10px system-ui, sans-serif; text-anchor: middle; fill: currentColor; }
+.mn-practice-pencil { fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1179.98px) {
+  .mn-note.mn-practice { display: block; position: absolute; right: 0; width: 34px; }
+  .mn-practice-sheet { width: 34px; }
+}
