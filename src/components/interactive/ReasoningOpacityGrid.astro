@@ -3,6 +3,9 @@
 // Every box links to its evidence, so the figure works without JavaScript; the script only keeps the reader in place.
 import { GRID, rich, type Lang } from './reasoning-opacity-data';
 import './reasoning-opacity.css';
+import MessageStrip, { type Drift } from './MessageStrip.astro';
+// Grid evidence starts with omission, then shorthand (the illustrated sequence starts with shorthand).
+const rowMarks: Drift[] = ['gap','short','code','answer','detour'];
 
 interface Props { lang?: Lang }
 const { lang = 'en' } = Astro.props;
@@ -23,7 +26,7 @@ const cells = T.rows.flatMap((row, i) => T.cells[i].map(([label, detail], j) => 
       {T.cols.map((c) => <div class="ro-colhead">{c}</div>)}
       {T.rows.map((row, i) => (
         <>
-          <div class={`ro-rowhead${i === T.rows.length - 1 ? ' ro-other' : ''}`}><b>{row[0]}</b> <span>· {row[1]}</span></div>
+          <div class={`ro-rowhead${i === T.rows.length - 1 ? ' ro-other' : ''}`}><MessageStrip kind={rowMarks[i]} small/><b>{row[0]}</b> <span>· {row[1]}</span></div>
           {cells.filter((c) => c.i === i).map((c) => (
             <a class={`ro-cell ro-${c.status}`} href={`#${c.id}`} data-status={c.status} data-row={c.i} data-col={c.j} aria-label={`${c.row}, ${c.col}${colon}${c.label}`}>
               <span class="ro-mark" aria-hidden="true">{c.mark}</span><span class="ro-label">{soft(c.label)}</span>

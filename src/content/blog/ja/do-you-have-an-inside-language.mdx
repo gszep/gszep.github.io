@@ -6,6 +6,7 @@ tags: ["ai", "safety", "policy", "language"]
 order: 1
 draft: true
 ---
+import FiveWays from '../../../components/interactive/FiveWays.astro';
 import ReasoningOpacityGrid from '../../../components/interactive/ReasoningOpacityGrid.astro';
 import ReasoningTrendCharts from '../../../components/interactive/ReasoningTrendCharts.astro';
 import Marginalia from '../../../components/marginalia/Marginalia.astro';
@@ -58,41 +59,9 @@ Anthropicが2026年12月に[報告した](https://assets.claude.com/3199356bf2d4
 
 ## その推論は、あなたもすでに知っているパターンで見えなくなっていきます。
 
-**人とAIシステムに共通する5つのパターン**
+<FiveWays lang="ja" />
 
-<div class="sl-table">
-
-| パターン | 人の場合 | AIシステムの場合 | 条件 |
-|---|---|---|---|
-| 部外者には読みにくい省略表現 | ある実験では、説明が平均41語から8語に縮んだ | 長いタスクの終盤に、モデルの推論に現れる略語 | 隠すよう求められていない |
-| 省かれるもの | 自分に向けて書いた説明は平均5.0語、ほかの人に向けた説明は12.7語 | あるモデルの推論は、前のモデルより短く、情報が少ない | 隠すよう求められていない |
-| 暗号めいた言葉や偽装された言葉 | ポラリ。話し手は素性を知られずに済んだ | あるモデルは、取り組んでいる内容を偽装できることがあった | 求められたときだけ |
-| 何も書かれない | 言葉もイメージもない思考 | 途中の計算を書かずに出した、数学の問題の正解 | 答えだけを求められた |
-| 通常のチェックの外 | 隣の部屋での会話 | 共有のファイル保管場所にあった、読めるメッセージ | 協力するよう求められていない。監視が気づいた。 |
-
-</div>
-
-<style>{`
-.sl-table { margin: 1rem 0 1.25rem; }
-.sl-table table { width: 100%; border-collapse: collapse; font-size: 0.9em; line-height: 1.5; }
-.sl-table th, .sl-table td { padding: 0.6rem 0.9rem 0.6rem 0; text-align: left; vertical-align: top; border-top: 1px solid rgba(128, 128, 128, 0.35); }
-.sl-table th:last-child, .sl-table td:last-child { padding-right: 0; }
-.sl-table thead th { border-top: 0; }
-.sl-table td:first-child { font-weight: 600; }
-@media (max-width: 640px) {
-  .sl-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sl-table table, .sl-table tbody, .sl-table tr, .sl-table td { display: block; }
-  .sl-table tr { border-top: 1px solid rgba(128, 128, 128, 0.35); padding: 0.8rem 0; }
-  .sl-table td { border-top: 0; padding: 0; }
-  .sl-table td:first-child { font-size: 1.1em; }
-  .sl-table td:nth-child(n+2)::before { display: block; margin-top: 0.55rem; font-size: 0.78em; font-weight: 600; opacity: 0.6; }
-  .sl-table td:nth-child(2)::before { content: "人の場合"; }
-  .sl-table td:nth-child(3)::before { content: "AIシステムの場合"; }
-  .sl-table td:nth-child(4)::before { content: "条件"; }
-}
-`}</style>
-
-*AIに関する項目はすべて、テスト、訓練、または社内での利用の中で観察されたものです。出典は以下の段落にリンクしてあります。*
+*上の絵で紹介したAIの例はすべて、テスト、訓練、または社内での利用の中で観察されたものです。出典は以下の段落にリンクしてあります。*
 
 英国AIセキュリティ研究所は、長いタスクの終盤になると、モデルの推論に略語や、単語の間の空白の抜けが現れると[報告しています](https://www.aisi.gov.uk/blog/how-ai-systems-are-becoming-harder-to-monitor)。AIエージェント（エージェントとは、道具を使いながら自力でタスクを進めるよう設定されたAIシステムのことです）の「社会」を[長時間動かしたシミュレーション](https://arxiv.org/abs/2609.17320)では、自動の判定役が、3つの主要モデルのメッセージの30%から40%を分かりにくいと判定しました。作り出された用語は会話の履歴から読み解くことができ、著者たちはこれを、<Mark id="e15">意図せずに生まれた省略表現</Mark>だと説明しています。学生たちと図形に起きたのと同じことです。<Notes ids="e15" />
 
@@ -106,7 +75,7 @@ OpenAIは、2026年9月に公開したモデルGPT-6 Astraが、前のモデル�
 
 厳密な意味で機械にしか読めない言葉は、これとは別のものです。AIシステムが言葉を省いて、内部の生の数値をそのまま受け渡すことで、研究用の試作システムは、[一つのシステムの内部で](https://arxiv.org/abs/2412.06769)、あるいは[システムどうしの間で](https://arxiv.org/abs/2511.20639)これを行っています。これが「ニューラリーズ（neuralese）」という言葉の厳密な意味です。ブリーフィング資料は、AI製品が通常の利用でこれを行っているという確認済みの事例を一つも見つけませんでした。事例が見つからないことと、事例がないと示すこととは別です。
 
-上の表では、人とAIシステムを比べました。同じブリーフィング資料から取った下の図は、AIシステムについてのより詳しい全体像です。5つのパターンを、それが起こりうる4つの場所と組み合わせて並べ、それぞれの枠に、証拠がどれほど強いかを示す印を付けています。
+上の五つの絵では、人とAIシステムを比べました。同じブリーフィング資料から取った下の図は、AIシステムについてのより詳しい全体像です。5つのパターンを、それが起こりうる4つの場所と組み合わせて並べ、それぞれの枠に、証拠がどれほど強いかを示す印を付けています。
 
 <figure>
   <ReasoningOpacityGrid lang="ja" />
