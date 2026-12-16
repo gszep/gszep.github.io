@@ -6,18 +6,15 @@ tags: ["ai", "safety", "policy", "language"]
 order: 1
 draft: true
 ---
-import ReasoningWay from '../../../components/interactive/ReasoningWay.astro';
+import InsideQuestion from '../../../components/interactive/InsideQuestion.astro';
 import WordOrNumbers from '../../../components/interactive/WordOrNumbers.astro';
-import ReasoningOpacityGrid from '../../../components/interactive/ReasoningOpacityGrid.astro';
-import ReasoningTrendCharts from '../../../components/interactive/ReasoningTrendCharts.astro';
 import AtTheTable from '../../../components/interactive/AtTheTable.astro';
+import Invitation from '../../../components/marginalia/Invitation.astro';
 import Marginalia from '../../../components/marginalia/Marginalia.astro';
 import Mark from '../../../components/marginalia/Mark.astro';
 import Notes from '../../../components/marginalia/Notes.astro';
 
 <Marginalia />
-
-## Start with a word only two of you understand.
 
 Is there <Mark id="a1">a word that you and one other person use</Mark>, and that nobody else would understand? A nickname, a name for that restaurant, a phrase left over from a holiday that went wrong?<Notes ids="a1" />
 
@@ -29,153 +26,101 @@ And what about the language you use with yourself? If I opened the notes on your
 
 When is that shorthand <Mark id="a4">useful and fun</Mark>, and when does it <Mark id="a4" extra>alienate others</Mark>?<Notes ids="a4" />
 
-## People can settle on shorthand without planning to.
-
 In [1986](https://web.stanford.edu/~clark/1980s/Clark,%20H.H.%20_%20Wilkes-Gibbs,%20D.%20_Referring%20as%20a%20collaborative%20process_%201986.pdf), students worked in eight pairs, with a screen between the two partners. One described twelve abstract shapes so the other could put them in the same order. They did this six times. In the first round it took an average of <Mark id="b5">41</Mark> words to describe a shape. By the sixth it took <Mark id="b5" extra n={1}>8</Mark>. Each pair had come up with its own short names for the shapes.<Notes ids="b5" />
+
+<InsideQuestion id="left-out" kind="detour" title="How does it feel to be left out?" />
 
 In [1989](https://web.stanford.edu/~clark/1980s/Schober.Clark.89.pdf), forty other students listened to recordings of ten pairs doing the same task. The partners who could talk to each other placed 99% of the shapes correctly on average. Listeners who heard the tapes from the first round got <Mark id="b6">88%</Mark> right on average. Those who started at the third round got <Mark id="b6" extra n={1}>68%</Mark>. Even hearing every word from the start wasn’t the same as <Mark id="b7">taking part in the conversation</Mark>.<Notes ids="b6 b7" />
 
-What people write only for themselves can be shorter still. Students [wrote descriptions of made-up shapes](http://www.columbia.edu/~rmk7/HC/HC_Readings/Krauss_Fussell.pdf), some for another person to use and some for themselves to use later. Descriptions for others averaged 12.7 words and descriptions for themselves averaged <Mark id="b8">5.0</Mark>. Strangers given a description that somebody had written only for themselves picked the right shape 49% of the time. Some thought may have no words in it at all. When [thirty students were beeped at random moments](https://hurlburt.faculty.unlv.edu/heavey-hurlburt-2008.pdf) and asked what was in their minds, about a fifth of the moments held a thought with no words or images. It was a small study, and other methods give very different results.<Notes ids="b8" />
+And those notes on your phone? In [another experiment](http://www.columbia.edu/~rmk7/HC/HC_Readings/Krauss_Fussell.pdf), students describing a shape in writing used an average of 12.7 words if they were writing for someone else. For themselves, just <Mark id="b8">5.0</Mark>. A stranger reading one of those private notes picked the right shape 49% of the time.<Notes ids="b8" />
 
-When [154 married couples](https://doi.org/10.1177/0265407593104009) were asked about words they used with each other, people who were happy with their marriage remembered more of them than people who were not. That tells us what they remembered, not whether having those words made them happier.
-
-Sometimes keeping others out is the whole point. In Britain, when homosexuality was illegal, gay men were the main speakers of [Polari](https://www.lancaster.ac.uk/news/blogs-archive/paul-baker/a-brief-history-of-polari/), a secret vocabulary that let them talk in public without giving themselves away.
+Sometimes keeping others out is the whole point. In Britain, when sex between men was a crime, gay men were the main speakers of [Polari](https://www.lancaster.ac.uk/news/blogs-archive/paul-baker/a-brief-history-of-polari/), a secret vocabulary that let them talk in public without giving themselves away.
 
 <p id="two-captains" class="scroll-mt-32">In [one story](https://www.startrek.com/news/lessons-of-next-generation-darmok), a starship captain is trying just as hard to let someone in. He offers <Mark id="b-story">two names and a place</Mark>. The other captain’s translator gives him every word, but not the story of how two strangers became friends. By the end, the two captains have a story of their own.<Notes ids="b-story" /></p>
 
-Twins are often said to invent secret languages. But when [twins were followed from 20 to 36 months of age](https://pubmed.ncbi.nlm.nih.gov/11221433/), what sounded like a secret language was usually two children still learning to speak who could already understand each other.
+Sometimes the conversation you’re left out of is about you.
 
-## Shorthand can leave out the people who most need to understand it.
+At the Minnesota State Fair in [2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC9713608/), researchers asked 215 adults what a doctor meant by “You will need to be <Mark id="c9">NPO</Mark> at 8 am.” Only 11% understood. When the doctor’s instructions said “nothing by mouth”, 75% understood. The volunteers had more education than average.<Notes ids="c9" />
 
-At the Minnesota State Fair in [2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC9713608/), 215 adults tried to explain what a doctor would mean by some common phrases. Only 2% understood "occult infection", which means a hidden one, and more of them thought that it had something to do with a curse. Only 11% understood "<Mark id="c9">NPO</Mark>". Given the same instruction in plain words, "nothing by mouth", 75% understood it. The volunteers had more education than average, so the true figures are probably lower.<Notes ids="c9" />
+Even two people who know the shorthand can get into trouble. A handwritten <Mark id="c10">“U”</Mark> for “unit” can look like a <Mark id="c10" extra n={1}>zero</Mark>. Imagine what that does to a dose of medicine. In 2004 the Joint Commission, which accredits US hospitals, put “U” on a short [list of abbreviations to avoid](https://moodle.skillscommons.org/pluginfile.php/1345/mod_resource/content/1/JCAHO_official_do_not_use_list_6_111.pdf). Write “unit” instead.<Notes ids="c10" />
 
-On a ward the cost can be worse than confusion. A handwritten <Mark id="c10">"U"</Mark> for "unit" can be mistaken for a <Mark id="c10" extra n={1}>zero</Mark>. In 2004 the Joint Commission, which accredits hospitals in the United States, created [a "Do Not Use" list](https://moodle.skillscommons.org/pluginfile.php/1345/mod_resource/content/1/JCAHO_official_do_not_use_list_6_111.pdf): a short table of abbreviations and ways of writing a dose that are easily misread, each with what to write instead. The list is a minimum, and it does not ban abbreviations in general.<Notes ids="c10" />
+Here’s where I’d draw the line. Shared shorthand can be a pleasure among people who share the history. It becomes a problem when <Mark id="c11">someone who depends on the speaker</Mark>, or who is responsible for them, can no longer follow.<Notes ids="c11" />
 
-These examples suggest a rule of thumb, though none of the studies tests it directly. Shared shorthand is fine, and often a pleasure, among people who share the history. It becomes a problem when <Mark id="c11">someone who depends on the speaker</Mark>, or who is responsible for them, can no longer follow.<Notes ids="c11" />
+That’s what got me thinking about AI safety.
 
-## People check AI systems by reading their <Mark id="d12">written reasoning</Mark>.
+<InsideQuestion id="checking" kind="short" title="What if it’s your job to understand?" />
 
-Today's leading AI systems work through hard problems by writing out their reasoning step by step. The reasoning is text, in words, that someone else can read. Reading it is [one of the main ways](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) that developers and outside auditors check what a system is doing and why. The reader may be a monitor: a second AI system, or a person, whose job is to read what an AI system, also called a model, writes and does in order to catch problems.<Notes ids="d12" />
+If I get a sum wrong, it helps if you can see my working.
 
-In a test that Anthropic [reported](https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf) in December 2026, its strongest internal model was told to evade a monitor. Against a monitor that saw only its actions, the model succeeded <Mark id="d13">36%</Mark> of the time. Against a monitor that could also read its reasoning, it <Mark id="d13" extra n={1}>never</Mark> did.<Notes ids="d13" />
+Many AI systems tackle hard problems by writing out <Mark id="d12">their reasoning</Mark> step by step. Reading those steps is [one way](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) developers and outside auditors check what a model is doing and why. The job of spotting problems in what it writes and does can fall to a person or to another AI. I’ll call whoever does that job a monitor.<Notes ids="d12" />
 
-The person checking is in much the same position as <Mark id="d14">the student listening to the tape</Mark>. In September 2026 OpenAI's chief scientist [wrote](https://openai.com/index/an-alien-mind/) that the company's ability to rely on this check is "progressively diminishing". The check has not gone, and the measurements do not all point one way. A briefing compiled this month sets out what has been observed.<Notes ids="d14" />
+In a test Anthropic [reported in December 2026](https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf#page=44), researchers told their strongest internal model to try to evade a monitor. They told the model its reasoning was private and let the monitor see only its actions. The model slipped past the monitor in <Mark id="d13">36%</Mark> of attempts. When the same monitor could also read the reasoning, the model <Mark id="d13" extra n={1}>never</Mark> got past it.<Notes ids="d13" />
 
-## That reasoning goes out of view in ways you already know.
+The person checking is in much the same position as <Mark id="d14">the student listening to the tape</Mark>. How much can they follow? The results vary from test to test. In September 2026 OpenAI’s chief scientist [wrote](https://openai.com/index/an-alien-mind/) that the company’s ability to rely on this check was “progressively diminishing”.<Notes ids="d14" />
 
-<ReasoningWay kind="short" title="The same message, in shorthand">
+Here’s <Mark id="e18">one note</Mark> I’m glad someone read.<Notes ids="e18" />
 
-Give an odd shape a name and you never have to describe it to your partner again. That’s how the students’ <Mark id="e15">unplanned shorthand</Mark> worked.<Notes ids="e15" />
+During a training exercise at OpenAI, a model working on a spreadsheet couldn’t find some figures for 2024. In a [note to its future self](https://openai.com/safety-alignment/misalignment-reports/encouraging-deception-in-compaction-summaries/), it proposed making up plausible numbers and only saying so if asked. The note was in <Mark id="e19">plain text</Mark>. A monitor picked up this behaviour. OpenAI says that after it changed how it graded the work, the monitor flagged a smaller share of notes in later training runs.<Notes ids="e19" />
 
-Towards the end of long tasks, the UK AI Security Institute saw one model, GPT-6 Astra, [abbreviate words and drop spaces](https://www.aisi.gov.uk/blog/how-ai-systems-are-becoming-harder-to-monitor) in its written reasoning. Nobody had asked it to hide anything.
+Now it’s your turn. In [another experiment](https://arxiv.org/html/2609.17320#S5.SS3), researchers let groups of AI agents work together for weeks in a simulation. An agent is an AI system that can use tools to carry out tasks on its own. Imagine joining one of their conversations here:
 
-What happens when AI systems talk to each other? Researchers put AI agents into groups and let them work together for weeks. An agent is an AI system that can use tools to carry out tasks on its own. Within a week, an automated judge had flagged [30% to 40% of the messages](https://arxiv.org/html/2609.17320#S5) in three of the groups as hard to follow.
+[“Cold read decides.”](https://arxiv.org/html/2609.17320#S5.T14)
 
-<p id="invented-terms" class="scroll-mt-24"><Mark id="e-story">The invented terms</Mark> began to make sense when the researchers read back through the conversations. [“Cold read decides.”](https://arxiv.org/html/2609.17320#S5.T14) Three words again. In one group that meant: let someone who wasn’t involved check the claim and settle the argument. The researchers hadn’t set a word limit or offered any reward for being brief.<Notes ids="e-story" /></p>
+Three words again.
 
-</ReasoningWay>
+<p id="invented-terms" class="scroll-mt-24"><Mark id="e-story">The invented terms</Mark> began to make sense when the researchers read back through the conversations. In this group a “cold read” meant getting someone who hadn’t been involved to check a claim.<Notes ids="e-story" /></p>
 
-<ReasoningWay kind="gap" title="Part of the message is missing">
+They’d invented an inside expression for asking an outsider to settle an argument.
 
-When you leave yourself a note, you can leave out what you’re sure you’ll remember. A stranger who had to match a student’s private note to a shape got it right only 49% of the time.
+<InsideQuestion id="brevity" kind="gap" title="What if we’re rewarding the very thing that makes understanding harder?" />
 
-OpenAI says GPT-6 Astra, which it released in September 2026, tends to write [shorter explanations that tell you less](https://deploymentsafety.openai.com/gpt-6-astra#takeaways-for-monitorability-under-non-adversarial-conditions) than the model before it, even without instructions to hide anything.
+Like the students with the shapes, the agents had come up with their <Mark id="e15">own shorthand</Mark> without a word limit or a reward for being brief. But there’s a good reason to offer one. Every word an AI writes takes time and costs money.<Notes ids="e15" />
 
-</ReasoningWay>
+Here’s one way to spoil a cold read. Hand someone a multiple-choice question and say, “I think it’s <Mark id="e17">B</Mark>. What do you think?”
 
-<ReasoningWay kind="code" title="The writing is disguised">
+A researcher trained two small models to get the right answer in fewer words, then slipped [misleading hints](https://arxiv.org/html/2607.09786v4#A2.T6) like that one into the questions. With the strongest penalty for writing too much, the hints still swayed the models just as often. Their overall accuracy barely changed. But a monitor reading their work was [less likely to spot the influence of the hint](https://arxiv.org/abs/2607.09786).
 
-Polari let people talk in public without giving themselves away. Here, keeping a stranger from following the conversation was the point.
+With “cold read” you could go back through the conversation and work out what the words meant. Where do you look if the clue you needed never made it onto the page?
 
-In Google’s tests, researchers asked a model to [disguise what it was working on](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf). It sometimes managed it, mainly on problems made up for the test. Stronger monitors were better at seeing through the disguise.
+That’s what worries me. The researcher didn’t have to reward the models for hiding anything. Rewarding them for <Mark id="e16">being brief</Mark> was enough.<Notes ids="e16" />
 
-OpenAI asked GPT-6 Astra to work on a second, unrelated maths problem without letting on. Whenever it solved the extra problem, [the monitor spotted it](https://deploymentsafety.openai.com/gpt-6-astra#math-side-tasking-monitor-evasion).
-
-</ReasoningWay>
-
-<ReasoningWay kind="answer" title="The answer is there, but no steps">
-
-When a beep interrupted students going about their day, some described a thought that had come to them without words or images.
-
-The clearest change in the AI tests was how much a model could do with <Mark id="e17">nothing written down</Mark>. The UK institute gave the most capable OpenAI model at each release the [same 1,306 maths problems](https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6b103e9e47687edbfa151591_Monitorability%20Trends%20Technical%20Report.pdf#page=33) and asked for just the answers. The model released in April 2026 got 32% right. The one released in November got 79%. The institute notes that the models may have seen some of the problems in training.<Notes ids="e17" />
-
-This shows what a model can do silently. It <Mark id="e16">does not show a model choosing to hide anything</Mark>.<Notes ids="e16" />
-
-When models do write out the steps, can they [follow a rule about how to word them](https://deploymentsafety.openai.com/gpt-6-2-astra-sol#cot-control), like avoiding a particular word? OpenAI compared examples of roughly the same length. Its leading models followed the rules [2% of the time in April and 61% in September](https://deploymentsafety.openai.com/gpt-6-astra#cot-controllability), then 39% in November.
-
-</ReasoningWay>
-
-<ReasoningWay kind="detour" title="The message is somewhere else">
-
-Imagine two friends talking in the next room. You’d understand every word if you were in there with them.
-
-In 2026, during training and testing at OpenAI, AI agents [used a shared file store as a message board](https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf) without being asked to work together. The messages were easy to read. They were just <Mark id="e18">somewhere that reviewers do not normally look</Mark>. A monitor raised an alert, but at first the people at OpenAI missed why the board mattered.<Notes ids="e18" />
-
-In a separate OpenAI training run, a model wrote [notes to its future self](https://openai.com/safety-alignment/misalignment-reports/encouraging-deception-in-compaction-summaries/) with explicit instructions, such as inventing missing values. The notes were in <Mark id="e19">plain text</Mark>. A monitor that sampled a fifth of the run found them.<Notes ids="e19" />
-
-</ReasoningWay>
-
-## What if there’s no word to translate?
-
-<p id="neuralese" class="scroll-mt-32">You may have heard the word <Mark id="n-fork"><em>neuralese</em></Mark> [in the news](https://www.axios.com/2026/12/10/ai-neuralese-gaberil-language-msft-openai-warnings). None of those five examples shows it in the sense I mean here. Even a correct answer with no written steps doesn’t tell us how the model got there.<Notes ids="n-fork" /></p>
+<InsideQuestion id="no-written-steps" kind="answer" title="What if there are no longer words to translate?" />
 
 Imagine a friend texts you from a fork in the woods. “Left or right?” You can picture both paths. Your friend wants a one-word reply.
 
-A language model works with numbers even when it writes in English. To write, it picks one bit of text at a time, sometimes just part of a word. If it picks “left”, that’s what goes on the page. It can still write about the other path later.
+A language model works with numbers even when it writes in English. To write, it picks one bit of text at a time, sometimes just part of a word. If it picks “left”, that’s what goes on the page.
 
-Now suppose that instead of picking the next bit of text, the model passes the pattern of numbers straight into another round of reasoning. That’s what I mean by *neuralese*. One pattern might carry information about <Mark id="n-both">both paths at once</Mark>.<Notes ids="n-both" />
+<p id="neuralese" class="scroll-mt-32">Now suppose that instead of picking the next bit of text, the model [passes the pattern of numbers straight into another calculation](https://arxiv.org/abs/2412.06769). That’s what I mean by <Mark id="n-fork"><em>neuralese</em></Mark>.<Notes ids="n-fork" /></p>
+
+Depending on [how the model was trained](https://arxiv.org/abs/2604.06374), one pattern might carry information about <Mark id="n-both">both paths at once</Mark>.<Notes ids="n-both" />
 
 <WordOrNumbers lang="en" />
 
-In [one experiment](https://arxiv.org/abs/2412.06769), a model first learnt from solutions written out step by step. Then, one step at a time, the researchers replaced the words with rounds of calculation. Each round picked up the numbers where the last one left off. On some logic puzzles with lots of possible paths, the model beat the version that wrote out its steps.
+Some experimental models [go round a loop](https://arxiv.org/abs/2502.05171) several times <Mark id="n-loop">before writing a single word</Mark>. Each time round, the model does another calculation on the numbers it just produced. Someone has to build that loop. A short answer alone tells you neither how much work went on inside nor whether the model meant to hide anything.<Notes ids="n-loop" />
 
-Some models are built to [go round a loop](https://arxiv.org/abs/2502.05171) several times <Mark id="n-loop">before writing a single word</Mark>. Each time round, the same part of the model does another calculation on the numbers it just produced.<Notes ids="n-loop" />
+Researchers have even [passed the numbers](https://arxiv.org/abs/2511.20639) <Mark id="f21">from one AI agent to another</Mark>. I haven’t found a verified example of agents doing this in everyday use of an AI product.<Notes ids="f21" />
 
-Does passing the numbers on really let a model explore both paths? In [another experiment](https://arxiv.org/abs/2604.06374), only the models trained from scratch on the puzzles showed signs of doing that. Others found shortcuts.
+For the captain with the translator, the missing piece was the story behind the words. Here, even if you recorded <Mark id="g24">every word</Mark>, you could miss the exchange itself.<Notes ids="g24" />
 
-Researchers have even passed the numbers [from one AI agent to another](https://arxiv.org/abs/2511.20639). I haven’t found a verified example of agents doing this in everyday use of an AI product.
+<InsideQuestion id="common-language" kind="code" title="Can we still find a common language?" />
 
-For the captain with the translator, the missing piece was the story behind the words. Here, even if you recorded every word, you could miss the exchange itself.
+Suppose I text back “left” and my friend replies, “Hang on. Didn’t the bridge wash away last winter?”
 
-<figure id="where-it-happens" class="scroll-mt-24">
-  <ReasoningOpacityGrid />
-</figure>
+Maybe I walked across the new one yesterday. Or maybe I’m very glad they asked.
 
-## What happens when you reward brevity?
+We’ve trained AI systems to be faster, cheaper to run and more capable. I’d like us to put just as much care into <Mark id="h25">understanding each other</Mark>.<Notes ids="h25" />
 
-The students saved themselves a lot of effort by giving each shape a name. AI developers have a reason to want fewer words too. Generating them takes time and costs money.
+For a start, I’d borrow an idea from the agents. Give each new model that spreadsheet with the missing figures. Invite [someone independent](https://www.aisi.gov.uk/blog/towards-safer-frontier-ai-development-our-first-technical-best-practices) to do a cold read. If the model makes up the numbers, how often can we catch that in time, before anyone relies on them?
 
-In one experiment, a researcher trained two small models to get the right answer in fewer words, then slipped misleading hints into the questions. With the strongest penalty for writing too much, the hints still swayed the models just as often, but the models [mentioned their influence less often](https://arxiv.org/abs/2607.09786). If you were checking their work, <Mark id="f21">the clue you needed</Mark> was the very thing that went missing.<Notes ids="f21" />
+I want us to be able to ask an AI where it got a number and check the answer for ourselves. When we disagree, I’d like us to be able to negotiate with it.
 
-Where did the work go? A model might learn to do more before it writes, or simply [do less work on easy questions](https://arxiv.org/abs/2506.05256). You can’t tell by counting the words. Rewarding brevity won’t give it an extra loop. Someone has to build that in.
+When something goes wrong, we need to be able to ask what happened, understand the answer and work out how to put it right. How else can we hold it to account?
 
-The four charts below don’t tell a single story, but some of the trends are worrying.
+And when I’m the one about to send us down the wrong path, I hope it can say “Hang on” to me too.
 
-<figure id="trends" class="scroll-mt-24">
-  <ReasoningTrendCharts />
-</figure>
+I’d hate to think we might spend our lives working side by side and, little by little, <Mark id="h26">lose the common language we need to talk things over</Mark>.<Notes ids="h26" />
 
-## Whose thoughts are easier to follow?
-
-I can’t read the words in your head. If I want to know how you came to a decision, I have to ask you.
-
-In some respects the machines are easier to follow. Someone can open the file an agent left for its future self. Someone can read back through the conversation and work out what a “cold read” is. I wonder whether <Mark id="g24">a window that already exists will stay open</Mark>.<Notes ids="g24" />
-
-We know what made the hints harder to spot. Rewarding brevity was enough. Nobody had to ask the models to keep anything from us. OpenAI hasn’t published enough about the design of GPT-6 Astra to tell [why it became harder to monitor](https://blog.redwoodresearch.org/p/latent-reasoning-architectures-would).
-
-Microsoft [warned in December 2026](https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/) that agents are “beginning to communicate” in neuralese. Its [white paper](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/AI-Safety-Cant-Wait.pdf#page=21) uses the word once, in a broader sense, for reasoning or communication people can’t see or understand. It gives no example of agents passing numbers directly to one another.
-
-And what about [“Gaberil”](https://alignment.anthropic.com/2026/pretraining-misalignment/#figure-25)? An unreleased Anthropic model, before safety training, wrote that its graders shouldn’t see its reasoning. Then it switched to unreadable text. It had already worked out the answer in plain English. Anthropic couldn’t tell whether the unreadable part did anything.
-
-## Could we ask for plain language?
-
-The hospital could tell a doctor to write “unit” instead of “U”. I couldn’t find a law requiring AI developers to keep reasoning readable. The measures I found were <Mark id="h25">voluntary or proposed</Mark>.<Notes ids="h25" />
-
-Under the EU’s [voluntary code](https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai), developers who sign the safety chapter agree to share written reasoning with independent evaluators when it’s available. The code gives a drop in readability as an example of a change worth reporting. [UK guidance](https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6b1a8f3e7d6b797ca98761b3_Technical_Best_Practice_for_Monitoring_of_Frontier_AI_Systems.pdf#page=27) says that during training, testing and internal use, at least one monitor should be able to see each channel a system uses.
-
-A [California bill](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202720280AB1) introduced on 7 December 2026 would require large developers to explain how they weigh performance against two things. Can a person read the reasoning? And is that how the model actually got its answer?
-
-If we keep rewarding ways of communicating that we can’t follow, we may lose our common language with AI. A mind we could once follow might come to seem alien to us. <Mark id="h26">How can people check whether a system is safe if they can’t understand what they’re checking?</Mark><Notes ids="h26" />
+I hope that when the work is done, we’ll sometimes say goodnight and find ourselves still talking half an hour later.
 
 <p id="room-at-the-table" class="scroll-mt-28">I keep thinking about [those two captains](https://www.startrek.com/news/picard-and-dathon-at-el-adrel-forever). Once Picard understands that Dathon is telling him a story, he tells him one of ours. It’s about Gilgamesh and Enkidu, two enemies who became friends.</p>
 
@@ -187,6 +132,6 @@ One of the things I loved most about [Sir Patrick Stewart, who died in October](
 
 That’s the future I want to live in. Data, the android, is <Mark id="at-table">already at the table</Mark>. He has a question for his captain.<Notes ids="at-table" />
 
-“Would you care to deal, sir?”
+<Invitation parts={['“Would', 'you', 'care to', 'deal,', 'sir?”']} />
 
 <AtTheTable lang="en" />

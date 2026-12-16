@@ -32,6 +32,12 @@ const phrases = {
   c2: 'climb turn  loop ask',
   c3: 'eye watch  split climb ask',
   c4: 'turn lost  knot split climb ask',
+  // The last question, in the same hand as the notes.
+  offer: 'paths hinge loop',
+  guest: 'watch knot',
+  play: 'fork turn paths',
+  deal: 'split loop',
+  address: 'eye ask',
 };
 export type Phrase = keyof typeof phrases;
 
