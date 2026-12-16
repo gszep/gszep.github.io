@@ -1,0 +1,71 @@
+---
+// Four small time-series charts, drawn as static SVG when the site is built. No JavaScript is needed to read them.
+import { CHARTS, rich, type Lang, type Panel } from './reasoning-opacity-data';
+import './reasoning-opacity.css';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const T = CHARTS[lang];
+
+const W = 360, H = 234, L = 36, R = 14, TOP = 14, B = 30;
+const time = (d: string) => new Date(d + 'T00:00:00Z').getTime();
+const n = (v: number) => Math.round(v * 100) / 100;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ink = (c: string) => `var(--ro-${c})`;
+// Where a label would sit on a line in this narrower layout, it is moved. Only the label's position changes.
+const NUDGE: Record<string, { dx: number; dy: number; anchor: string }> = {
+  'c2|2026-07-09|16.1': { dx: -6, dy: -6, anchor: 'end' },
+  'c4|2026-09-22|11': { dx: 7, dy: -4, anchor: 'start' },
+};
+
+function draw(p: Panel): string {
+  const x0 = time(p.from), x1 = time(p.to);
+  const X = (d: string) => n(L + ((time(d) - x0) / (x1 - x0)) * (W - L - R));
+  const Y = (v: number) => n(TOP + (1 - v / p.ymax) * (H - TOP - B));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.alt[lang])}">`;
+  for (let v = 0; v <= p.ymax; v += p.ystep) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--ro-rule)"/><text x="${L - 5}" y="${Y(v) + 4}" text-anchor="end">${v}%</text>`;
+  }
+  for (const t of p.ticks) {
+    s += `<line x1="${X(t.date)}" x2="${X(t.date)}" y1="${H - B}" y2="${H - B + 4}" style="stroke:var(--ro-grey)"/><text class="ro-tick" x="${X(t.date)}" y="${H - 9}" text-anchor="middle">${esc(t[lang])}</text>`;
+  }
+  for (const se of p.series) {
+    if (se.line) {
+      s += `<polyline fill="none" stroke-width="2" ${se.dash ? 'stroke-dasharray="4 3" ' : ''}style="stroke:${ink(se.color)}" points="${se.pts.map((q) => X(q.date) + ',' + Y(q.value)).join(' ')}"/>`;
+    }
+  }
+  for (const se of p.series) {
+    for (const q of se.pts) {
+      const cx = X(q.date), cy = Y(q.value);
+      if (q.range) s += `<line class="ro-range" x1="${cx}" x2="${cx}" y1="${Y(q.range[0])}" y2="${Y(q.range[1])}" stroke-width="1.2" style="stroke:${ink(se.color)}" data-low="${q.range[0]}" data-high="${q.range[1]}"/>`;
+      s += `<circle cx="${cx}" cy="${cy}" r="3.6" stroke-width="1.6" style="fill:${se.hollow ? 'var(--ro-bg)' : ink(se.color)};stroke:${ink(se.color)}" data-date="${q.date}" data-value="${q.value}" data-series="${se.color}${se.hollow ? ' hollow' : ''}${se.dash ? ' dash' : ''}"><title>${esc(q.name[lang])}${lang === 'ja' ? '：' : ': '}${q.value}%</title></circle>`;
+    }
+  }
+  for (const se of p.series) {
+    for (const q of se.pts) {
+      if (!q.label) continue;
+      const at = NUDGE[`${p.id}|${q.date}|${q.value}`] ?? { dx: q.dx ?? 6, dy: q.dy ?? -6, anchor: q.anchor || 'start' };
+      s += `<text class="ro-pt" x="${n(X(q.date) + at.dx)}" y="${n(Y(q.value) + at.dy)}" text-anchor="${at.anchor}">${esc(q.label)}</text>`;
+    }
+  }
+  return s + '</svg>';
+}
+---
+<div class="ro ro-charts">
+  <p class="ro-title">{T.title}</p>
+  <p class="ro-intro" set:html={rich(T.intro, lang)} />
+  <div class="ro-panels">
+    {CHARTS.panels.map((p) => (
+      <div class="ro-card ro-chart" data-chart={p.id}>
+        <p class="ro-ctitle">{p.title[lang]}</p>
+        <p class={`ro-dir ro-c-${p.dirColor}`}>{p.dir[lang]}</p>
+        <div class="ro-keys" aria-hidden="true">
+          {p.notes.map((k) => <span class={`ro-c-${k.color}`}>{k[lang]}</span>)}
+        </div>
+        <Fragment set:html={draw(p)} />
+        <p class="ro-caption" set:html={rich(p.caption[lang], lang)} />
+      </div>
+    ))}
+  </div>
+  <p class="ro-after" set:html={rich(T.training, lang)} />
+</div>
