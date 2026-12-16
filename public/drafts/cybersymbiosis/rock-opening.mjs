@@ -1,5 +1,6 @@
 import { makeNacre } from './nacre.mjs?material=whole-shore';
 import { oceanScore } from './solo-ocean-host.mjs?score=nacre';
+import { koala } from './koala-drift.mjs';
 
 const clamp = x => Math.max(0, Math.min(1, x));
 const root = document.querySelector('[data-symbiosis-reading]');
@@ -21,9 +22,9 @@ function read(root) {
   const finale = document.querySelector('.ocean-finale');
   const ocean = oceanScore(schedule);
   const sea=document.querySelector('#ocean-understory');
-  const film = koala(document.querySelector('.koala-film'),reduced);
+  const film = koala(document.querySelector('.koala-film'),sea,reduced,scheduleFilm);
   let renderer, attempted=false, raf=0, pulse=0, last='', leftPage=false, settle=0;
-  let tick=0, previous=0;
+  let tick=0, previous=0, layoutPending=false;
   function start(){
     attempted=true;
     last=''; previous=0;
@@ -39,8 +40,7 @@ function read(root) {
   });
   cv.addEventListener('webglcontextrestored',()=>{attempted=false;schedule()});
 
-  function draw() {
-    raf=0;
+  function draw(now) {
     if (document.hidden || leftPage) return;
     const {width:w,height:h}=viewport.getBoundingClientRect();
     const mobile=small.matches;
@@ -52,7 +52,7 @@ function read(root) {
     root.dataset.sceneExited = String(past);
     const active=!past && !stillLife && !!renderer;
     root.dataset.paused=String(!active);
-    film(true);
+    film.place(h,now);
     if(!active){clearTimeout(pulse);pulse=0;previous=0}
     // On a phone the shell must be gone before the heading reaches it.
     // Fade the first brush marks in as the heading rises, rather than
@@ -66,7 +66,8 @@ function read(root) {
     plate.hidden=past;
     plate.style.opacity=String(1-handoff);
     if (handoff>0) {
-      sea.style.setProperty('--arrival',stillLife?1:ease(1-exit/(.42*h)));
+      // The first painted marks arrive with the receding shore, not a
+      // second fade after the whole shore has already vanished on phones.
       ocean.show({exit,clear:finale.getBoundingClientRect().top,h,mobile,stillLife,handoff});
     }
     else ocean.hide();
@@ -93,7 +94,6 @@ function read(root) {
     // Skip obsolete poses rather than building a GPU queue during a flick.
     // Never block on a fence, and always draw the last pose at full quality.
     if (renderer.busy()) {schedule();return}
-    const now=performance.now();
     if(active){
       if(!previous)previous=now;
       const steps=Math.min(8,Math.floor((now-previous)*.06));
@@ -116,8 +116,21 @@ function read(root) {
     paper.hidden=true;
     plate.dataset.medium='nacre';
   }
+  // Video, easing and scroll share one animation-frame slot. If a scroll
+  // arrives while a decoded frame is waiting, draw the latest position too.
+  function scheduleFilm() {
+    if (!raf && !document.hidden && !leftPage) {
+      raf=requestAnimationFrame(now=>{
+        raf=0;
+        if (!layoutPending) return film.draw(now);
+        layoutPending=false;
+        draw(now);
+      });
+    }
+  }
   function schedule() {
-    if (!raf && !document.hidden && !leftPage) raf=requestAnimationFrame(draw);
+    layoutPending=true;
+    scheduleFilm();
   }
   function suspend() {
     cancelAnimationFrame(raf);
@@ -127,7 +140,7 @@ function read(root) {
     clearTimeout(settle);
     settle=0;
     previous=0;root.dataset.paused='true';
-    film(false);
+    film.suspend();
   }
   addEventListener('scroll',()=>{
     if (!plate.hidden && !reduced.matches) {
@@ -151,42 +164,4 @@ function read(root) {
   document.fonts?.ready.then(schedule);
   root.dataset.scored='';
   schedule();
-}
-
-function koala(wrapper,reduced) {
-  const video=wrapper.querySelector('video'), button=wrapper.querySelector('button');
-  let inView=false, played=false;
-  video.controls=false;
-  video.muted=true;
-  function update() {
-    wrapper.dataset.playing=String(!video.paused);
-    button.setAttribute('aria-label',video.paused?button.dataset.play:button.dataset.pause);
-  }
-  button.hidden=false;
-  button.onclick=()=>{
-    played=true;
-    if (video.paused) video.play().catch(update);
-    else video.pause();
-  };
-  video.addEventListener('play',update);
-  video.addEventListener('pause',update);
-  reduced.addEventListener('change',()=>{if(reduced.matches)video.pause()});
-  update();
-  // A single observation, not a looping GIF. Replays are the reader's choice.
-  return visible=>{
-    const box=video.getBoundingClientRect();
-    const overlap=Math.min(innerHeight,box.bottom)-Math.max(0,box.top);
-    if (!visible || overlap<=0) {
-      inView=false;
-      if (!video.paused) video.pause();
-      return;
-    }
-    const next=overlap>.28*Math.min(innerHeight,box.height);
-    if (next===inView) return;
-    inView=next;
-    if (inView && !played && !reduced.matches && !navigator.connection?.saveData) {
-      played=true;
-      video.play().catch(update);
-    }
-  };
 }
