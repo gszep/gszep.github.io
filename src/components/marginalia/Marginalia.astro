@@ -1,0 +1,54 @@
+---
+// Put this once, above the first marked paragraph. It lets each mark draw itself as it scrolls into view.
+// With JavaScript off, or when the reader asks for reduced motion, every mark is simply there.
+import './marginalia.css';
+---
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.classList.add('mn-js');
+    var started = false;
+    // Length of a path as it appears on screen, so a stretched ring still draws at an even pace.
+    var screenLength = function (path) {
+      var total = path.getTotalLength(), m = path.getScreenCTM(), sum = 0, prev = null;
+      for (var i = 0; i <= 40; i++) {
+        var p = path.getPointAtLength(total * i / 40), x = p.x * m.a + p.y * m.c, y = p.x * m.b + p.y * m.d;
+        if (prev) sum += Math.hypot(x - prev[0], y - prev[1]);
+        prev = [x, y];
+      }
+      return sum;
+    };
+    var draw = function (el) {
+      var paths = el.querySelectorAll('.mn-draw');
+      for (var i = 0; i < paths.length; i++) {
+        (function (path) {
+          try {
+            if (!path.getClientRects().length) return;
+            var scaled = path.getAttribute('vector-effect') === 'non-scaling-stroke';
+            var len = Math.ceil(scaled ? screenLength(path) : path.getTotalLength()) + 2;
+            path.style.transition = 'none';
+            path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+            path.getBoundingClientRect();
+            path.style.transition = 'stroke-dashoffset 0.75s ease-out';
+            path.style.strokeDashoffset = 0;
+            setTimeout(function () { path.style.strokeDasharray = ''; path.style.strokeDashoffset = ''; path.style.transition = ''; }, 900);
+          } catch (e) { /* leave the mark fully drawn */ }
+        })(paths[i]);
+      }
+      el.classList.add('mn-in');
+    };
+    var start = function () {
+      started = true;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { io.unobserve(e.target); draw(e.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+      document.querySelectorAll('[data-mn]').forEach(function (el) { io.observe(el); });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    // If anything goes wrong, show every mark rather than leave them hidden.
+    setTimeout(function () { if (!started) root.classList.remove('mn-js'); }, 4000);
+  })();
+</script>

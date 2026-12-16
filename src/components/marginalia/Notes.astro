@@ -1,0 +1,9 @@
+---
+// Goes at the end of a paragraph: the phone copy of that paragraph's longer notes, and their meaning for screen readers.
+import { langOf, endNotes } from "./marginalia";
+import "./marginalia.css";
+interface Props { ids: string }
+const lang = langOf(Astro.url.pathname);
+const html = endNotes(Astro.props.ids.trim().split(/\s+/), lang);
+---
+<Fragment set:html={html} />

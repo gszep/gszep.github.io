@@ -1,0 +1,27 @@
+---
+// A plain key to the margin notes, for readers who want the notes in ordinary words.
+// It is one line in the post and can be removed without touching anything else.
+import { ORDER, NOTES, langOf } from './marginalia';
+import './marginalia.css';
+const lang = langOf(Astro.url.pathname);
+const T = lang === 'ja'
+  ? { summary: '余白の書き込みに何と書いてあるか', intro: '余白の書き込みは、ページを下るほど読みにくくなります。これは意図したものです。それぞれが何と書いてあるかを、普通の言葉でここに示します。', at: '書き込みの場所', written: '書いてある通り', scrawl: '（走り書き）', none: '（書き込みなし）' }
+  : { summary: 'What the margin notes say', intro: 'The notes in the margins get harder to read as the page goes on. That is deliberate. Here is what each one says, in plain words.', at: 'Beside', written: 'As written', scrawl: '(a scrawl)', none: '(no note)' };
+const rows = ORDER.map((id) => {
+  const n = NOTES[id];
+  return { id, anchor: n[lang].anchor, written: n.scrawl ? T.scrawl : n[lang].note ?? T.none, plain: n[lang].plain, same: n[lang].note === n[lang].plain };
+});
+---
+<details class="mn-key">
+  <summary>{T.summary}</summary>
+  <p>{T.intro}</p>
+  <ol>
+    {rows.map((r) => (
+      <li>
+        <span class="mn-key-at">{T.at}{lang === 'ja' ? '：' : ' '}<q>{r.anchor}</q></span>
+        {!r.same && <span class="mn-key-written">{T.written}{lang === 'ja' ? '：' : ': '}{r.written}</span>}
+        <span class="mn-key-plain">{r.plain}</span>
+      </li>
+    ))}
+  </ol>
+</details>
