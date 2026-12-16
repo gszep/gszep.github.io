@@ -7,6 +7,7 @@ export type Lang = 'en' | 'ja';
 export interface NoteText { anchor: string; note: string | null; plain: string }
 export interface Note {
   stage: number; mark: string; side: 'left' | 'right'; phone: 'below' | 'side' | 'left' | 'none'; rot: number; len?: number; dy?: number;
+  practice?: boolean;
   scrawl?: { seed: number; lines: number; glyphs: number; digits: string };
   en: NoteText; ja: NoteText;
 }
@@ -122,6 +123,13 @@ export function glyphsHtml(spec: NonNullable<Note['scrawl']>): string {
 
 /* ---------- a note's inside: handwriting, or scrawl ---------- */
 export function noteInner(n: Note, lang: Lang): string {
+  if (n.practice) return `<svg class="mn-practice-sheet" viewBox="0 0 42 83" aria-hidden="true" focusable="false">
+    <g class="mn-practice-label"><text x="9" y="11">U</text><text x="31" y="11">0</text></g>
+    <g class="mn-practice-pencil">
+      <path d="M4 18 C4 23 2 35 8 35 Q15 35 16 17"/><path d="M33 18 C26 16 23 35 30 36 C37 37 40 17 33 18 Z"/>
+      <path d="M7 41 C4 45 4 58 11 57 C15 56 17 46 13 40"/><path d="M29 41 C23 45 26 58 32 57 C39 56 36 39 29 41 Z"/>
+      <path d="M11 63 C6 65 2 76 6 80 C11 84 20 66 14 63"/><path d="M34 63 C28 60 21 77 26 80 C32 84 40 66 34 63 Z"/>
+    </g></svg>`;
   if (n.scrawl) return scrawlSvg(n.scrawl, n.len ?? 150) + glyphsHtml(n.scrawl);
   const text = n[lang].note;
   if (text === null) return '';
@@ -141,7 +149,7 @@ export const pointerSvg = (dir: keyof typeof POINTERS) =>
   `<svg class="mn-pointer mn-pointer-${dir}" viewBox="0 0 32 18" aria-hidden="true" focusable="false"><path class="mn-draw" d="${POINTERS[dir]}"/></svg>`;
 
 export function noteClasses(n: Note): string {
-  return `mn-s${n.stage} mn-${n.side} mn-ph-${n.phone}${n.scrawl ? ' mn-is-scrawl' : ''}`;
+  return `mn-s${n.stage} mn-${n.side} mn-ph-${n.phone}${n.practice ? ' mn-practice' : ''}${n.scrawl ? ' mn-is-scrawl' : ''}`;
 }
 export function noteStyle(n: Note): string {
   return `--mn-rot:${n.rot}deg;--mn-len:${n.len ?? 150}px;--mn-dy:${n.dy ?? 0}em`;
