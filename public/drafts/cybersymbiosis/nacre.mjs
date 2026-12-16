@@ -24,7 +24,7 @@ const model = `#version 300 es
 precision highp float;
 
 uniform vec2 grid;
-uniform float opening, unfold, focus;
+uniform float opening, unfold;
 layout(location=0) out vec4 highPart;
 layout(location=1) out vec4 lowPart;
 ${shape}
@@ -37,12 +37,11 @@ void main() {
   float radius = .615+.074*sin(2.*a-.35)+.029*cos(3.*a+1.);
   float twist = .88*sin(a+.86) - .38*cos(2.*a) + .48*opening;
   float h = .236*sin(2.*a+.54) + .12*cos(a-.45);
-  float facing = focus*smoothstep(-.12,.5,cos(a));
-  float ridge = 1.-.76*facing*smoothstep(-.6,.37,cos(b));
-  float rib = 1.-(.27*lip+.04*cos(6.*f))*ridge;
+  float rib = 1.-.27*lip-.04*cos(6.*f);
+  vec2 section = vec2(wide*sin(b),.265*cos(b));
   // Locate the lower fold in the original opening pose, then carry that
   // selection with its material coordinates (not with the screen).
-  vec2 orig=turn(twist-.48*opening)*vec2(wide*sin(b),.265*cos(b))*(1.-.27*lip-.04*cos(6.*f));
+  vec2 orig=turn(twist-.48*opening)*section*rib;
   vec3 mark=vec3((radius+orig.x)*vec2(cos(a),1.08*sin(a)),h+orig.y);
   mark.yz=turn(-.47)*mark.yz;mark.xz=turn(-.34)*mark.xz;mark.xy=turn(-.37)*mark.xy;
   float seamY=-.59+.17*(mark.x-.17)*(mark.x-.17)+.10*mark.x+.025*sin(9.*a-2.*b);
@@ -50,10 +49,7 @@ void main() {
     smoothstep(-.42,-.17,mark.x)*(1.-smoothstep(.70,.94,mark.x));
   float hollow=smoothstep(-.30,.82,.66*cos(28.*a+3.*sin(6.*b))+.49*cos(14.*b-5.*a)+.29*sin(35.*a+13.*b));
   float erosion=groove*(.43+.57*hollow);
-  vec2 section = vec2((wide+.052*facing)*sin(b),.265*cos(b));
-  section = turn(twist*(1.-.93*facing))*(section*(rib-.092*erosion));
-
-  h *= 1.-.54*facing;
+  section = turn(twist)*(section*(rib-.092*erosion));
   vec3 p = vec3((radius+section.x)*vec2(cos(a),sin(a)),h+section.y);
   p.y *= 1.08;
   // The material chart stays attached as the orbit stretches into a shore.
@@ -64,7 +60,7 @@ void main() {
   vec3 bytes = round((p/3.+.5)*65535.);
   vec3 hi = floor(bytes/256.);
   highPart = vec4(hi/255.,erosion);
-  lowPart = vec4((bytes-hi*256.)/255.,lip*ridge);
+  lowPart = vec4((bytes-hi*256.)/255.,lip);
 }`;
 
 const vertex = `#version 300 es
@@ -275,9 +271,9 @@ export function makeNacre(canvas) {
   }
   gl.useProgram(paint);
   gl.uniform1i(view('shadow'),3);gl.uniform1i(view('living'),4);
-  const opening=form('opening'),spread=form('unfold'),focus=form('focus'),pose=view('angle'),lamp=depth('angle');
+  const opening=form('opening'),spread=form('unfold'),pose=view('angle'),lamp=depth('angle');
   const fieldGrid=form('grid'),viewGrid=view('grid'),lightGrid=depth('grid'),taps=view('taps');
-  const zoom=view('scale'),center=view('offset'),tide=view('tide');
+  const scale=view('scale'),center=view('offset'),tide=view('tide');
   let fence;
   return {
     busy() {
@@ -288,26 +284,22 @@ export function makeNacre(canvas) {
       return false;
     },
     advance,
-    draw(t, amount, macro=0, w=canvas.width, h=canvas.height, scrolling=false) {
-      // Dolly into the lip, then back to the same orbit. Keep one backing
-      // store even when the stage opens to the full viewport mid-scroll.
-      const mix = (a,b) => a+(b-a)*macro;
-      const orbit=[mix(-.47+.8*t,-.17),mix(-.34+.54*t,.075),mix((-.37+1.28*t)*(1-amount),.03)];
-      const magnify=mix(.82+.072*Math.sin(t*Math.PI),2.56);
-      const size=Math.min(w,h)*magnify;
-      // During the dolly, w/h frame the subject, not the drawing area.
-      // Project beyond that moving frame so it can't slice off the lip.
-      const width=macro>0?canvas.width:w, height=macro>0?canvas.height:h;
-      const {buffer,u,v,k}=scrolling && amount<.25 && macro===0 ? moving : full;
+    draw(t, amount, w=canvas.width, h=canvas.height, scrolling=false) {
+      const orbit=[-.47+.8*t,-.34+.54*t,(-.37+1.28*t)*(1-amount)];
+      // Hold the opening scale throughout the turn. As the ring spreads
+      // into a shore, allow for its wider half-span (1.38 + .11).
+      const ring=.82*Math.min(w,h);
+      const shore=Math.min(ring,.90*w/1.49);
+      const size=ring+(shore-ring)*amount;
+      const {buffer,u,v,k}=scrolling && amount<.25 ? moving : full;
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffer);
       gl.useProgram(build);
       gl.bindFramebuffer(gl.FRAMEBUFFER,mesh);
       gl.disable(gl.DEPTH_TEST);
       gl.viewport(0,0,u,v);
       gl.uniform2f(fieldGrid,u,v);
-      gl.uniform1f(opening,mix(t,.78));
+      gl.uniform1f(opening,t);
       gl.uniform1f(spread,amount);
-      gl.uniform1f(focus,macro);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.enable(gl.DEPTH_TEST);
       gl.useProgram(cast);
@@ -323,13 +315,10 @@ export function makeNacre(canvas) {
       gl.uniform2i(viewGrid,u,v);
       gl.uniform1i(taps,scrolling?5:12);
       gl.uniform3fv(pose,orbit);
-      gl.uniform2f(zoom,size/width,size/height);
-      // Trace the lip through the close-up, rather than freezing the camera
-      // throughout the dolly's middle. Stay centred on the original relief.
-      const trace=Math.sin(Math.PI*2*(t-.5));
-      gl.uniform2f(center,mix(.067,.61+.025*trace)+(width-w)/size,mix(-.015,-.025+.22*trace)-(height-h)/size);
+      gl.uniform2f(scale,size/w,size/h);
+      gl.uniform2f(center,.067*(1-amount),-.015*(1-amount));
 
-      gl.viewport(0,canvas.height-height,width,height);
+      gl.viewport(0,canvas.height-h,w,h);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.drawElements(gl.TRIANGLES,k,gl.UNSIGNED_INT,0);
       fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
