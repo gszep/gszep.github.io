@@ -47,6 +47,7 @@
 .mn-s4, .mn-s5 { --mn-sym: 0.4em; }
 .mn-sym.mn-dots path { stroke-width: 2.6px; }
 .mn-sym.mn-smile { --mn-sym: .85em; vertical-align: -.1em; }
+[data-mn="a1"] .mn-hand { white-space: pre-line; text-wrap: balance; }
 [data-mn="at-table"] .mn-hand { text-wrap: balance; }
 .mn-sym.mn-smile path { stroke-width: 1.15px; }
 .mn-scrawl { display: block; max-width: 100%; height: auto; overflow: visible; }
