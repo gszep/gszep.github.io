@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const LOCALES = ['en', 'ja'];
 const COLLECTIONS = [
-  { name: 'blog', dir: join(__dirname, '..', 'src', 'content', 'blog'), sharedFields: ['date', 'image', 'imagePosition', 'order'] },
+  { name: 'blog', dir: join(__dirname, '..', 'src', 'content', 'blog'), sharedFields: ['date', 'image', 'thumbnailVideo', 'imagePosition', 'order'] },
   { name: 'talks', dir: join(__dirname, '..', 'src', 'content', 'talks'), sharedFields: ['date', 'order'] },
 ];
 
