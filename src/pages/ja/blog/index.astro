@@ -17,6 +17,7 @@ const posts = await getPostsByLocale(lang);
           title={post.data.title}
           description={post.data.description}
           image={post.data.image || ''}
+          thumbnailVideo={post.data.thumbnailVideo}
           imagePosition={post.data.imagePosition}
           href={`/ja/blog/${stripLocalePrefix(post.slug)}/`}
         />
