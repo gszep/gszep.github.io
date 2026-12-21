@@ -2,6 +2,7 @@
 // are in front of the burr, so the far edges occlude the teeth at a slant.
 uniform sampler2D stamp;
 uniform float height;
+uniform float twist;
 const float FACE=3.35;
 
 float bevel(float a,float b,float radius){
@@ -12,7 +13,7 @@ float slot(vec2 q){
   return bevel(abs(length(q)-8.97)-2.53,3.12-abs(q.x),1.14);
 }
 float teeth(vec3 p){
-  float turn=atan(p.z,p.x)*6.3662+.28*(p.y-5.3);
+  float turn=(atan(p.z,p.x)-twist)*6.3662+.28*(p.y-5.3);
   float f=fract(turn);
   return min(f*3.4,(1.-f)*1.417);
 }

@@ -11,10 +11,39 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1d1614;ove
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
 canvas:active{cursor:grabbing}
 canvas:focus:not(:focus-visible){outline:none}
+#grind{
+  position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
+  width:74px;height:74px;border-radius:50%;border:1px solid #ffedcd99;padding:0;
+  background:conic-gradient(from 22deg,#76584a,#ffdfaf 16%,#96715b 27%,#533830 44%,#e8bd88 63%,#fff4d9 72%,#8f6a4e 86%,#76584a);
+  color:#fff0d8;box-shadow:0 5px 13px #180b0775,0 1px 2px #1d0b06bb;
+  display:grid;place-items:center;cursor:pointer;touch-action:none;user-select:none;
+  -webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .1s,box-shadow .1s;
+}
+#grind span{
+  width:66px;height:66px;border-radius:50%;display:flex;gap:1px;align-items:center;justify-content:center;
+  flex-direction:column;background:linear-gradient(155deg,#684b3d,#33221d 54%,#271912);
+  box-shadow:inset 0 0 0 1px #2c1b14,inset 0 1px 5px #120806, inset 0 -2px 3px #f2c99755;
+  font:600 13px/17px system-ui;letter-spacing:.015em;
+}
+#grind svg{width:25px;height:25px;stroke:#f2cd9b;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#grind:active,#grind.turning{transform:scale(.945);box-shadow:0 2px 4px #1d0b06af}
+#grind.turning span{background:linear-gradient(145deg,#35231a,#67402b)}
+#grind:focus-visible{outline:2px solid #fff0d8;outline-offset:4px}
+#grind:disabled{visibility:hidden}
 #notice{position:absolute;inset:45% 10% auto;text-align:center;color:#f3e7d9;font:16px/1.5 system-ui}
 #notice:empty{display:none}
 </style>
 <canvas tabindex="0" aria-label="Glass peppermill. Tap to shake and enable sound and motion. Tilt your phone or drag sideways. Swipe up from the foot to see underneath, down to return. Drag the head vertically to turn, pinch to zoom, double tap to reset. Arrow keys turn, B shows the bottom, space shakes, M mutes, R resets."></canvas>
+<button id="grind" type="button" disabled aria-label="Grind pepper" aria-description="Tap for one turn, hold for more. Double-tap the mill to clear the table and refill." aria-keyshortcuts="G">
+  <span>
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M4 13a10 10 0 0 1 17.7-5M21.8 3.8v4.7h-4.7M24 15a10 10 0 0 1-17.7 5m-.1 4.2v-4.7h4.7"/>
+      <path d="M12.8 11h3l1.7 2.7-1.6 3.1h-3.7L10.5 14z"/>
+    </svg>
+    Grind
+  </span>
+</button>
 <div role="status" id="notice"></div>
 <script type="module" src="./mill.mjs"></script>
 </html>

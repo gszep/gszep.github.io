@@ -1,7 +1,8 @@
 // Ping-pong discrete element solver. Units: mm, fixed simulation ticks.
-uniform highp sampler2D positions, velocities, rotation;
+uniform highp sampler2D positions, velocities, rotation, meal;
 uniform vec3 force, kick;
-uniform bool first;
+uniform bool first,bite;
+uniform float drive;
 layout(location=0) out vec4 nextP;
 layout(location=1) out vec4 nextV;
 layout(location=2) out vec4 nextR;
@@ -21,6 +22,10 @@ void wall(inout vec3 p, inout vec3 v, vec3 incoming, vec3 n, float depth, inout 
 void main(){
   ivec2 cell=ivec2(gl_FragCoord.xy);
   vec4 state=texelFetch(positions,cell,0);
+  if(state.w==0. || (bite && first && int(texelFetch(meal,ivec2(0),0).x)==cell.y*COLS+cell.x)){
+    nextP=vec4(0,-256,0,0);nextV=vec4(0);nextR=vec4(0);
+    return;
+  }
   vec4 motion=texelFetch(velocities,cell,0);
   vec4 orient=texelFetch(rotation,cell,0);
   vec3 p=state.xyz, v=motion.xyz;
@@ -49,6 +54,13 @@ void main(){
     spin+=cross(n,friction);
     // Excite only a newly closing contact, not compression deep in a pile.
     if(overlap<=-normal+.03)dry=max(dry,-normal);
+  }
+  // The rotating burr tugs the next kernels inwards and around the spindle.
+  if(drive!=0. && p.y<BOTTOM+9.){
+    float contact=1.-smoothstep(BOTTOM+rad,BOTTOM+9.,p.y);
+    vec2 side=normalize(p.xz);
+    v.xz+=contact*(.014*drive*vec2(-side.y,side.x)-.01*abs(drive)*side);
+    spin.y+=contact*.035*drive;
   }
   vec3 incoming=v+kick;
   v=v*.991+force+impulse+kick;

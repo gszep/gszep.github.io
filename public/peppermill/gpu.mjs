@@ -3,12 +3,22 @@ import {lathe,seeds,rows,columns,chamber,hz,lens,insert} from './model.mjs';
 // Six rows of eight radial slices, with four spare voxels at either end.
 const sliceHeight=Math.ceil(chamber.top-chamber.bottom)+8;
 const atlasWidth=384,atlasHeight=6*sliceHeight;
+const flakes=96,bedSize=224;
 const header=`#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
 #define COLS ${columns}
 #define ROWS ${rows}
+#define FLAKES ${flakes}
+const float BED=${bedSize.toFixed(1)}, BED_HEIGHT=48.;
+const vec3 floorUp=vec3(0.,.98558,.16918);
+const vec3 floorFront=vec3(0.,-floorUp.z,floorUp.y);
+float random(vec2 v){
+  vec3 a=fract(vec3(v.xyx)*vec3(.1031,.11369,.13787));
+  a+=dot(a,a.yzx+19.19);
+  return fract((a.x+a.y)*a.z);
+}
 const float RADIUS=${chamber.radius}, HEAD_RADIUS=${chamber.head}, BOTTOM=${chamber.bottom.toFixed(1)},
             TOP=${chamber.top.toFixed(1)}, SHAFT=${chamber.shaft};
 const ivec2 SLICE=ivec2(48,${sliceHeight});
@@ -26,11 +36,20 @@ void main(){
   uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
   gl_Position=vec4(uv*2.-1.,0.,1.);
 }`;
-const peaks=`flat in vec2 energy;
+const peaks=`flat in vec3 energy;
 out vec4 value;
 // Count grains with audible grain-to-grain contact in alpha. RGB keeps
 // peak speeds; the count distinguishes a cascade from an isolated strike.
-void main(){value=vec4(energy,0.,step(.04,energy.y)/255.);}`;
+void main(){value=vec4(energy,step(.04,energy.y)/255.);}`;
+const footprint=`flat in vec2 surface;
+uniform bool listen;
+out vec4 value;
+void main(){
+  if(listen){value=vec4(0,0,surface.x,0);return;}
+  vec2 q=gl_PointCoord*2.-1.;
+  if(dot(q,q)>1.)discard;
+  value=vec4(surface.x+surface.y*(1.-dot(q,q)),0,0,1);
+}`;
 
 async function source(name){
   const response=await fetch('./'+name);
@@ -45,13 +64,15 @@ async function image(src){
 }
 
 export async function renderer(canvas,onHits){
-  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,powerPreference:'high-performance'});
   if(!gl)throw Error('WebGL 2 unavailable');
   const full=gl.getExtension('EXT_color_buffer_float');
   if(!full && !gl.getExtension('EXT_color_buffer_half_float'))throw Error('Float buffers unavailable');
-  const [physics,slabs,nearest,hits,room,grinder,glass,pepper,stage,hdr,table,skinMap,mark]=await Promise.all([
+  const [physics,slabs,nearest,hits,room,grinder,glass,pepper,stage,
+    feed,chips,bed,grounds,facets,hdr,table,skinMap,mark]=await Promise.all([
     ...['grains.frag','volume.vert','volume.frag','hits.vert','room.glsl','grinder.glsl',
-        'glass.frag','pepper.frag','stage.frag'].map(source),
+        'glass.frag','pepper.frag','stage.frag','feed.frag','chips.frag','bed.vert',
+        'grounds.vert','grounds.frag'].map(source),
     ...['restaurant.webp','walnut.webp','skin.webp','imprint.svg'].map(image)
   ]);
   function program(name,vert,frag){
@@ -98,6 +119,10 @@ export async function renderer(canvas,onHits){
   const optics=program('glass',quad,room+grinder+glass);
   const shade=program('pepper',quad,room+pepper);
   const composite=program('stage',quad,room+stage);
+  const select=program('feed',quad,feed);
+  const scatter=program('break pepper',quad,chips);
+  const deposit=program('pile',bed,footprint);
+  const flecks=program('flakes',grounds,room+facets);
 
   const T=gl.TEXTURE_2D;
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
@@ -153,7 +178,15 @@ export async function renderer(canvas,onHits){
   const atlas=target(atlasWidth,atlasHeight,{
     volume:texture(atlasWidth,atlasHeight,full?gl.RG16F:gl.RGBA16F)
   },true);
-  const solverInputs=state.map(s=>({...s.textures,profile}));
+  const intake=target(1,1,{meal:texture(1,1,gl.RGBA16F)});
+  const solverInputs=state.map(s=>({...s.textures,profile,...intake.textures}));
+  const fragments=[0,1].map(()=>target(flakes,rows*columns,{
+    crumbs:texture(flakes,rows*columns,gl.RGBA16F),
+    drifts:texture(flakes,rows*columns,gl.RGBA16F)
+  }));
+  const size=bedSize*2;
+  const pile=target(size,size,{relief:texture(size,size,gl.RGBA8,null,gl.LINEAR)});
+  let batch=0,sheet=0;
   const meters=target(16,1,{peaks:texture(16,1,gl.RGBA8)});
   // A single asynchronous 64-byte read per audible frame. No position or
   // velocity buffers ever leave the GPU.
@@ -168,6 +201,12 @@ export async function renderer(canvas,onHits){
     gl.blendFunc(gl.ONE,gl.ONE);
     reduce(particles,view);
     gl.drawArrays(gl.POINTS,0,rows*columns);
+    // Share the blue channel: soft landings below .55, a kernel cracking
+    // above .70. Both use the existing asynchronous impact readback.
+    if(batch){
+      deposit(fragments[sheet].textures,{listen:true});
+      gl.drawArrays(gl.POINTS,0,batch*flakes);
+    }
     gl.disable(gl.BLEND);
     gl.bindBuffer(pack,buffer);
     gl.readPixels(0,0,16,1,gl.RGBA,gl.UNSIGNED_BYTE,0);
@@ -187,7 +226,48 @@ export async function renderer(canvas,onHits){
   let viewHeight,cache,object,pose,index=0;
   const screen=()=>gl.drawArrays(gl.TRIANGLES,0,3);
   const noKick=[0,0,0];
-  function draw(view,steps,gravity,kick,audible){
+  function clean(){
+    index=sheet=batch=0;
+    state[0].bind();
+    gl.bindTexture(T,state[0].textures.positions);
+    gl.texSubImage2D(T,0,0,0,columns,rows,gl.RGBA,gl.FLOAT,seeds());
+    const clear=[0,0,0,0];
+    gl.clearBufferfv(gl.COLOR,1,clear);gl.clearBufferfv(gl.COLOR,2,clear);
+    for(const f of fragments){
+      f.bind();gl.clearBufferfv(gl.COLOR,0,clear);gl.clearBufferfv(gl.COLOR,1,clear);
+    }
+    pile.bind();gl.clearBufferfv(gl.COLOR,0,clear);
+  }
+  function fall(view,stroke,steps){
+    // Each bite can add at most one row. An empty intake leaves the row blank.
+    if(stroke.bite)batch=Math.min(rows*columns,batch+1);
+    fragments[1-sheet].bind();
+    gl.viewport(0,0,flakes,batch);
+    scatter({...fragments[sheet].textures,...intake.textures,...pile.textures},
+            {...view,...stroke,dt:steps/hz});
+    screen();sheet=1-sheet;
+    pile.bind();
+    gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);
+    deposit(fragments[sheet].textures,{listen:false});
+    gl.drawArrays(gl.POINTS,0,batch*flakes);
+    gl.disable(gl.BLEND);
+  }
+  function groundPepper(view){
+    const sources={...fragments[sheet].textures,...object.textures,...pile.textures};
+    gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    flecks(sources,{...view,shadow:true});
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,batch*flakes);
+    gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+    flecks(sources,{...view,shadow:false});
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,batch*flakes);
+    gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  }
+  function draw(view,steps,gravity,kick,audible,stroke,refill){
+    if(refill)clean();
+    if(stroke.bite){
+      intake.bind();select(state[index].textures);screen();
+    }
     if(view.height!==viewHeight){
       cache?.dispose();object?.dispose();
       const h=view.height,w=Math.round(h*76/164);
@@ -199,12 +279,13 @@ export async function renderer(canvas,onHits){
     const force=gravity.map(g=>g*9806.65/(hz*hz));
     for(let i=0;i<steps;i++){
       state[1-index].bind();
-      step(solverInputs[index],{force,kick:i===0?kick:noKick,first:i===0});
+      step(solverInputs[index],{force,kick:i===0?kick:noKick,first:i===0,bite:stroke.bite,drive:stroke.drive});
       screen();
       index=1-index;
     }
     const particles=state[index].textures;
-    if(audible && steps)audio(view,particles);
+    if(batch || stroke.bite)fall(view,stroke,steps);
+    if(audible && steps)audio({...view,bite:stroke.bite},solverInputs[index]);
     if(steps || !pose){
       atlas.bind();
       gl.clearBufferfv(gl.COLOR,0,[-1,3,0,0]);gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -225,6 +306,7 @@ export async function renderer(canvas,onHits){
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
     composite({...materials,...object.textures},view);screen();
+    if(batch)groundPepper(view);
     fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
     gl.flush();
   }

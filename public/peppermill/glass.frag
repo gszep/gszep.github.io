@@ -16,7 +16,9 @@ float glass(vec3 p){
   if(p.y>97. && p.y<130. && r>16.){
     // Ten broad optical flutes, deeper at the equator. Deform the actual
     // surface, not only its normals: two rays can exit on different lobes.
-    vec2 a=p.xz/r;
+    // The fluted head drives the burr. The barrel and bridge stay put.
+    float c=cos(twist),s=sin(twist);
+    vec2 a=mat2(c,-s,s,c)*p.xz/r;
     vec2 a2=vec2(a.x*a.x-a.y*a.y,2.*a.x*a.y);
     float c5=a.x*(4.*a2.x*a2.x-2.*a2.x-1.);
     float groove=1.-min(1.,c5*c5);

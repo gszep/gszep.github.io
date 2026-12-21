@@ -56,8 +56,31 @@ function clusters(ctx,seeds,count,spread){
   });
 }
 
+// One brittle crack followed by a rasp as the teeth shear the fragments.
+// Each pulse has a short, lower body beneath the high pepper transients.
+function crush(ctx,seeds){
+  const rate=ctx.sampleRate;
+  const buffer=ctx.createBuffer(1,Math.ceil(rate*.147),rate);
+  const pcm=buffer.getChannelData(0);
+  const hi=1-Math.exp(-2*Math.PI*4700/rate),lo=1-Math.exp(-2*Math.PI*640/rate);
+  for(let j=0;j<19;j++){
+    const start=j===0?0:Math.floor(rate*.113*Math.random()**1.5);
+    const seed=seeds[Math.floor(Math.random()*seeds.length)].getChannelData(0);
+    const level=j===0?.95:(.11+.52*Math.random())*(1-start/pcm.length);
+    const pitch=380+Math.random()*1150;
+    let fast=0,slow=0;
+    for(let i=0;i<seed.length;i++){
+      const t=i/rate,noise=2*Math.random()-1;
+      fast+=hi*(noise-fast);slow+=lo*(noise-slow);
+      const body=.28*Math.sin(2*Math.PI*pitch*t)*Math.exp(-t/.0024);
+      pcm[start+i]+=level*(body+.23*seed[i]+1.36*(fast-slow)*Math.exp(-t/.005));
+    }
+  }
+  return buffer;
+}
+
 export function sound(){
-  let ctx,bus,single,trickle,shower,ring,muted=false,lastRing=-1,previous=-1;
+  let ctx,bus,single,trickle,shower,ring,cracks,muted=false,lastRing=-1,previous=-1;
   function unlock(){
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio)return;
@@ -71,14 +94,15 @@ export function sound(){
       trickle=clusters(ctx,single,4,.032);
       shower=clusters(ctx,single,11,.077);
       ring=Array.from({length:5},()=>tick(ctx,true));
+      cracks=Array.from({length:8},()=>crush(ctx,single));
     }
     if(ctx.state!=='running')ctx.resume().catch(()=>{});
   }
   const active=()=>!muted && !document.hidden && ctx?.state==='running';
-  function play(buffers,level,pan,delay){
+  function play(buffers,level,pan,delay,speed=1){
     const src=ctx.createBufferSource(),gain=ctx.createGain(),panner=ctx.createStereoPanner();
     src.buffer=buffers[Math.floor(Math.random()*buffers.length)];
-    src.playbackRate.value=1+(Math.random()-.5)*(buffers===ring?.024:.084);
+    src.playbackRate.value=speed*(1+(Math.random()-.5)*(buffers===ring?.024:.084));
     gain.gain.value=level;
     panner.pan.value=pan;
     src.connect(gain).connect(panner).connect(bus);
@@ -91,15 +115,19 @@ export function sound(){
     const dt=elapsed>.1?1/60:Math.max(1/120,Math.min(.05,elapsed));
     previous=ctx.currentTime;
     const events=[];
-    let strongest=.24,side=0;
+    let strongest=.24,side=0,landing=0,where=0;
     for(let i=0;i<16;i++){
       const wall=peaks[4*i]/127.5,grain=peaks[4*i+1]/127.5;
       const count=peaks[4*i+3],pan=(i-7.5)/10;
+      const cut=peaks[4*i+2]/255;
+      if(cut>.65)play(cracks,.52*cut,0,0,.87+.24*Math.random());
+      else if(cut>landing){landing=cut;where=pan;}
       if(wall>strongest){strongest=wall;side=pan;}
       if(!count || grain<=.08)continue;
       const level=Math.min(1.,(grain-.08)**.66)*(.58+.42*Math.min(1,count/10));
       events.push({level,count,pan});
     }
+    if(landing>.11)play(single,.14*landing,where,Math.random()*.005,.34+.22*Math.random());
     events.sort((a,b)=>b.level-a.level);
     const voices=Math.min(Math.round(180*dt),events.length);
     for(let i=0;i<voices;i++){

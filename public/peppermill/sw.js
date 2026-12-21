@@ -1,7 +1,8 @@
 const prefix=`mill:${self.registration.scope}:`;
-const revision='4',version=prefix+revision;
+const revision='5',version=prefix+revision;
 const paths=['./','mill.mjs','motion.mjs','model.mjs','sound.mjs','gpu.mjs',
   'grains.frag','hits.vert','volume.vert','volume.frag','glass.frag','room.glsl','grinder.glsl','imprint.svg',
+  'feed.frag','chips.frag','bed.vert','grounds.vert','grounds.frag',
   'pepper.frag','stage.frag','restaurant.webp','walnut.webp','skin.webp',
   'mill.webmanifest','icon-192.png','icon-512.png'];
 const urls=new Set(paths.map(path=>new URL(path,self.registration.scope).href));

@@ -2,17 +2,11 @@
 // primary and transmitted rays. Other directions see the restaurant panorama.
 uniform sampler2D panorama, wood;
 uniform float lift;
-const vec3 floorUp=vec3(0.,.98558,.16918);
 const vec3 amber=vec3(1.,.58,.26);
 const vec3 sky=vec3(.48,.83,1.);
 
 float sq(float x){return x*x;}
 float bell(float x){return exp(-x*x);}
-float random(vec2 v){
-  vec3 a=fract(vec3(v.xyx)*vec3(.1031,.11369,.13787));
-  a+=dot(a,a.yzx+19.19);
-  return fract((a.x+a.y)*a.z);
-}
 vec3 photo(vec3 d,float lod){
   vec2 uv=vec2(atan(d.x,d.z)*.159155+.19,.5-asin(clamp(d.y,-1.,1.))*.31831);
   vec3 logRGB=textureLod(panorama,uv,lod).rgb;
@@ -77,7 +71,9 @@ vec3 table(vec2 xz){
   float radius=length(xz);
   float contact=1.-smoothstep(0.,9.,lift);
   float shadow=.62*bell(length((xz-vec2(21.,-14.))/vec2(34.,54.)));
-  surface*=1.-shadow*(.28+.72*contact);
+  surface*=1.-shadow*(.48+.52*contact);
+  float penumbra=bell(length(xz-vec2(4.,-6.))/(23.+lift*.32));
+  surface*=1.-.46*penumbra*exp(-lift*.015)*(1.-contact);
   surface*=1.-.76*contact*(1.-smoothstep(23.,31.,radius));
   surface+=contact*vec3(1.5,.89,.62)*bell((radius-25.65)/.51)*smoothstep(-17.,25.,xz.y);
   surface+=contact*vec3(.31,.135,.081)*bell((radius-28.)/2.3)*bell((xz.x+18.)/14.);
@@ -94,7 +90,7 @@ vec3 scene(vec3 p,vec3 d){
   if(denom<-.001){
     float t=(-72.-lift-dot(p,floorUp))/denom;
     vec3 f=p+t*d;
-    vec2 xz=vec2(f.x,dot(f.yz,vec2(-floorUp.z,floorUp.y)));
+    vec2 xz=vec2(f.x,dot(f,floorFront));
     if(t>=0. && abs(xz.y)<780.)return mix(table(xz),farLight,smoothstep(465.,780.,abs(xz.y)));
   }
   return farLight;
