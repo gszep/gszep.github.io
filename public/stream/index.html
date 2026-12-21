@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#46372b">
+<title>Shallow Stream</title>
+<link rel="manifest" href="./stream.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#46372b url(./still.webp) center/cover}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas:focus:not(:focus-visible){outline:none}
+canvas:focus-visible{outline:2px solid #fffb;outline-offset:-3px}
+#notice{position:absolute;bottom:10%;left:10%;right:10%;margin:auto;color:#fff;text-align:center;font:15px/1.5 system-ui;text-shadow:0 1px 6px #000}
+#notice:not(:empty){padding:.8em;background:#211a16bc;border-radius:12px}
+</style>
+<canvas tabindex="0" aria-label="A shallow stream flowing over river pebbles. Touch to hear it. Hold a finger in the current or draw through the water. Double-tap to toggle sound. Keyboard: hold space and move with the arrow keys, M for sound."></canvas>
+<div id="notice" role="status"></div>
+<script type="module" src="./stream.mjs"></script>
+</html>
