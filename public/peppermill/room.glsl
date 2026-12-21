@@ -75,7 +75,7 @@ vec3 table(vec2 xz){
   surface+=vec3(.09,.11,.121)*bell((xz.x-74.)/24.)*(.32+.6*depth);
   surface+=vec3(.22,.19,.15)*bell((xz.x-50.)/5.)*bell((xz.y+144.)/79.);
   float radius=length(xz);
-  float contact=1.-smoothstep(0.,14.,lift);
+  float contact=1.-smoothstep(0.,9.,lift);
   float shadow=.62*bell(length((xz-vec2(21.,-14.))/vec2(34.,54.)));
   surface*=1.-shadow*(.28+.72*contact);
   surface*=1.-.76*contact*(1.-smoothstep(23.,31.,radius));

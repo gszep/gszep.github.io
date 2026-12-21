@@ -1,16 +1,25 @@
 import {lathe,seeds,rows,columns,chamber,hz} from './model.mjs';
 
+// Six rows of eight radial slices, with four spare voxels at either end.
+const sliceHeight=Math.ceil(chamber.top-chamber.bottom)+8;
+const atlasWidth=384,atlasHeight=6*sliceHeight;
 const header=`#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
 #define COLS ${columns}
 #define ROWS ${rows}
-const float RADIUS=${chamber.radius}, BOTTOM=${chamber.bottom.toFixed(1)},
+const float RADIUS=${chamber.radius}, HEAD_RADIUS=${chamber.head}, BOTTOM=${chamber.bottom.toFixed(1)},
             TOP=${chamber.top.toFixed(1)}, SHAFT=${chamber.shaft};
-const vec3 ORIGIN=vec3(24,-10,24);
+const ivec2 SLICE=ivec2(48,${sliceHeight});
+const vec2 ATLAS=vec2(${atlasWidth},${atlasHeight});
+const vec3 ORIGIN=vec3(24.,4.-BOTTOM,24.);
 const vec2 FRAME=vec2(76.,164.);
 const float LENS=375.;
+uniform highp sampler2D profile;
+float wallDistance(vec2 ry){
+  return textureLod(profile,(ry+vec2(0.,2.))/vec2(38.4,134.),0.).r;
+}
 `;
 const quad=`out vec2 uv;
 void main(){
@@ -19,7 +28,9 @@ void main(){
 }`;
 const peaks=`flat in vec2 energy;
 out vec4 value;
-void main(){value=vec4(energy,0.,1.);}`;
+// Count grains with audible grain-to-grain contact in alpha. RGB keeps
+// peak speeds; the count distinguishes a cascade from an isolated strike.
+void main(){value=vec4(energy,0.,step(.04,energy.y)/255.);}`;
 
 async function source(name){
   const response=await fetch('./'+name);
@@ -138,7 +149,10 @@ export async function renderer(canvas,onHits){
     velocities:texture(columns,rows,storage),
     rotation:texture(columns,rows,gl.RGBA16F)
   }));
-  const atlas=target(384,384,{volume:texture(384,384,full?gl.RG16F:gl.RGBA16F)},true);
+  const atlas=target(atlasWidth,atlasHeight,{
+    volume:texture(atlasWidth,atlasHeight,full?gl.RG16F:gl.RGBA16F)
+  },true);
+  const solverInputs=state.map(s=>({...s.textures,profile}));
   const meters=target(16,1,{peaks:texture(16,1,gl.RGBA8)});
   // A single asynchronous 64-byte read per audible frame. No position or
   // velocity buffers ever leave the GPU.
@@ -148,7 +162,9 @@ export async function renderer(canvas,onHits){
   function audio(view,particles){
     meters.bind();
     gl.clearBufferfv(gl.COLOR,0,[0,0,0,0]);
-    gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);
+    gl.enable(gl.BLEND);
+    gl.blendEquationSeparate(gl.MAX,gl.FUNC_ADD);
+    gl.blendFunc(gl.ONE,gl.ONE);
     reduce(particles,view);
     gl.drawArrays(gl.POINTS,0,rows*columns);
     gl.disable(gl.BLEND);
@@ -182,7 +198,7 @@ export async function renderer(canvas,onHits){
     const force=gravity.map(g=>g*9806.65/(hz*hz));
     for(let i=0;i<steps;i++){
       state[1-index].bind();
-      step(state[index].textures,{force,kick:i===0?kick:noKick,first:i===0});
+      step(solverInputs[index],{force,kick:i===0?kick:noKick,first:i===0});
       screen();
       index=1-index;
     }

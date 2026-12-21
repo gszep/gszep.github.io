@@ -47,7 +47,8 @@ void main(){
     correction+=weight*.045*overlap*n;
     impulse+=weight*(n*pressure-friction);
     spin+=cross(n,friction);
-    dry=max(dry,-normal);
+    // Excite only a newly closing contact, not compression deep in a pile.
+    if(overlap<=-normal+.03)dry=max(dry,-normal);
   }
   vec3 incoming=v+kick;
   v=v*.991+force+impulse+kick;
@@ -57,11 +58,23 @@ void main(){
   wall(p,v,incoming,vec3(0,-1,0),p.y+rad-TOP,glass);
   float rr=length(p.xz);
   vec3 side=rr>.0001?vec3(p.x,0,p.z)/rr:vec3(1,0,0);
-  wall(p,v,incoming,-side,rr+rad-RADIUS,glass);
+  // The same signed distance field bends light and constrains the grains.
+  // Its axial slope steers particles around the shoulder and into the neck.
+  vec2 ry=vec2(rr,p.y);
+  float gap=wallDistance(ry);
+  if(gap<rad){
+    vec2 e=vec2(.1,0.);
+    vec2 slope=vec2(wallDistance(ry+e.xy)-wallDistance(ry-e.xy),
+                    wallDistance(ry+e.yx)-wallDistance(ry-e.yx));
+    if(dot(slope,slope)>.000001){
+      slope=normalize(slope);
+      wall(p,v,incoming,side*slope.x+vec3(0,slope.y,0),rad-gap,glass);
+    }
+  }
   float metal=0.;
   wall(p,v,incoming,side,SHAFT+rad-rr,metal);
   // Retain contact peaks across the substeps of a frame, never across frames.
   nextP=vec4(p,rad);
-  nextV=vec4(v,max(dry,.8*metal));
-  nextR=vec4(mod(orient.xyz+(spin+cross(vec3(0,1,0),v)*.35)/rad,6.2831853),glass);
+  nextV=vec4(v,dry);
+  nextR=vec4(mod(orient.xyz+(spin+cross(vec3(0,1,0),v)*.35)/rad,6.2831853),max(glass,.4*metal));
 }

@@ -4,7 +4,7 @@ flat in float index;
 out vec4 value;
 void main(){
   vec3 q=vec3(gl_FragCoord.xy-offset.xy,offset.z);
-  if(q.x<0. || q.x>=48. || q.y<0. || q.y>=64.)discard;
+  if(any(lessThan(q.xy,vec2(0))) || any(greaterThanEqual(q.xy,vec2(SLICE))))discard;
   float gap=length(q-sphere.xyz)-sphere.w;
   if(gap>2.65)discard;
   gl_FragDepth=.5+gap*.15;

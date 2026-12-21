@@ -7,8 +7,8 @@ out vec4 colour;
 
 vec2 voxel(vec3 p){
   ivec3 v=ivec3(floor(p+ORIGIN));
-  if(any(lessThan(v,ivec3(0))) || any(greaterThanEqual(v,ivec3(48,64,48))))return vec2(-1.,3.);
-  return texelFetch(volume,v.xy+ivec2(v.z%8*48,v.z/8*64),0).rg;
+  if(any(lessThan(v,ivec3(0))) || any(greaterThanEqual(v,ivec3(SLICE,48))))return vec2(-1.,3.);
+  return texelFetch(volume,v.xy+ivec2(v.z%8,v.z/8)*SLICE,0).rg;
 }
 ivec2 address(int id){return ivec2(id%COLS,id/COLS);}
 
@@ -17,7 +17,7 @@ ivec2 address(int id){return ivec2(id%COLS,id/COLS);}
 int firstSeed(vec3 p,vec3 d,inout float end){
   float t=0.;
   int closest=-1;
-  for(int i=0;i<56;i++){
+  for(int i=0;i<96;i++){
     if(t>=end)break;
     vec2 cell=voxel(p+t*d);
     if(cell.x>=0. && cell.y<1.5){
@@ -84,7 +84,10 @@ vec3 spice(int id,vec3 p,vec3 d){
   vec3 c=albedo*(vec3(.355,.265,.23)+1.36*diffuse*direct
                +vec3(.78,.37,.17)*bounce*max(0.,dot(normal,warm)));
   c+=vec3(.082,.067,.047)*lobe*direct;
-  return c*ao*(.63+.37*smoothstep(5.,19.,length(p.xz)));
+  // The fluted shell wraps warm reflected light round the narrower chamber.
+  float head=smoothstep(78.,103.,p.y);
+  c+=head*albedo*vec3(.23,.16,.115);
+  return c*ao*(.63+.37*smoothstep(5.,mix(RADIUS,HEAD_RADIUS,head),length(p.xz)));
 }
 void main(){
   ivec2 ix=ivec2(gl_FragCoord.xy);

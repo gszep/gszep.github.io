@@ -1,6 +1,5 @@
 // Cache the air segment *after* refraction through the front wall. Moving
 // pepper can be traced against this segment without retracing the glass.
-uniform highp sampler2D profile;
 uniform mat3 toView;
 uniform mat2 roll;
 in vec2 uv;
@@ -14,7 +13,7 @@ const vec3 centre=vec3(0,72,0);
 
 float glass(vec3 p){
   float r=length(p.xz);
-  if(p.y>97. && p.y<130. && r>8.){
+  if(p.y>97. && p.y<130. && r>16.){
     // Ten broad optical flutes, deeper at the equator. Deform the actual
     // surface, not only its normals: two rays can exit on different lobes.
     vec2 a=p.xz/r;
@@ -22,9 +21,10 @@ float glass(vec3 p){
     float c5=a.x*(4.*a2.x*a2.x-2.*a2.x-1.);
     float groove=1.-min(1.,c5*c5);
     float band=smoothstep(97.,106.,p.y)*(1.-smoothstep(120.,130.,p.y));
-    r+=1.46*groove*(.64+.36*groove)*band*smoothstep(8.,22.,r);
+    // Keep the circular inner bore shared with the collision shader.
+    r+=1.46*groove*(.64+.36*groove)*band*smoothstep(16.,24.,r);
   }
-  float d=textureLod(profile,vec2(r,p.y+2.)/vec2(38.4,134.),0.).r;
+  float d=wallDistance(vec2(r,p.y));
   return max(d,max(r-30.6,max(-p.y,p.y-130.1)));
 }
 vec3 normalAt(vec3 p){
@@ -111,7 +111,7 @@ void main(){
     }
     if(!surface)t=limit;
     if(inside){
-      // Beer–Lambert attenuation in mm. The long paths in the solid crown
+      // Beer–Lambert attenuation in mm. The long paths in the thick flutes
       // and foot pick up more colour than the thin reservoir wall.
       vec3 transmittance=exp(-vec3(.0032,.0026,.003)*t);
       value+=weight*(1.-transmittance)*vec3(.27,.25,.25);

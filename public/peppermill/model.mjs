@@ -1,25 +1,26 @@
-// Millimetres. Estimated from the photograph, with the foot at y = 0.
-export const chamber = {bottom:12, top:72, radius:19.5, shaft:2.15};
+// Millimetres, estimated from the upright and inverted views. The foot is y=0.
+export const chamber = {bottom:12, top:122, radius:19.5, shaft:2.15, throat:13.2, head:14.8};
 export const rows = 15, columns = 32, hz = 720;
 
-// The two closed contours follow the *material*, including the inside of the
-// barrel, the spindle bore and the little air gap under the turning head.
+// Follow the glass up the outside and back down one continuous inner wall.
+// Only the thin roof between the hollow head and the knob hugs the spindle.
 // Two numbers: line to (radius, height); four: quadratic control and endpoint.
-const {radius:r, bottom, top} = chamber;
+const {radius:r, bottom, top, throat, head} = chamber;
 const contours = [
   [[9,0.8], [19,0.8], [20,0,21,0], [24.8,0], [26.7,0,26.7,2],
    [26.7,6.2], [26.7,9.4,23.9,10.7], [22,11.6,22,14.6],
    [22,67.6], [22,69.2,23.8,69.8], [27.5,70.9], [29.7,71.6,29.7,74],
    [29.7,76.1], [29.7,78.5,27.6,80], [24.2,82.2], [20,84.5,20,89.7],
-   [20,91.2,19,91.2], [4.3,91.2], [3,91.2,3,90], [3,top+1],
-   [3,top,4.3,top], [r-1.5,top], [r,top,r,top-1.5], [r,bottom+1.8],
-   [r,bottom,r-1.8,bottom], [10,bottom], [8,bottom,8,10], [8,2.1],
-   [8,.8,9,.8]],
-  [[3.1,91.6], [19.1,91.6], [20.3,91.6,20.3,92.6], [20.3,93.2],
+   [20,91.2,19,91.2], [14.5,91.2], [14.5,91.6], [19.1,91.6],
+   [20.3,91.6,20.3,92.6], [20.3,93.2],
    [20.3,94,21.5,94.8], [22.5,95.5,22.5,96.7], [22.5,97.6,21.7,98.3],
    [21.1,98.9,22.1,99.5], [30.6,104,30.6,113.1], [30.6,123,21.4,126.2],
    [14,128.8,7.6,128.8], [7,128.8,7,129.6], [7,130.1,6.4,130.1],
-   [3.1,130.1], [2.65,130.1,2.65,129.5], [2.65,92.1], [2.65,91.6,3.1,91.6]]
+   [3.1,130.1], [2.65,130.1,2.65,129.5], [2.65,top+.6], [2.65,top,3.25,top],
+   [head-4,top], [head,top,head,top-4], [head,109],
+   [head,105,(head+throat)/2,103], [throat,101,throat,97], [throat,86],
+   [throat,82,(throat+r)/2,79], [r,76,r,72], [r,bottom+1.8],
+   [r,bottom,r-1.8,bottom], [10,bottom], [8,bottom,8,10], [8,2.1], [8,.8,9,.8]]
 ];
 
 // Bake a small signed-distance texture once. One lookup then evaluates the
