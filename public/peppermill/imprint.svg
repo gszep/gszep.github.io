@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="216" viewBox="0 0 240 72">
+  <title>Grunwerg</title>
+  <g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="2.8" d="M4 39Q44 22 49 9C52 0 20 13 25 41"/>
+    <path stroke-width="4.9" d="M48 8C43 4 19 22 26 43C31 56 48 47 49 31C39 39 59 59 63 65"/>
+    <path stroke-width="5" d="M67 45L62 20L64 33Q70 14 77 23"/>
+    <path stroke-width="5.6" d="M83 21C84 29 81 46 89 45Q98 46 99 23L102 44
+      M111 44L108 22L110 34C113 17 124 15 125 27L127 44
+      M134 22L140 44L146 22L154 44L159 22
+      M166 35C188 35 181 13 170 23C160 34 169 54 184 40
+      M194 44L190 21L192 33Q197 15 204 23
+      M226 26C215 12 204 31 211 41Q222 52 226 24C230 49 230 60 223 63Q216 66 213 59"/>
+  </g>
+</svg>

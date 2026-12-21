@@ -1,7 +1,7 @@
 const prefix=`mill:${self.registration.scope}:`;
-const version=prefix+'3';
+const revision='4',version=prefix+revision;
 const paths=['./','mill.mjs','motion.mjs','model.mjs','sound.mjs','gpu.mjs',
-  'grains.frag','hits.vert','volume.vert','volume.frag','glass.frag','room.glsl',
+  'grains.frag','hits.vert','volume.vert','volume.frag','glass.frag','room.glsl','grinder.glsl','imprint.svg',
   'pepper.frag','stage.frag','restaurant.webp','walnut.webp','skin.webp',
   'mill.webmanifest','icon-192.png','icon-512.png'];
 const urls=new Set(paths.map(path=>new URL(path,self.registration.scope).href));
@@ -22,7 +22,7 @@ self.addEventListener('activate',e=>{
     if(old.length){
       for(const client of await self.clients.matchAll({type:'window'})){
         // Navigation's fetch waits for activation, so it must not block it.
-        if(new URL(client.url).searchParams.get('rev')==='3')client.navigate(client.url).catch(()=>{});
+        if(new URL(client.url).searchParams.get('rev')===revision)client.navigate(client.url).catch(()=>{});
       }
     }
   })());

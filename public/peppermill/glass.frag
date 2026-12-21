@@ -34,11 +34,20 @@ vec3 normalAt(vec3 p){
                         glass(p+e.yyx)-glass(p-e.yyx)));
 }
 vec2 cylinder(vec3 p,vec3 d,float radius){
-  float a=max(.000001,dot(d.xz,d.xz));
+  float a=dot(d.xz,d.xz);
+  if(a<1e-10)return length(p.xz)<radius?vec2(-1e4,1e4):vec2(1e4,-1e4);
   float b=dot(p.xz,d.xz);
   float h=b*b-a*(dot(p.xz,p.xz)-radius*radius);
   if(h<0.)return vec2(1000.,-1000.);
   return (-b+vec2(-1.,1.)*sqrt(h))/a;
+}
+// Bound axial rays too: looking straight into the foot, a ray may never
+// intersect the sides of the cylinder.
+vec2 bounds(vec3 p,vec3 d,float radius,float low,float high){
+  vec2 span=cylinder(p,d,radius);
+  if(abs(d.y)<.00001)return p.y<low || p.y>high?vec2(1.,-1.):span;
+  vec2 caps=(vec2(low,high)-p.y)/d.y;
+  return vec2(max(span.x,min(caps.x,caps.y)),min(span.y,max(caps.x,caps.y)));
 }
 // Return the closest opaque stop on this segment: drive rod, adjusting
 // ball, its washer or the grinder under the floor of the pepper reservoir.
@@ -51,24 +60,23 @@ float hardware(vec3 p,vec3 d,out int kind){
   float rod=cylinder(p,d,SHAFT).x;
   float y=p.y+rod*d.y;
   if(rod>.001 && rod<t && y>4. && y<136.){t=rod;kind=2;}
-  float base=cylinder(p,d,7.85).x;
-  y=p.y+base*d.y;
-  if(base>.001 && base<t && y>1.4 && y<BOTTOM){t=base;kind=3;}
   float washer=cylinder(p,d,6.25).x;
   y=p.y+washer*d.y;
   if(washer>.001 && washer<t && y>129.8 && y<130.65){t=washer;kind=4;}
-  float cap=(1.4-p.y)/d.y;
-  if(d.y>.0001 && cap>.001 && cap<t && length(p.xz+cap*d.xz)<7.85){t=cap;kind=5;}
+  if(p.y<=BOTTOM || d.y<0.){
+    vec2 span=bounds(p,d,INSERT+.04,FACE-.04,BOTTOM+.04);
+    float at=max(.001,span.x);
+    for(int i=0;i<40 && at<min(t,span.y);i++){
+      float gap=grinder(p+at*d);
+      if(gap<.008){kind=3;return at;}
+      at+=gap*.68;
+    }
+  }
   return t;
 }
 vec3 metal(vec3 p,vec3 d,int kind){
   vec3 n=normalize(vec3(p.x,0.,p.z));
   if(kind==1)n=normalize(p-vec3(0,135.3,0));
-  if(kind==3){
-    float teeth=sin(26.*atan(p.x,p.z)+.58*p.y);
-    n=normalize(n+vec3(n.z,0.,-n.x)*teeth*.6);
-  }
-  if(kind==5)n=vec3(0,-1,0);
   vec3 bounce=toView*reflect(d,n);
   vec3 c=reflection(bounce,kind==1?1.1:2.3);
   if(kind==1){
@@ -76,7 +84,7 @@ vec3 metal(vec3 p,vec3 d,int kind){
     return .76*c+vec3(.016,.013,.012);
   }
   float brushing=random(vec2(floor(p.y*18.),.71));
-  return (kind==3 || kind==5?.16:.56)*(c*.64+vec3(.24,.21,.19))*(.86+.23*brushing);
+  return .56*(c*.64+vec3(.24,.21,.19))*(.86+.23*brushing);
 }
 float fresnel(float cosI,float cosT,float eta){
   float rs=(eta*cosI-cosT)/(eta*cosI+cosT);
@@ -87,7 +95,7 @@ void main(){
   emptyMill=vec4(0);entrance=vec4(0);ray=vec4(0);glints=vec4(0);
   vec3 p=centre+transpose(toView)*vec3(0,0,LENS);
   vec3 d=transpose(toView)*normalize(vec3(roll*((uv-.5)*FRAME),-LENS));
-  vec2 span=cylinder(p,d,31.5);
+  vec2 span=bounds(p,d,31.5,-.5,143.);
   if(span.x>span.y)return;
   p+=d*max(0.,span.x);
   bool inside=false, hit=false;
@@ -95,7 +103,7 @@ void main(){
   for(int step=0;step<9;step++){
     int kind;
     float stop=hardware(p,d,kind);
-    float limit=min(stop,cylinder(p,d,32.).y);
+    float limit=min(stop,bounds(p,d,32.,-1.,144.).y);
     float t=0.;
     bool surface=false;
     for(int k=0;k<72;k++){
@@ -124,7 +132,10 @@ void main(){
     }
     p+=d*t;
     if(!surface){
-      if(stop<=limit){value+=weight*metal(p,d,kind);hit=true;}
+      if(kind!=0 && stop<=limit){
+        value+=weight*(kind==3?porcelain(p,d,toView):metal(p,d,kind));
+        hit=true;
+      }
       else if(hit)value+=weight*scene(toView*(p-centre),toView*d);
       weight=vec3(0);
       break;

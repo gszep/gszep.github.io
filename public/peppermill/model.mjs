@@ -1,5 +1,6 @@
-// Millimetres, estimated from the upright and inverted views. The foot is y=0.
+// Millimetres, estimated from the upright, inverted and underside views.
 export const chamber = {bottom:12, top:122, radius:19.5, shaft:2.15, throat:13.2, head:14.8};
+export const lens=375, foot=26.7, insert=14.85;
 export const rows = 15, columns = 32, hz = 720;
 
 // Follow the glass up the outside and back down one continuous inner wall.
@@ -7,8 +8,10 @@ export const rows = 15, columns = 32, hz = 720;
 // Two numbers: line to (radius, height); four: quadratic control and endpoint.
 const {radius:r, bottom, top, throat, head} = chamber;
 const contours = [
-  [[9,0.8], [19,0.8], [20,0,21,0], [24.8,0], [26.7,0,26.7,2],
-   [26.7,6.2], [26.7,9.4,23.9,10.7], [22,11.6,22,14.6],
+  // The lip rests at y=0. Two polished steps surround the recessed grinder.
+  [[16.65,3.35], [17.6,3.35], [18.2,3.35,18.64,2.95], [20.1,1.65],
+   [20.75,1.1,21.6,1.1], [22.55,1.1], [23.6,1.1,24,.55], [24.4,0,24.95,0],
+   [25.45,0], [foot,0,foot,1.55], [foot,6.2], [foot,9.4,23.9,10.7], [22,11.6,22,14.6],
    [22,67.6], [22,69.2,23.8,69.8], [27.5,70.9], [29.7,71.6,29.7,74],
    [29.7,76.1], [29.7,78.5,27.6,80], [24.2,82.2], [20,84.5,20,89.7],
    [20,91.2,19,91.2], [14.5,91.2], [14.5,91.6], [19.1,91.6],
@@ -20,7 +23,8 @@ const contours = [
    [head-4,top], [head,top,head,top-4], [head,109],
    [head,105,(head+throat)/2,103], [throat,101,throat,97], [throat,86],
    [throat,82,(throat+r)/2,79], [r,76,r,72], [r,bottom+1.8],
-   [r,bottom,r-1.8,bottom], [10,bottom], [8,bottom,8,10], [8,2.1], [8,.8,9,.8]]
+   [r,bottom,r-1.8,bottom], [16.15,bottom], [15.18,bottom,15.18,11.15],
+   [15.18,5.1], [15.18,4.6,15.6,4.25], [15.95,4.05,16,3.8], [16.12,3.35,16.65,3.35]]
 ];
 
 // Bake a small signed-distance texture once. One lookup then evaluates the

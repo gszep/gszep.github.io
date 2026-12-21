@@ -1,4 +1,4 @@
-import {lathe,seeds,rows,columns,chamber,hz} from './model.mjs';
+import {lathe,seeds,rows,columns,chamber,hz,lens,insert} from './model.mjs';
 
 // Six rows of eight radial slices, with four spare voxels at either end.
 const sliceHeight=Math.ceil(chamber.top-chamber.bottom)+8;
@@ -15,7 +15,7 @@ const ivec2 SLICE=ivec2(48,${sliceHeight});
 const vec2 ATLAS=vec2(${atlasWidth},${atlasHeight});
 const vec3 ORIGIN=vec3(24.,4.-BOTTOM,24.);
 const vec2 FRAME=vec2(76.,164.);
-const float LENS=375.;
+const float LENS=${lens.toFixed(1)}, INSERT=${insert};
 uniform highp sampler2D profile;
 float wallDistance(vec2 ry){
   return textureLod(profile,(ry+vec2(0.,2.))/vec2(38.4,134.),0.).r;
@@ -49,9 +49,10 @@ export async function renderer(canvas,onHits){
   if(!gl)throw Error('WebGL 2 unavailable');
   const full=gl.getExtension('EXT_color_buffer_float');
   if(!full && !gl.getExtension('EXT_color_buffer_half_float'))throw Error('Float buffers unavailable');
-  const [physics,slabs,nearest,hits,room,glass,pepper,stage,hdr,table,skinMap]=await Promise.all([
-    ...['grains.frag','volume.vert','volume.frag','hits.vert','room.glsl','glass.frag','pepper.frag','stage.frag'].map(source),
-    ...['restaurant.webp','walnut.webp','skin.webp'].map(image)
+  const [physics,slabs,nearest,hits,room,grinder,glass,pepper,stage,hdr,table,skinMap,mark]=await Promise.all([
+    ...['grains.frag','volume.vert','volume.frag','hits.vert','room.glsl','grinder.glsl',
+        'glass.frag','pepper.frag','stage.frag'].map(source),
+    ...['restaurant.webp','walnut.webp','skin.webp','imprint.svg'].map(image)
   ]);
   function program(name,vert,frag){
     const p=gl.createProgram();
@@ -94,7 +95,7 @@ export async function renderer(canvas,onHits){
   const step=program('grains',quad,physics);
   const voxelize=program('volume',slabs,nearest);
   const reduce=program('hits',hits,peaks);
-  const optics=program('glass',quad,room+glass);
+  const optics=program('glass',quad,room+grinder+glass);
   const shade=program('pepper',quad,room+pepper);
   const composite=program('stage',quad,room+stage);
 
@@ -121,7 +122,7 @@ export async function renderer(canvas,onHits){
   }
   const {width,height,data}=lathe();
   const profile=texture(width,height,gl.R16F,data,gl.LINEAR);
-  const materials={panorama:material(hdr),wood:material(table),skin:material(skinMap)};
+  const materials={panorama:material(hdr),wood:material(table),skin:material(skinMap),stamp:material(mark)};
   function target(w,h,textures,depth=false){
     const fb=gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);

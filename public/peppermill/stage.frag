@@ -5,9 +5,12 @@ uniform mat2 roll;
 in vec2 uv;
 out vec4 colour;
 void main(){
-  vec2 film=(uv-.5)*windowSize/scale;
-  vec2 st=transpose(roll)*(film-centre)/FRAME+.5;
-  vec4 mill=texture(object,clamp(st,0.,1.));
+  vec2 film=(uv-.5)*windowSize/scale-centre;
+  vec2 st=transpose(roll)*film/FRAME+.5;
+  // Average subpixel reflections in the glass lip and the fluted edge.
+  vec2 tap=.32*max(fwidth(st),1./vec2(textureSize(object,0)));
+  vec4 mill=.25*(texture(object,st+tap)+texture(object,st-tap)
+                +texture(object,st+vec2(tap.x,-tap.y))+texture(object,st+vec2(-tap.x,tap.y)));
   if(any(greaterThan(abs(st-.5),vec2(.5))))mill=vec4(0);
   vec3 c=mill.rgb;
   if(mill.a<1.){
