@@ -1,5 +1,5 @@
 const prefix=`mill:${self.registration.scope}:`;
-const revision='5',version=prefix+revision;
+const revision='6',version=prefix+revision;
 const paths=['./','mill.mjs','motion.mjs','model.mjs','sound.mjs','gpu.mjs',
   'grains.frag','hits.vert','volume.vert','volume.frag','glass.frag','room.glsl','grinder.glsl','imprint.svg',
   'feed.frag','chips.frag','bed.vert','grounds.vert','grounds.frag',

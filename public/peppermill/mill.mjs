@@ -11,12 +11,13 @@ const zero=[0,0,0], startYaw=.06, startPitch=.17, underside=-1.54;
 let target=0,angle=0,yaw=startYaw,targetYaw=startYaw,zoom=1,pan=[0,0];
 let pitch=new URLSearchParams(location.search).get('view')==='base'?underside:startPitch;
 let targetPitch=pitch;
-let kick=zero,tapTime=-Infinity,previous,carry=0,settle=0,dirty=true;
+let kick=zero,lastTap=null,previous,carry=0,settle=0,dirty=true;
 const fingers=new Map();
 let held=null,turns=0,phase=0,direction=1,raise=0,used=false,refill=false;
 
 function reset(){
   target=0;targetYaw=startYaw;targetPitch=startPitch;pan=[0,0];zoom=1;kick=zero;dirty=true;
+  lastTap=null;
   if(used){
     held=null;turns=phase=0;direction=1;used=false;refill=true;
     button.classList.remove('turning');dial.style.transform='';
@@ -26,7 +27,7 @@ function press(id){
   if(held!==null || button.disabled)return;
   audio.unlock();
   held=id;turns=Math.min(2,turns+1);
-  tapTime=-Infinity;
+  lastTap=null;
   button.classList.add('turning');
   if(!used){pan=[0,0];zoom=1;}
   used=dirty=true;
@@ -106,7 +107,7 @@ canvas.onpointerdown=e=>{
   // Pull the foot up to look underneath. Keep that gesture until upright
   // again, even if the next swipe begins in the middle of the screen.
   const inspect=targetPitch<startPitch || e.clientY>canvas.clientHeight*.64;
-  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,travel:0,inspect});
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,down:e.timeStamp,travel:0,inspect});
   if(fingers.size>1)for(const f of fingers.values())f.travel=100;
   if(e.pointerType==='mouse')audio.unlock();
 };
@@ -125,10 +126,15 @@ canvas.onpointerup=e=>{
   enable();
   const f=fingers.get(e.pointerId);
   if(f?.travel<9){
-    if(performance.now()-tapTime<320)reset();
-    else shake(e.clientX<canvas.clientWidth/2?1:-1);
-    tapTime=performance.now();
-  }
+    // Measure the gap between touches, even if rendering delayed delivery.
+    // Tapping opposite sides to shake shouldn't wipe away a pile.
+    const x=e.clientX,y=e.clientY;
+    if(lastTap && f.down-lastTap.up<320 && Math.hypot(x-lastTap.x,y-lastTap.y)<44)reset();
+    else{
+      shake(x<canvas.clientWidth/2?1:-1);
+      lastTap={x,y,up:e.timeStamp};
+    }
+  }else lastTap=null;
   fingers.delete(e.pointerId);
 };
 canvas.addEventListener('touchend',enable,{passive:true});
