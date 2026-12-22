@@ -1,0 +1,59 @@
+/* Keep the collection within reach without putting a second toolbar over the art. */
+a.effects {
+  display: grid;
+  place-content: center;
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff7e9;
+  background: #19181c9e;
+  box-shadow: inset 0 0 0 1px #fff4d955;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+a.effects::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 10px 10px 0 0;
+  background: currentColor;
+  box-shadow: 10px 0, 0 -10px, 10px -10px;
+  border-radius: 1px;
+}
+a.effects:hover, a.effects:focus-visible {
+  background: #201c1b;
+  color: white;
+}
+a.effects:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+#game header a.effects, .bar a.effects {
+  position: static;
+  flex: none;
+}
+#game header a.effects {
+  background: var(--wash);
+}
+.bar a.effects {
+  color: var(--teal);
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+.bar a.effects:is(:hover,:focus-visible) {
+  color: var(--red);
+  outline-color: var(--red);
+}
+@media (max-width: 365px) {
+  #game header #title { font-size: 17px; }
+  #game header #score { padding-inline: 9px; }
+}
+@media print { a.effects { display: none; } }

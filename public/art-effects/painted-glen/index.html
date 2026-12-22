@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow,noimageindex,nosnippet,noarchive,max-image-preview:none">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="../return.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#47334e">
+  <title>The Painted Glen</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./screen.css">
+</head>
+<body>
+  <main id="game">
+    <canvas id="scene" aria-label="Herd the Highland cows with your collie. Drag anywhere or use the arrow keys or W A S D."></canvas>
+    <div id="vignette"></div>
+    <header>
+      <a class="effects" href="../#painted-glen" aria-label="Back to Art effects" title="Art effects"></a>
+      <div id="title">The Painted Glen</div>
+      <div id="score" hidden>
+        <svg viewBox="0 0 36 30" aria-hidden="true"><path d="M10 10C5 10 2 6 1 2c4 3 6 4 12 4M26 10c5 0 8-4 9-8-4 3-6 4-12 4M9 11q0-7 9-7t9 7l-2 10q0 6-7 6t-7-6ZM13 19q5-3 10 0M15 22v1m6-1v1M13 8l-1 6m8-7-3 6m7-4-1 5"/></svg>
+        <div><b><span id="number">0</span> / 56</b> home<div id="passed"></div></div>
+      </div>
+      <nav>
+        <button id="camera" aria-label="Change camera" title="Change camera (C)">
+          <svg viewBox="0 0 24 24"><path d="M4 6.8h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2v-9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button id="pause" aria-label="Pause and instructions" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></svg></button>
+      </nav>
+    </header>
+    <div id="hint" hidden>
+      <strong><svg viewBox="0 0 30 24"><circle cx="15" cy="12" r="3"/><path d="M13 3q-7 2-7 9t7 9M17 3q7 2 7 9t-7 9M4 9l-3 3 3 3M26 9l3 3-3 3"/></svg> Drag anywhere to herd</strong>
+      <span>Bring 56 Highlands over both gold rails</span>
+    </div>
+    <div id="message" hidden></div>
+    <div id="guide" hidden><i></i><span></span></div>
+    <div id="stick" hidden><div></div></div>
+    <section id="help" hidden>
+      <h1>The Painted Glen</h1>
+      <p>You’re the collie. Get behind the herd and drive them over the two <em>gold rails</em> to the farm.</p>
+      <p>Drag a little to walk, farther to run. Release to ease off. Circle behind strays. You’ll jump automatically at low rails.</p>
+      <p>Tap the camera for a wider view.<br>Keyboard: arrows or WASD · C camera · P pause</p>
+      <div class="buttons"><button id="reset">Start over</button><button class="primary" id="resume">Resume</button></div>
+    </section>
+    <section id="win" hidden>
+      <span>THE PAINTED GLEN</span>
+      <h1>All 56 home</h1>
+      <p id="result"></p>
+      <button class="primary" id="again">Herd again</button>
+    </section>
+    <div id="load" role="status">The Painted Glen</div>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

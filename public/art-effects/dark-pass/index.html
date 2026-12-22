@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow,noimageindex,nosnippet,noarchive,max-image-preview:none">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="../return.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#211e23">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>The Dark Pass — after Franz Sedlacek</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23262021' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23c33921' d='M10 26V11l6-3 6 3v15z'/%3E%3Cg fill='%23ffeac2'%3E%3Ccircle cx='6' cy='15' r='3'/%3E%3Ccircle cx='26' cy='15' r='3'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="./ec652949ebca/paint.jpg" as="fetch" crossorigin>
+  <link rel="stylesheet" href="./ec652949ebca/style.css">
+</head>
+<body>
+  <a class="effects" href="../#dark-pass" aria-label="Back to Art effects" title="Art effects"></a>
+  <canvas id="painting" aria-label="The Dark Pass. Drive the vermilion roadster over the mountain pass. Use WASD or arrow keys, or the touch steering and pedals."></canvas>
+  <main id="ui" hidden>
+    <nav aria-label="Driving options">
+      <button id="home" class="journey" title="Return to the painting (Home)" aria-label="Return to the painting">
+        <svg viewBox="0 0 24 24"><path d="M2 4.5h20v15H2zM3 16l5-6 4 4 4-6 6 8"/><circle cx="8" cy="8" r="1"/></svg>
+      </button>
+      <button id="reset" class="journey" title="Recover on the road (R)" aria-label="Recover on the road">
+        <svg viewBox="0 0 24 24"><path d="M5 10a7.8 7.8 0 1 1 2.8 8.7M4 4v7h6"/></svg>
+      </button>
+      <button id="view" title="Chase, bonnet or look back (C)" aria-label="Change camera">
+        <svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4.2"/></svg>
+      </button>
+      <button id="sound" title="Sound (M)" aria-label="Mute" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="hear" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+    </nav>
+    <div id="keytip" class="desktop">
+      <span><b>↑</b> Drive</span><span><b>← →</b> Steer</span><span><b>↓</b> Brake &amp; reverse</span>
+    </div>
+    <div id="meter" class="journey">
+      <div><i id="km">0</i> <small>km/h</small></div>
+      <div id="distance" role="progressbar" aria-label="Ascent" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+    </div>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="tiller" class="pad" role="slider" aria-label="Slide to steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div class="steer-hint">Slide to steer</div>
+      <div class="rack" aria-hidden="true">
+        <div class="track"></div>
+        <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>
+        <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+        <div class="handle"><span></span></div>
+      </div>
+    </div>
+    <div id="pedals" class="pad">
+      <button data-input="brake" aria-label="Brake. Once stopped, release and hold again for reverse.">
+        <span class="pedal"><span id="brake-label">Brake</span><i></i></span>
+      </button>
+      <button data-input="gas" aria-label="Hold to drive">
+        <span class="pedal"><span>Drive</span><i></i></span>
+      </button>
+    </div>
+    <section id="summit" hidden>
+      <div class="eyebrow">Summit reached</div>
+      <h1>The Dark Pass</h1>
+      <p id="record"></p>
+      <button id="again">Drive again</button>
+    </section>
+  </main>
+  <p id="error" hidden></p>
+  <script type="module" src="./ec652949ebca/main.js"></script>
+</body>
+</html>

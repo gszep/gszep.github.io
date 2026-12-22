@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow,noimageindex,nosnippet,noarchive,max-image-preview:none">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="../return.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#251e1b">
+  <title>The Engraved Feast · Diana Scultori, 1575</title>
+  <meta name="description" content="A living impression of Diana Scultori after Giulio Romano, Wedding Feast of Cupid and Psyche, 1575. Rijksmuseum, RP-P-OB-207.669, public domain.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="leaf.css">
+  <link rel="preload" href="register.json" as="fetch" crossorigin>
+</head>
+<body>
+  <a class="effects" href="../#engraved-feast" aria-label="Back to Art effects" title="Art effects"></a>
+  <img id="proof" alt="" src="first.jpg">
+  <canvas id="plate" tabindex="0" aria-label="The Engraved Feast. Drag, zoom and tap the players. Enter plays the nearest group; N finds another, Space pauses, M mutes, 0 frames the print and Home restarts." aria-describedby="credit"></canvas>
+  <div id="credit"><em>Wedding Feast of Cupid and Psyche</em><br>Diana Scultori after Giulio Romano · 1575<br>Rijksmuseum · RP-P-OB-207.669 · Public domain</div>
+  <footer>
+    <button id="rose" type="button" aria-label="Find and play another group" title="Visit another group · N">
+      <svg viewBox="-24 -24 48 48" aria-hidden="true">
+        <defs>
+          <path id="petal" d="M0 -4Q-10 -10 -6 -16Q-4 -19 0 -20Q4 -19 6 -16Q10 -10 0 -4Z"/>
+        </defs>
+        <g class="petals">
+          <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+        </g>
+        <circle r="3" fill="currentColor"/>
+        <path class="again" d="M-14 -4A15 15 0 1 1 -14 5M-15 -13L-15 -2L-5 -5"/>
+      </svg>
+    </button>
+    <span id="hint" role="status" aria-live="polite"></span>
+    <div id="buttons">
+      <button id="music" type="button" aria-label="Mute music" aria-pressed="false" title="Sound · M">
+        <svg aria-hidden="true" viewBox="0 0 32 32">
+          <path d="M12 23V8L25 5V20M12 11L25 8"/>
+          <g fill="currentColor"><ellipse cx="8.6" cy="23" rx="4" ry="2.7" transform="rotate(-23 9 23)"/><ellipse cx="21.8" cy="20" rx="4" ry="2.7" transform="rotate(-23 22 20)"/></g>
+          <path class="silent" d="M4 4L28 28"/>
+        </svg>
+      </button>
+      <button id="pause" type="button" aria-label="Pause the feast" title="Pause · Space">
+        <svg aria-hidden="true" viewBox="0 0 32 32">
+          <path class="hold" d="M11 7V25M21 7V25" stroke-width="3.5"/>
+          <path class="resume" d="M10 6L25 16L10 26Z" fill="currentColor"/>
+        </svg>
+      </button>
+      <button id="frame" type="button" aria-label="See the whole print" title="Whole print / Return to table · 0">
+        <svg aria-hidden="true" viewBox="0 0 32 32">
+          <path d="M6 13V7H12M20 7H26V13M26 19V25H20M12 25H6V19"/>
+          <path d="M11 14H21V18H11Z" stroke-width="1.2"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+  <script type="module" src="play.js"></script>
+</body>
+</html>

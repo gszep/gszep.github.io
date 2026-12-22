@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow,noimageindex,nosnippet,noarchive,max-image-preview:none">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="../return.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#1e1c1e">
+  <meta name="color-scheme" content="dark">
+  <title>Landscape with Lanterns</title>
+  <link rel="icon" href="data:,">
+  <style>
+    *{box-sizing:border-box}
+    body,html{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#211f20;color:#f3e7cb}
+    body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+    canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
+    canvas:active{cursor:grabbing}
+    nav{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));display:flex;opacity:.55;transition:opacity .32s}
+    nav:focus-within,nav:hover{opacity:1}
+    button{background:none;color:inherit;border:0;padding:0;display:grid;place-items:center;width:44px;height:44px;touch-action:manipulation;cursor:pointer}
+    svg{width:21px;height:21px;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;stroke:currentColor;fill:none;filter:drop-shadow(0 1px 2px #111)}
+    #audio[aria-pressed=false] .waves,#audio[aria-pressed=true] .mute{display:none}
+    #stick{width:82px;height:82px;border:1px solid #fff4de73;position:fixed;pointer-events:none;bottom:calc(5% + env(safe-area-inset-bottom));left:calc(6% + env(safe-area-inset-left));border-radius:100%;background:#18130f1c;opacity:.66;box-shadow:0 0 3px #03000020}
+    #stick i{display:block;width:32px;height:32px;border:1px solid #fff4de73;background:#fcf0de24;margin:24px;border-radius:100%}
+    #stick.live{opacity:1}
+    @media (pointer:fine){#stick:not(.live){display:none}}
+    body:has(#error:not([hidden])){background:url(preview.webp) center/cover}
+    body:has(#error:not([hidden])) :is(canvas,#stick,nav){visibility:hidden}
+    #error{position:fixed;inset:28% 8% auto;font:18px/1.45 Georgia,serif;text-align:center;background:#211f20df;padding:16px}
+    #error button{display:inline-block;width:auto;text-decoration:underline;font:inherit}
+    .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+  </style>
+</head>
+<body>
+  <a class="effects" href="../#lanterns" aria-label="Back to Art effects" title="Art effects"></a>
+  <canvas tabindex="0" aria-label="Landscape with Lanterns. A night walk after Paul Delvaux." aria-describedby="directions"></canvas>
+  <div id="directions" class="sr">Walk with W A S D or the lower left thumb control. Drag to look or use the left and right arrows. Tap the ground to walk there. Pass beneath a stone lintel to change the hour. R restores the painting. M toggles sound.</div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <nav aria-label="Painting controls">
+    <button id="audio" aria-pressed="false" aria-label="Sound" title="Sound (M)">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q3 4 0 8M19 5q5 7 0 14"/><path class="mute" d="M16 10l5 5m0-5-5 5"/></svg>
+    </button>
+    <button id="reset" aria-label="Return to the painting" title="Return to the painting (R)">
+      <svg viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 9a7.5 7.5 0 1 1 .5 7"/></svg>
+    </button>
+  </nav>
+  <div id="error" hidden>This walk needs WebGPU or WebGL 2. <button id="retry">Try again</button></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
