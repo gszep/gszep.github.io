@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow,noimageindex,nosnippet,noarchive,max-image-preview:none">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="../return.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#91aeb9">
+  <meta name="description" content="A moving city in oil. Drag to look, descend to the streets and follow the footsteps.">
+  <title>Woman Power · after Maria Lassnig</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./city.css">
+</head>
+<body>
+  <a class="effects" href="../#woman-power" aria-label="Back to Art effects" title="Art effects"></a>
+  <main aria-label="Woman Power, after Maria Lassnig">
+    <canvas aria-label="An enormous figure walks among painted rooftops. Drag to orbit, pinch or scroll to move closer. At street level, drag to look and use the walking pad or WASD to move."></canvas>
+    <div id="pad" role="application" aria-label="Walk: drag in any direction" hidden>
+      <svg viewBox="0 0 88 88" aria-hidden="true">
+        <path d="m39 14 5-5 5 5m0 60-5 5-5-5M14 49l-5-5 5-5m60 0 5 5-5 5"/>
+      </svg>
+      <div></div>
+    </div>
+    <nav aria-label="View">
+      <button id="level" title="Descend to the street (Space)" aria-label="Descend to the street">
+        <svg viewBox="0 0 24 24"><path d="M4 4v16h16M9 4v4H5m8 4H9V8m8 8h-4v-4m7 8v-4h-3"/><path id="arrow" d="m13 3 7 7m-5 0h5V5"/></svg>
+        <span>Street</span>
+      </button>
+      <button id="find" title="Find her (F)" aria-label="Find her">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1.15" fill="currentColor"/></svg>
+      </button>
+      <button id="reset" title="Return to the first view (R)" aria-label="Return to the first view">
+        <svg viewBox="0 0 24 24"><path d="M4 9a8.4 8.4 0 1 1 .2 7M4 4v5h5"/></svg>
+      </button>
+    </nav>
+    <p id="failure" role="alert" hidden>This painting needs WebGPU or WebGL 2. Try opening it in a browser with graphics acceleration enabled.</p>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

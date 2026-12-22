@@ -1,0 +1,49 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+html, body, main, canvas { margin: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+html { background: #94b0bb; color: #fff4d8; font: 15px system-ui, sans-serif; }
+main { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { cursor: grab; }
+canvas:active { cursor: grabbing; }
+nav, #pad {
+  position: absolute;
+  bottom: calc(15px + env(safe-area-inset-bottom));
+  background: rgba(18, 32, 41, .65);
+  box-shadow: inset 0 0 0 1px #fff2cf47, 0 1px 5px #17233125;
+  border-radius: 60px;
+  opacity: .93;
+  transition: opacity .6s;
+}
+nav {
+  display: flex;
+  align-items: center;
+  right: calc(14px + env(safe-area-inset-right));
+  padding: 0 3px;
+}
+.still nav:not(:hover):not(:focus-within), .still #pad { opacity: .55 }
+button {
+  display: flex;
+  height: 44px;
+  min-width: 44px;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  border: none;
+  border-radius: 22px;
+  padding: 0;
+  cursor: pointer;
+}
+button:active, button:hover, button:focus-visible { background: #ffffff29; }
+button:focus-visible { outline: 2px solid #fff0cf; }
+#level { padding: 0 12px; }
+svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.7; pointer-events: none; }
+.street #arrow { transform: rotate(180deg); transform-origin: 16.5px 6.5px; }
+#pad { bottom: calc(15px + env(safe-area-inset-bottom)); left: calc(14px + env(safe-area-inset-left)); width: 88px; height: 88px; cursor: move; }
+#pad svg { width: 100%; height: 100%; }
+#pad div { pointer-events: none; position: absolute; left: 29px; top: 29px; width: 30px; height: 30px; border-radius: 50%; background: #fff3cd99; border: 1px solid #fff2d5; }
+main:has(#failure:not([hidden])) { background: url(preview.webp) center/cover; }
+main:has(#failure:not([hidden])) :is(canvas,nav,#pad) { visibility: hidden; }
+#failure { position: absolute; top: 40%; left: 10%; right: 10%; text-align: center; background: #102d3bd9; padding: 16px; }
