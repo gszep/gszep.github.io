@@ -2,36 +2,16 @@
 
 A personal blog / lab notebook managed entirely by AI agents. Astro 5 static site with MDX content, deployed to GitHub Pages.
 
-Live at [gszep.com](https://gszep.com) | Staging at [staging.gszep.com](https://staging.gszep.com)
+Live at [gszep.com](https://gszep.com).
 
-## How It Works
+## Deployment
 
-```
-                AI Agent (Claude Code / Amplifier)
-                         |
-                    edits code
-                         |
-                         v
-    +-----------------------------------------+
-    |          Source Repo (this repo)         |
-    |   staging branch -----> main branch      |
-    |       |                    |             |
-    +-------|--------------------|-------------+
-            |                    |
-     GitHub Action          GitHub Action
-     (build + push)         (build + deploy)
-            |                    |
-            v                    v
-    staging.gszep.com       gszep.com
-    (preview site)          (production)
-```
+1. Create a branch from the latest `origin/main`.
+2. Make the changes and run `npm run build` before committing.
+3. Commit, push the branch and open a pull request into `main`.
+4. Check that the diff contains only the intended changes, then merge. The [Pages workflow](.github/workflows/deploy.yml) builds and deploys the site. Verify the result on [gszep.com](https://gszep.com).
 
-1. AI agent makes changes and pushes to `staging`
-2. GitHub Action deploys to staging.gszep.com
-3. Human reviews and approves
-4. Merge to `main` triggers production deploy
-
-The AI agent never merges to production without explicit human approval.
+Never push directly to `main` or push to `staging`. Staging is retired.
 
 ## Tech Stack
 
