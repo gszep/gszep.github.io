@@ -347,8 +347,11 @@ header h1:lang(ja) {
 [data-print="2"]:not([data-mode="1"]) .fork,
 [data-print="3"] .machine { opacity: 0; stroke-dashoffset: 1; }
 .routes, .needle { transform-origin: 156px 156px; transition: transform .95s cubic-bezier(.42,0,.15,1); }
-[data-print="3"][data-mode="1"] :is(.routes,.needle) { transform: rotate(97deg); }
-[data-print="3"][data-mode="2"] :is(.routes,.needle) { transform: rotate(191deg); }
+.second, .third { transition: opacity .5s; }
+[data-print="3"][data-mode="0"] :is(.second,.people,.shared),
+[data-print="3"]:not([data-mode="2"]) .third { opacity: .12; }
+[data-print="3"][data-mode="1"] :is(.routes,.needle) { transform: rotate(191deg); }
+[data-print="3"][data-mode="2"] :is(.routes,.needle) { transform: rotate(97deg); }
 [data-no-paths] .print[data-print="2"] { display: none; }
 
 /* As the last lines leave, the reader gets the entire painted sheet. */

@@ -172,8 +172,18 @@ function compass(steering) {
     </g>
     <g class="routes"></g>
     ${steering ? `
-      <path d="M156 156L259 69M156 156L38 221" stroke="#615f54" stroke-width="1.6" stroke-dasharray="2 5"/>
-      <circle cx="259" cy="69" r="6" fill="#155665"/><circle cx="38" cy="221" r="6" fill="#b45129"/>
+      <g stroke-width="1.8" stroke-dasharray="2 5">
+        <path d="M156 156L259 69" stroke="#155665"/>
+        <path class="second" d="M156 156L38 221" stroke="#b45129"/>
+        <path class="third" d="M156 156L230 269" stroke="#226e5e"/>
+      </g>
+      <g stroke-width="2.7">
+        <path class="second" d="M38 221A135 135 0 0 1 259 69" stroke="#b45129"/>
+        <path class="third" d="M259 69A135 135 0 0 1 230 269A135 135 0 0 1 38 221" stroke="#226e5e"/>
+      </g>
+      <circle cx="259" cy="69" r="7" fill="#155665"/>
+      <circle class="second" cx="38" cy="221" r="7" fill="#b45129"/>
+      <circle class="third" cx="230" cy="269" r="7" fill="#226e5e"/>
       <g class="needle">
         <path d="M156 156Q190 110 259 69Q191 126 156 156Z" fill="#ba5427" stroke="#ba5427" stroke-width="1.5"/>
         <path d="M247 64L264 66L258 82L255 72Z" fill="#ba5427"/>
