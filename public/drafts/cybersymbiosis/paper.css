@@ -152,8 +152,8 @@ header { overflow-wrap: anywhere; }
   justify-content: center;
 }
 .voice, .pair > .prose { grid-column: 2; width: var(--measure); margin-left: 2vw; }
-.lead { grid-row: 1; }
-.tail { grid-row: 2; }
+.lead, .cue { grid-row: 1; }
+.tail, .run { grid-row: 2; }
 header {
   display: flex;
   flex-direction: column;
@@ -225,9 +225,43 @@ header h1:lang(ja) {
 .folio { display: inline-flex; align-items: center; gap: .9em; color: var(--rust); font-family: var(--sans); }
 .folio::after { content: ""; display: inline-block; width: 3.25em; height: 1px; background: currentColor; }
 .lead { padding-top: 12svh; }
-.tail, .voice .lead { padding-bottom: 13svh; }
-.pair[data-part] { min-height: 110svh; grid-template-rows: auto auto; align-content: center; }
-.interval .tail { width: min(100% - 2 * var(--edge), 36rem); margin: 0 auto; padding: 9svh 0; }
+.tail, .voice .lead, .run { padding-bottom: 13svh; }
+.pair:not(.opening) { min-height: 110svh; grid-template-rows: auto auto; align-content: center; }
+.interval + .tail, .comparison .prose, .end .tail, footer {
+  width: min(100% - 2 * var(--edge), 36rem);
+  margin: 0 auto;
+}
+.interval + .tail, .end .tail { padding: 7svh 0; }
+.comparison .responses {
+  border-block: 1px solid #a9b8ae;
+  margin-block: 2.3em;
+  padding-block: 1.65em;
+}
+.responses p { position: relative; padding-left: 3.6em; margin-bottom: 1.55em; }
+.responses p:last-child { margin-bottom: 0; }
+.responses p::before, .responses p::after {
+  content: "";
+  position: absolute;
+  width: 2.35em;
+  height: 1.4em;
+  top: .45em;
+  left: 0;
+  border: 2px solid #256769;
+  border-radius: 50%;
+  transform: rotate(-27deg);
+}
+.responses p::after { border-color: #b45129; transform: rotate(27deg); }
+.responses p:first-child::after { border: none; background: #b45129; width: .5em; height: .5em; left: 1.97em; }
+.responses p:nth-child(2)::after { width: 1.65em; height: 1em; top: 1.26em; left: .5em; }
+.caption {
+  display: block;
+  color: #355551;
+  text-align: center;
+  text-wrap: balance;
+  font: .93rem/1.55 var(--sans);
+  margin: 1rem auto 0;
+  width: min(34rem, 100% - 2 * var(--edge));
+}
 
 /* The film's surface stays in page coordinates while the frame is scrubbed. */
 .koala-film { position: relative; height: 100svh; display: grid; grid-template: 100% / 100%; align-items: center; }
@@ -257,8 +291,8 @@ header h1:lang(ja) {
 
 /* The illustrations are also controls. A labelled button offers every gesture. */
 .print { padding: 2svh 3vw; }
-.picture { width: min(100%, 59svh); cursor: pointer; touch-action: manipulation; }
-.picture svg { width: 100%; max-height: 56svh; }
+.picture { width: min(100%, 56svh); cursor: pointer; touch-action: manipulation; }
+.picture svg { width: 100%; max-height: 51svh; }
 .print[data-print="0"] .picture { width: min(100%, 75svh); }
 .choices { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .4rem; margin-top: 1.5rem; }
 .choices button {
@@ -279,6 +313,14 @@ header h1:lang(ja) {
   text-wrap: balance;
 }
 .print figcaption:lang(ja) { font-size: .92rem; line-height: 1.7; }
+.print .caption {
+  width: 100%;
+  font: italic 1.09rem/1.4 var(--serif);
+  padding-top: .8em;
+  margin-top: .8em;
+  border-top: 1px solid #9dada4;
+}
+.print .caption:lang(ja) { font: 1rem/1.7 var(--serif); }
 .blue { stroke: #155665; stroke-width: 3; }
 .ochre { stroke: #ba5427; stroke-width: 3; }
 .step { visibility: hidden; }
@@ -320,8 +362,8 @@ header h1:lang(ja) {
   mask-image: linear-gradient(90deg, black 57%, rgba(0,0,0,var(--finish)));
 }
 .painting > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
-#ocean-ending { padding: 8svh 0 0; }
-#ocean-ending .prose { width: var(--measure); margin-left: 53%; }
+.end { padding: 8svh 0 0; }
+.end :is(.lead, .timeline) { width: var(--measure); margin-left: 53%; }
 .timeline { list-style: none; padding: 1.8em 0 2em; }
 .timeline li { position: relative; padding: 0 0 1.5em 1em; border-left: 1px solid #ac795c; }
 .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
@@ -335,16 +377,20 @@ header h1:lang(ja) {
   border-radius: 50%;
   background: var(--rust);
 }
-.timeline strong { display: block; font: 500 .94rem/1.3 var(--sans); color: var(--rust); margin-bottom: .45rem; }
+.timeline strong { color: var(--rust); font-weight: 600; }
 .timeline:empty { display: none; }
-#ocean-ending .tail { padding-bottom: 0; }
-#ocean-ending .last { font-size: clamp(2.2rem, 3.5vw, 4rem); line-height: 1.16; letter-spacing: -.035em; padding-top: 12svh; }
-#ocean-ending .last:lang(ja) { font-size: clamp(1.68rem, 2.7vw, 3rem); line-height: 1.48; }
-.ocean-finale { height: calc(100svh - var(--top)); margin: 46svh 0 0; }
-.ocean-finale img { width: 100%; height: 100%; object-fit: contain; }
+.end .tail p:last-child { font-size: 1.42em; line-height: 1.32; letter-spacing: -.022em; padding-top: .6em; }
+.end .tail p:last-child:lang(ja) { font-size: 1.32em; line-height: 1.6; }
+.shoreline { height: 1px; }
+.ocean-finale { margin: 46svh 0 0; }
+.ocean-finale img { width: 100%; height: 100svh; object-fit: contain; }
 html[data-understory] .ocean-finale img { visibility: hidden; }
-footer { display: flex; justify-content: center; padding: 1.25rem 0 max(2rem, env(safe-area-inset-bottom)); }
-footer button { background: var(--paper); padding: .5em 1.35em; border-radius: 4rem; font: .92rem var(--sans); }
+footer { font: 1rem/1.5 var(--sans); padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
+footer details { border-block: 1px solid #a9b8ae; padding-block: .5rem; }
+footer summary { cursor: pointer; padding-block: .8rem; }
+footer ol { padding: .5rem 0 1.25rem 1.25rem; }
+footer a { padding: .45rem 0; overflow-wrap: anywhere; }
+footer button { display: block; margin: 2rem auto 0; font-size: .92rem; }
 
 @media (max-width: 800px) {
   :root { --edge: max(21px, 6.6vw); }
@@ -356,9 +402,9 @@ footer button { background: var(--paper); padding: .5em 1.35em; border-radius: 4
   .entry { margin-top: 1.1em; }
   #reading { --measure: min(36rem, 100% - 2 * var(--edge)); }
   .pair { display: block; }
-  .pair[data-part] { min-height: 0; }
+  .pair:not(.opening) { min-height: 0; }
   .stage { height: auto; position: relative; top: auto; }
-  .voice, .pair > .prose, #ocean-ending .prose { margin-inline: auto; }
+  .voice, .pair > .prose, .end :is(.lead, .timeline) { margin-inline: auto; }
   header { align-items: center; text-align: center; min-height: 52svh; padding: 1.6rem 0 5rem; justify-content: flex-start; }
   header h1 { font-size: min(11.35vw, 7.6svh); line-height: 1.04; }
   header h1:lang(ja) { font-size: min(8.55vw, 5.8svh); max-width: 10.5em; }
@@ -375,15 +421,17 @@ footer button { background: var(--paper); padding: .5em 1.35em; border-radius: 4
   }
   .fold { width: min(100%, 38svh); }
   .voice h2 { scroll-margin-top: calc(var(--top) + 38svh + 4.5rem); }
-  .lead, #ocean-ending { padding-top: 7svh; }
+  .lead, .end { padding-top: 7svh; }
   .voice .lead { padding: 7svh 0 12svh; }
   .tail { padding-bottom: 5svh; }
+  .run { padding-bottom: 0; }
+  .responses p { padding-left: 0; padding-top: 3.3em; }
   .prose { font-size: clamp(1.2rem, 4.9vw, 1.32rem); line-height: 1.58; }
   .prose:lang(ja) { font-size: clamp(1.05rem, 4.38vw, 1.16rem); line-height: 1.98; }
   .prose h2 { font-size: clamp(2.2rem, 8.8vw, 3.15rem); line-height: 1.12; }
   .prose h2:lang(ja) { font-size: clamp(1.68rem, 6.7vw, 2.3rem); }
   .koala-film video { height: min(100svh, 136vw); object-position: 49% 50%; }
-  .interval .tail { padding-top: 5svh; }
+  .interval + .tail { padding-top: 5svh; }
   .print { padding: .8em 0 2rem; margin-bottom: .9rem; }
   .picture { width: min(86vw, 24rem); }
   .picture svg { max-height: none; }
@@ -395,8 +443,6 @@ footer button { background: var(--paper); padding: .5em 1.35em; border-radius: 4
     opacity: calc(.12 - .055 * var(--chart) + .88 * var(--finish));
     mask-image: none;
   }
-  #ocean-ending .last { font-size: clamp(1.9rem, 7.6vw, 2.8rem); }
-  #ocean-ending .last:lang(ja) { font-size: clamp(1.58rem, 6.1vw, 2.3rem); }
 }
 @media (max-height: 580px) {
   #plate, .print { position: relative; height: auto; top: auto; padding: 1rem 0; }
@@ -415,7 +461,7 @@ footer button { background: var(--paper); padding: .5em 1.35em; border-radius: 4
   .koala-film { height: auto; }
   .koala-film video { height: auto; }
   .koala-film button { bottom: 1rem; }
-  #ocean-understory, #ocean-ending .last:empty { display: none; }
+  #ocean-understory { display: none; }
   .ocean-finale { height: auto; margin-top: 4rem; }
-  html[data-understory] .ocean-finale img { visibility: visible; max-height: 90svh; }
+  .ocean-finale img { height: auto; max-height: 90svh; }
 }

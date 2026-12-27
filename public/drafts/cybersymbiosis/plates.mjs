@@ -190,10 +190,14 @@ function compass(steering) {
 
 const plates = [duet, mime, compass(false), compass(true)];
 export function illustration(index) {
+  const captionKey = [null, 'mime', 'branches', null][index];
   return `<figure class="stage print" data-print="${index}" data-mode="0">
     <div class="picture" role="img">${plates[index]}</div>
     <div class="choices" role="group"></div>
-    <figcaption aria-live="polite" aria-atomic="true"></figcaption>
+    <figcaption>
+      <span class="reaction" aria-live="polite" aria-atomic="true"></span>
+      ${captionKey ? `<span class="caption" data-caption="${captionKey}"></span>` : ''}
+    </figcaption>
   </figure>`;
 }
 

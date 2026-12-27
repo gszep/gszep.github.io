@@ -22,6 +22,12 @@ const part = n => `
   <section class="pair" data-part="${n}">
     <div class="lead prose"></div>${illustration(n-1)}<div class="tail prose"></div>
   </section>`;
+const comparison = `
+  <section class="comparison" data-part="2">
+    <div class="lead prose"></div>
+    <div class="responses prose"></div>
+    <div class="tail prose"></div>
+  </section>`;
 
 const template = `
   <nav class="ribbon">
@@ -54,21 +60,36 @@ const template = `
             <div class="lead prose"></div>
           </div>
         </div>
-        <div class="interval">${film}<div class="tail prose"></div></div>
+        <figure class="interval">${film}<figcaption class="caption" data-caption="koala"></figcaption></figure>
+        <div class="tail prose"></div>
       </section>
-      ${part(1)}${part(2)}
+      <section data-part="1">
+        <div class="pair">
+          <div class="lead prose"></div>${illustration(0)}<div class="run prose"></div>
+        </div>
+        <div class="pair">
+          <div class="cue prose"></div>${illustration(1)}<div class="tail prose"></div>
+        </div>
+      </section>
+      ${comparison}
       <div data-explore>${part(3)}${part(4)}</div>
-      <section id="ocean-ending" data-part="5">
+      <section class="end" data-part="5">
         <div class="lead prose"></div>
         <ol class="timeline prose"></ol>
+        <div id="ocean-ending">
+          <p class="shoreline" aria-hidden="true"></p>
+          <figure class="ocean-finale">
+            <img src="./solo-ocean.png" width="810" height="1080" alt="" loading="lazy">
+            <figcaption class="caption" data-caption="ocean"></figcaption>
+          </figure>
+        </div>
         <div class="tail prose"></div>
-        <p class="last prose"></p>
-        <figure class="ocean-finale" role="img" data-label="sea">
-          <img src="./solo-ocean.png" width="810" height="1080" alt="" loading="lazy">
-        </figure>
       </section>
     </article>
-    <footer><button type="button" id="return" data-ui="return"></button></footer>
+    <footer>
+      <details><summary data-ui="sources"></summary><ol id="sources"></ol></details>
+      <button type="button" id="return" data-ui="return"></button>
+    </footer>
   </main>`;
 
 export function read(payload, lock) {
@@ -89,7 +110,7 @@ export function read(payload, lock) {
     figure.dataset.mode = String(choice);
     figure.querySelectorAll('button').forEach((button, i) =>
       button.setAttribute('aria-pressed', String(i === choice)));
-    figure.querySelector('figcaption').textContent = labels.notes[choice];
+    figure.querySelector('.reaction').textContent = labels.notes[choice];
     if (animate && !reduce.matches) {
       figure.querySelectorAll(`${choice ? '.together' : '.apart'} animateMotion`).forEach(motion => {
         if (!motion.beginElement) return;
@@ -109,6 +130,11 @@ export function read(payload, lock) {
     $('h1').textContent = copy.title;
     $('.deck').textContent = copy.deck ?? '';
     $('.byline').textContent = copy.byline ?? '';
+    $('.ocean-finale img').alt = copy.ui.sea;
+    page.querySelectorAll('[data-caption]').forEach(node => {
+      node.textContent = copy.captions[node.dataset.caption] ?? '';
+      node.hidden = !node.textContent;
+    });
     page.querySelectorAll('[data-ui]').forEach(node => { node.textContent = copy.ui[node.dataset.ui]; });
     page.querySelectorAll('[data-label]').forEach(node => node.setAttribute('aria-label', copy.ui[node.dataset.label]));
     play.dataset.play = copy.ui.play;
@@ -130,12 +156,26 @@ export function read(payload, lock) {
         headingNode, ...paragraphs(before));
       section.querySelector('.tail').replaceChildren(...paragraphs(after));
     });
-    $('.timeline').replaceChildren(...copy.timeline.map(({ when, text }) => {
+    const dance = copy.sections[1];
+    $('.run').replaceChildren(...dance.run.map(text => el('p', text)));
+    $('.cue').replaceChildren(...dance.cue.map(text => el('p', text)));
+    $('.responses').replaceChildren(...copy.sections[2].loops.map(text => el('p', text)));
+    $('.timeline').replaceChildren(...copy.timeline.map(({ prefix, when, suffix }) => {
       const entry = document.createElement('li');
-      entry.append(el('strong', when), el('span', text));
+      entry.append(prefix, el('strong', when), suffix);
       return entry;
     }));
-    $('.last').textContent = copy.last;
+    $('#sources').replaceChildren(...copy.sources.map(({ label, url }) => {
+      const item = document.createElement('li');
+      const link = el('a', label);
+      if (new URL(url).protocol !== 'https:') throw Error('Invalid link');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noreferrer noopener nofollow';
+      link.referrerPolicy = 'no-referrer';
+      item.append(link);
+      return item;
+    }));
     plates.forEach((figure, i) => {
       const labels = copy.ui.figures[i];
       figure.querySelector('.picture').setAttribute('aria-label', labels.alt);
@@ -168,7 +208,7 @@ export function read(payload, lock) {
     // number of pixels from the top. Keep the controls and GPU surfaces alive.
     const y = window.innerHeight * .36;
     const atCover = scrollY < 4;
-    const anchor = [...page.querySelectorAll('header,.lead,.tail,.koala-film,.timeline,.last,.ocean-finale')]
+    const anchor = [...page.querySelectorAll('header,.prose,.koala-film,.ocean-finale')]
       .filter(node => node.clientHeight && node.getBoundingClientRect().top <= y).at(-1) || $('header');
     const fraction = (y - anchor.getBoundingClientRect().top) / anchor.offsetHeight;
     const lang = language.lang;
@@ -280,8 +320,9 @@ function score(page, parts) {
 
     const exit = starts[3] - ribbon.offsetHeight;
     const handoff = ease(1 - exit / h);
-    if (handoff > 0) {
-      ocean.show({ exit, clear: finale.getBoundingClientRect().top - ribbon.offsetHeight, h, mobile: phone.matches,
+    const clear = finale.getBoundingClientRect().top;
+    if (handoff > 0 && clear > 0 && !reduce.matches) {
+      ocean.show({ exit, clear, h, mobile: phone.matches,
         stillLife: reduce.matches || !!navigator.connection?.saveData, handoff });
     } else ocean.hide();
   }
