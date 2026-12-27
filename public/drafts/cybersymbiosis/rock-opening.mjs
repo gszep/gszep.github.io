@@ -1,4 +1,3 @@
-import { makeNacre } from './nacre.mjs?material=whole-shore';
 import { oceanScore } from './solo-ocean-host.mjs?score=nacre';
 import { koala } from './koala-drift.mjs?grain=3';
 
@@ -12,8 +11,7 @@ function ease(x) {
 
 function read(root) {
   const plate = root.querySelector('#opening-plate');
-  const paper = plate.querySelector('img');
-  const cv = plate.querySelector('canvas');
+  const cover = document.querySelector('[data-waterline]');
   const viewport = root.querySelector('.field-viewport');
   const small = matchMedia('(max-width: 760px) and (orientation: portrait)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,45 +21,36 @@ function read(root) {
   const ocean = oceanScore(schedule);
   const sea=document.querySelector('#ocean-understory');
   const film = koala(document.querySelector('.koala-film'),sea,reduced,scheduleFilm);
-  let renderer, attempted=false, raf=0, pulse=0, last='', leftPage=false, settle=0;
-  let tick=0, previous=0, layoutPending=false;
-  function start(){
-    attempted=true;
-    last=''; previous=0;
-    try { renderer = makeNacre(cv); }
-    catch (err) { console.warn('Using the printed shell:',err); }
-    schedule();
-  }
-  cv.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();
-    renderer=null;
-    delete plate.dataset.medium;
-    schedule();
-  });
-  cv.addEventListener('webglcontextrestored',()=>{attempted=false;schedule()});
+  let raf=0, leftPage=false, layoutPending=false;
 
   function draw(now) {
     if (document.hidden || leftPage) return;
-    const {width:w,height:h}=viewport.getBoundingClientRect();
+    const {height:h}=viewport.getBoundingClientRect();
+    const top=prose.getBoundingClientRect().top;
     const mobile=small.matches;
     const margin=mobile ? .42*h : 0;
     const exit = anchor.getBoundingClientRect().top - (visualViewport?.offsetTop||0);
     const past = exit<=margin+1;
     const stillLife = reduced.matches;
-    if(!past && !stillLife && !attempted)start();
     root.dataset.sceneExited = String(past);
-    const active=!past && !stillLife && !!renderer;
-    root.dataset.paused=String(!active);
     film.place(h,now);
-    if(!active){clearTimeout(pulse);pulse=0;previous=0}
-    // On a phone the shell must be gone before the heading reaches it.
-    // Fade the first brush marks in as the heading rises, rather than
-    // switching on a new background in a single pixel at the top.
+    // One painting from the title to the existing reading edge. The canvas
+    // never resizes on a scroll; just crop it into the old plate's footprint.
+    // On reduced-motion phones the print scrolls away with the title.
+    cover.classList.toggle('turned', top < .66*h);
+    plate.style.height=mobile && !stillLife ? `${Math.max(margin,top)}px` : '';
+    plate.style.width=mobile ? '' : `${100-46*ease(1-top/(.58*h))}%`;
+    // The first lines move up from the right while the top is still full-bleed.
+    const reveal=clamp((top/h-.58)/.42);
+    plate.style.setProperty('--reveal', `${(1.12*reveal-.12)*h}px`);
+    plate.style.clipPath=!mobile && top<h && top>0
+      ? `polygon(0 0,100% 0,100% ${top}px,54vw ${top}px,54vw 100%,0 100%)` : '';
+
+    // Keep the existing handoff to the first painted marks as the heading rises.
     const handoff=stillLife ? Number(past) : ease(1-(exit-margin)/(.29*h));
-    // On phones the paper behind the sculpture also masks departing lines.
-    // Keep those lines behind the reading edge when the paper dissolves.
+    // Keep departing lines behind the reading edge when the plate dissolves.
     prose.style.clipPath=mobile && !stillLife && handoff>0
-      ? `inset(${Math.max(0,Math.min(margin,exit)-prose.getBoundingClientRect().top)}px 0 0)`
+      ? `inset(${Math.max(0,Math.min(margin,exit)-top)}px 0 0)`
       : '';
     plate.hidden=past;
     plate.style.opacity=String(1-handoff);
@@ -71,50 +60,6 @@ function read(root) {
       ocean.show({exit,clear:finale.getBoundingClientRect().top,h,mobile,stillLife,handoff});
     }
     else ocean.hide();
-    if (past) return;
-
-    // One reversible turn over the actual reading distance. The last part
-    // of the turn opens out into a shoreline before the ocean takes over.
-    const t=stillLife ? 0 : clamp(scrollY/Math.max(1,scrollY+exit-margin));
-    const amount=ease((t-.67)/.29);
-    const deck=stillLife ? 1 : 1-ease(scrollY/(.65*h));
-    const reserve=mobile ? 46*deck : 0;
-    const artW=mobile?w:w*.54;
-    const artH=mobile?margin+(.11*h-46)*deck:h;
-
-    plate.style.top=`${reserve}px`;
-    plate.style.width=`${artW}px`;
-    plate.style.height=`${artH}px`;
-    plate.dataset.turn=t.toFixed(3);
-    if (!renderer || stillLife) {
-      paper.hidden=false;
-      cv.hidden=true;
-      return;
-    }
-    // Skip obsolete poses rather than building a GPU queue during a flick.
-    // Never block on a fence, and always draw the last pose at full quality.
-    if (renderer.busy()) {schedule();return}
-    if(active){
-      if(!previous)previous=now;
-      const steps=Math.min(8,Math.floor((now-previous)*.06));
-      if(steps){tick=renderer.advance(steps);previous=now;plate.dataset.cellStep=String(tick)}
-      if(!pulse)pulse=setTimeout(()=>{pulse=0;schedule()},78);
-    }
-    const scale=Math.min(devicePixelRatio,2,Math.sqrt(1_700_000/(w*h)));
-    const width=Math.round(w*scale),heightPx=Math.round(h*scale);
-    const scrolling=!!settle && scrollY>0;
-    const key=[width,heightPx,t,artW,artH,scrolling,tick].join('/');
-    if (key===last) return;
-    if (cv.width!==width || cv.height!==heightPx) {
-      cv.width=width;
-      cv.height=heightPx;
-      cv.style.width=`${w}px`;
-    }
-    renderer.draw(t,amount,Math.round(artW*scale),Math.round(artH*scale),scrolling);
-    last=key;
-    cv.hidden=false;
-    paper.hidden=true;
-    plate.dataset.medium='nacre';
   }
   // Video, easing and scroll share one animation-frame slot. If a scroll
   // arrives while a decoded frame is waiting, draw the latest position too.
@@ -135,20 +80,9 @@ function read(root) {
   function suspend() {
     cancelAnimationFrame(raf);
     raf=0;
-    clearTimeout(pulse);
-    pulse=0;
-    clearTimeout(settle);
-    settle=0;
-    previous=0;root.dataset.paused='true';
     film.suspend();
   }
-  addEventListener('scroll',()=>{
-    if (!plate.hidden && !reduced.matches) {
-      clearTimeout(settle);
-      settle=setTimeout(()=>{settle=0;schedule()},120);
-    }
-    schedule();
-  },{passive:true});
+  addEventListener('scroll',schedule,{passive:true});
   addEventListener('resize',schedule);
   visualViewport?.addEventListener('resize',schedule);
   visualViewport?.addEventListener('scroll',schedule);
