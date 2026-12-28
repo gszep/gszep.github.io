@@ -98,7 +98,7 @@ void main(){
 
 const paint = prelude + `
 uniform sampler2D tideLine;
-uniform float density, firstLine;
+uniform float density, firstLine, passageEnd;
 uniform bool narrow;
 float unpack16(vec2 p) { return p.x+p.y/255.; }
 float ridge(float d, float w) { return 1.-smoothstep(0.,w,abs(d)); }
@@ -138,6 +138,11 @@ void main() {
   float left = narrow ? .028+.09*(front-.5)+.012*sin(5.*y+.2*t)
                       : .367+.67*(front-.5)+.034*sin(4.*y+.2*t);
   float right = .985+.092*(front-.53)+.012*cos(4.4*y-.3*t);
+  // Follow the gap between the centered passage and the right-hand column.
+  // Both can be on screen: turn the edges only in the space between them.
+  float center = 1.-smoothstep(passageEnd-.17, passageEnd+.10, screen.y);
+  left = mix(left, .12+.16*(front-.5)+.018*sin(5.*y+.2*t), center);
+  right -= .10*center;
   float pull = space*(left-(front-.74*width));
   float lift = space*(right-front);
   float seaX = x-pull, sandX = x-lift;
@@ -321,8 +326,8 @@ export function makeIntertidal(canvas) {
     gl.uniform1i(find('paper'),0);
     gl.uniform1i(find('tideLine'),1);
     const time=find('clock'), shape=find('aspect'), cut=find('simplify'), scale=find('density');
-    const copy=find('firstLine'), phone=find('narrow');
-    return (target,w,h,seconds=0,ratio=1,progress=0,density=1,firstLine=2,narrow=false)=>{
+    const copy=find('firstLine'), phone=find('narrow'), end=find('passageEnd');
+    return (target,w,h,seconds=0,ratio=1,progress=0,density=1,firstLine=2,narrow=false,passageEnd=-1)=>{
       gl.useProgram(handle);
       gl.bindFramebuffer(gl.FRAMEBUFFER,target);
       gl.viewport(0,0,w,h);
@@ -332,6 +337,7 @@ export function makeIntertidal(canvas) {
       gl.uniform1f(scale,density);
       gl.uniform1f(copy,firstLine);
       gl.uniform1i(phone,narrow);
+      gl.uniform1f(end,passageEnd);
       gl.drawArrays(gl.TRIANGLES,0,3);
     };
   }
@@ -355,7 +361,7 @@ export function makeIntertidal(canvas) {
   const lines=surface(1,2,1024,gl.CLAMP_TO_EDGE);
   const measure=program(tide), lay=program(paint);
   let fence;
-  return function print(seconds,progress,width,height,density,firstLine,narrow) {
+  return function print(seconds,progress,width,height,density,firstLine,narrow,passageEnd) {
     if (fence) {
       if (gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED) return false;
       gl.deleteSync(fence);
@@ -365,7 +371,7 @@ export function makeIntertidal(canvas) {
     if (canvas.height!==height) canvas.height=height;
     const ratio=height/width;
     measure(lines,2,1024,seconds,ratio,progress);
-    lay(null,width,height,seconds,ratio,progress,density,firstLine,narrow);
+    lay(null,width,height,seconds,ratio,progress,density,firstLine,narrow,passageEnd);
     fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
     return true;
   };

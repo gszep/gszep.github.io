@@ -1,12 +1,12 @@
-import { makeIntertidal } from './intertidal.mjs?cut=contours';
+import { makeIntertidal } from './intertidal.mjs?cut=voices';
 
-export function waterline(plate, still, scheduleLayout) {
+export function waterline(plate, still, scheduleLayout, carry) {
   const sheet = plate.querySelector('.waterline-full');
   const canvas = plate.querySelector('canvas');
   const button = plate.querySelector('button');
   let render, visible = false, paused = still.matches, away = false;
   let frame = 0, previous = 0, seconds = 0, dirty = true;
-  let width, height, density, progress = 0, firstLine = 2, narrow = false, rate = 1;
+  let width, height, density, progress = 0, firstLine = 2, narrow = false, passageEnd = -1, rate = 1;
   const ceiling = 1_300_000;
   let budget = ceiling, slowFrames = 0;
 
@@ -61,11 +61,13 @@ export function waterline(plate, still, scheduleLayout) {
       // rewind the waves. When paused, scrolling redraws the same instant.
       const dt = previous && !paused ? Math.min(.2,(now-previous)/1000) : 0;
       const next = seconds + rate*dt;
-      if (render(next,progress,width,height,density,firstLine,narrow)) {
+      if (render(next,progress,width,height,density,firstLine,narrow,passageEnd)) {
         // Shed supersampling only after sustained pressure at rest. Never
         // oscillate resolution as the cost of the waves changes on scroll.
         slowFrames = !dirty && dt>.07 && density>1.1 && budget>360_000 ? slowFrames+1 : 0;
         seconds = next;
+        // Move the type only on a painted wave, including pause and resume.
+        carry(seconds);
         previous = paused ? 0 : now;
         dirty = false;
         canvas.hidden = false;
@@ -108,11 +110,12 @@ export function waterline(plate, still, scheduleLayout) {
   addEventListener('pageshow', () => { away = false; size(); });
   open();
   toggle(paused);
-  return (amount, line, mobile, reading, now) => {
-    if (progress!==amount || firstLine!==line || narrow!==mobile) dirty = true;
+  return (amount, line, mobile, end, reading, now) => {
+    if (progress!==amount || firstLine!==line || narrow!==mobile || passageEnd!==end) dirty = true;
     progress = amount;
     firstLine = line;
     narrow = mobile;
+    passageEnd = end;
     rate = 1-.945*reading;
     // The reading host is already in a layout animation frame. Apply its
     // latest coordinates here instead of trailing the text by another frame.
