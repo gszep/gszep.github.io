@@ -1,6 +1,6 @@
-import { makeIntertidal } from './intertidal.mjs?cut=voices';
+import { makeIntertidal } from './intertidal.mjs?cut=current';
 
-export function waterline(plate, still, scheduleLayout, carry) {
+export function waterline(plate, still, scheduleLayout) {
   const sheet = plate.querySelector('.waterline-full');
   const canvas = plate.querySelector('canvas');
   const button = plate.querySelector('button');
@@ -66,12 +66,10 @@ export function waterline(plate, still, scheduleLayout, carry) {
         // oscillate resolution as the cost of the waves changes on scroll.
         slowFrames = !dirty && dt>.07 && density>1.1 && budget>360_000 ? slowFrames+1 : 0;
         seconds = next;
-        // Move the type only on a painted wave, including pause and resume.
-        carry(seconds);
         previous = paused ? 0 : now;
         dirty = false;
-        canvas.hidden = false;
-        button.hidden = still.matches;
+        if (canvas.hidden) canvas.hidden = false;
+        if (button.hidden !== still.matches) button.hidden = still.matches;
         if (slowFrames>=6) {
           budget = Math.max(360_000,width*height*.5);
           slowFrames = 0;
