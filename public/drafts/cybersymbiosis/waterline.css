@@ -6,7 +6,7 @@ html .post:has([data-symbiosis-reading]) > header[data-waterline] {
   z-index: 6;
   width: 100%;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -22,7 +22,7 @@ html .post:has([data-symbiosis-reading]) > header[data-waterline] {
   top: 0;
   width: 100%;
   height: 100vh;
-  height: 100dvh;
+  height: 100svh;
   z-index: 0;
   background: linear-gradient(100deg,#95cfd7,#9fe5da 40%,#fffbe7 52%,#ffe1aa 60%,#ffcb7e);
   --print: url('./intertidal.webp');
@@ -61,7 +61,7 @@ html .post:has([data-symbiosis-reading]) > header[data-waterline] {
 #first-fold { scroll-margin-top: 0; }
 .prologue {
   --measure-intro: min(32em, 62vw);
-  --phrase: min(3.35vw, 5.3svh, 60px);
+  --phrase: min(3.3vw, 5svh, 60px);
   --answer: min(5.15vw, 8svh, 92px);
   --leading: 1.08;
   color: #092e39;
@@ -75,7 +75,10 @@ html .post:has([data-symbiosis-reading]) > header[data-waterline] {
   font-feature-settings: "palt";
 }
 .swash {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6svh;
   width: var(--measure-intro);
   padding: 8svh 0;
   margin: auto;
@@ -87,8 +90,9 @@ html .post:has([data-symbiosis-reading]) > header[data-waterline] {
   letter-spacing: -.025em;
   text-align: center;
 }
-#first-fold .swash p:nth-child(2) { margin: 6svh 0 6svh auto; }
-#first-fold .swash p:last-child:lang(en) { font-style: italic; }
+#first-fold .swash p:nth-child(even) { align-self: flex-end; }
+#first-fold .swash p:last-child span:nth-child(3) { margin-top: .45em; }
+#first-fold .swash p:last-child:lang(en) span:nth-child(n+3) { font-style: italic; font-size: 1.13em; }
 .swash span, .why h2 span { display: block; }
 .why { padding-bottom: 19svh; }
 #first-fold .why h2 {
@@ -115,64 +119,68 @@ html .post:has([data-symbiosis-reading]) > header[data-waterline] {
 @media (max-width: 760px) and (orientation: portrait) {
   .prologue {
     --measure-intro: var(--measure);
-    --phrase: min(6.95vw, 4.5svh);
+    --phrase: min(6.1vw, 4.25svh);
     --answer: min(9.8vw, 6svh);
   }
   .prologue:lang(ja) {
-    --phrase: min(5.35vw, 3.55svh);
+    --phrase: min(4.75vw, 3.55svh);
     --answer: min(6.65vw, 4.7svh);
   }
 }
 
-/* Only the moving edition needs extra distance. The phrases are still
-   selectable paragraphs, not pixels on the canvas or a fixed overlay. */
+/* Keep the same sized sheet behind a moving browser toolbar. Only the
+   visible crop and the pause control follow the dynamic viewport. */
 @media screen and (prefers-reduced-motion:no-preference) {
+  #opening-plate[data-live] { height: 100dvh; }
+  #opening-plate[data-live] .waterline-full { height: 100lvh; }
+
+  /* Three beats fit each stretch of shore. Rows grow for longer lines
+     or larger type; nothing is pinned, clipped or timed out. */
   #opening-plate[data-live] + #first-fold .swash {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(31svh, auto);
+    justify-items: center;
+    gap: 2.5svh;
     width: 100%;
-    height: 189svh;
-    padding: 0;
+    padding-block: max(0px, 100lvh - 108svh) 21svh;
+    padding-inline: max(26px + 2.4vw, env(safe-area-inset-left) + 26px, env(safe-area-inset-right) + 26px);
   }
   #opening-plate[data-live] + #first-fold .swash p {
-    position: absolute;
-    top: 0;
-    left: 0;
-    margin: 0;
-    width: max-content;
-    max-width: 80%;
+    /* Leave room for thirteen full-width characters on small screens. */
+    --offset: clamp(0px, 100% - 208px, 23%);
+    align-self: center;
+    margin-inline: 0 var(--offset);
+    max-width: calc(100% - var(--offset));
     font-size: max(16px,var(--phrase));
-    opacity: var(--visible,0);
-    pointer-events: var(--select,none);
     /* Tint the edge of the letters themselves, not a patch of the beach. */
-    --dye: #002039;
+    --dye: #002239;
     color: #fffef6;
-    -webkit-text-stroke: .014em;
-    text-shadow: 0 0 .02em var(--dye), 0 0 .045em var(--dye), 0 .01em .095em var(--dye),
-                 0 .03em .23em var(--dye), 0 .06em .52em var(--dye);
-    transform: translate(var(--x,0),var(--y,0)) translate(-50%,-50%)
-      translate(calc(.23em * var(--swell,0)),calc(.09em * var(--rise,0)))
-      rotate(calc(var(--tilt,0deg) + .52deg * var(--rise,0))) scale(var(--size,1));
+    -webkit-text-stroke: .025em;
+    text-shadow: 0 0 .025em var(--dye), 0 0 .04em var(--dye), 0 0 .06em var(--dye),
+                 0 .015em .105em var(--dye), 0 .03em .25em var(--dye), 0 .05em .5em var(--dye);
   }
-  #opening-plate[data-live] + #first-fold .swash p:nth-child(2) { --dye: #531e0a; }
-  #opening-plate[data-live] + #first-fold .swash span {
-    opacity: var(--inked,0);
-    transform: translate(calc(var(--lean,0em) + var(--bend,0) * .14em * var(--swell,0) + var(--curl,0) * 1em),
-                         calc(var(--curl,0) * .38em));
+  #opening-plate[data-live] + #first-fold .swash p:nth-child(even) {
+    --dye: #431809;
+    margin-inline: var(--offset) 0;
   }
-  .swash span:first-child { --lean: -.32em; --bend: -1; }
-  .swash span:nth-child(2) { --lean: .22em; }
-  .swash span:last-child { --bend: 1; }
-  .swash p:nth-child(2) span:first-child { --lean: .26em; }
-  .swash p:nth-child(2) span:nth-child(2) { --lean: .52em; }
-  .swash p:nth-child(2) span:nth-child(3) { --lean: -.24em; }
-  .swash p:nth-child(2) span:nth-child(4) { --lean: -.55em; }
-  .swash p:last-child span:last-child { --lean: .46em; }
   #opening-plate[data-live] + #first-fold .why h2 {
     margin-bottom: max(17svh,1em);
-    transform: translateY(var(--lift,0));
   }
-  #opening-plate[data-live] + #first-fold .why h2 span {
-    opacity: var(--inked,0);
-    transform: translateX(calc(var(--curl,0) * 1em)) scale(var(--size,1));
+  /* One small sideways crossing per paragraph. No time loop, easing
+     lag, rotation, scaling or vertical compensation, even in reverse. */
+  @supports (animation-timeline: view()) {
+    #opening-plate[data-live] + #first-fold .swash p {
+      animation: cross-current linear both;
+      animation-timeline: view();
+    }
+    #opening-plate[data-live] + #first-fold .swash p:nth-child(even) {
+      animation-direction: reverse;
+    }
+  }
+  @keyframes cross-current {
+    from { transform: translateX(-.34em); }
+    to { transform: translateX(.34em); }
   }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -241,8 +249,8 @@ html .post:has([data-symbiosis-reading]) [data-waterline] .field-start {
 #opening-plate button {
   position: absolute;
   bottom: calc(env(safe-area-inset-bottom) + 16px);
-  right: max(env(safe-area-inset-right), calc(var(--gutter) * (1 - var(--reading,0))));
-  padding-left: calc(14px * var(--reading,0));
+  right: max(env(safe-area-inset-right), calc(var(--gutter) * (1 - var(--edge,0))));
+  padding-left: calc(18px * var(--edge,0));
   display: grid;
   place-items: center;
   width: 46px;
