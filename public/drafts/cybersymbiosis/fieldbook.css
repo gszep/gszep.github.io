@@ -88,7 +88,7 @@ h1 em::after {
   background: var(--red);
   clip-path: polygon(0% 47%, 21% 5%, 73% 28%, 96% 6%, 100% 47%, 82% 55%, 79% 46%, 25% 53%, 3% 96%);
 }
-.wire { position: absolute; top: 2%; left: 72%; width: 25%; height: 42%; object-fit: contain; transform: rotate(6deg) }
+.wire { position: absolute; top: 1.5%; left: 71.5%; width: 26%; height: 42%; object-fit: contain }
 h1:lang(ja), footer p:lang(ja) {
   font: 400 15.7cqw/1.03 Kaku, "Hiragino Kaku Gothic ProN", sans-serif;
   letter-spacing: -.062em;
@@ -103,7 +103,7 @@ h1:lang(ja) { padding-top: 3cqw }
 [data-paint="flood"] { background-image: url("ink/flood.webp") }
 .lift { pointer-events: none; object-fit: fill }
 .cover img:not(.lift), .entry figure { mix-blend-mode: multiply }
-.question { position: absolute; width: 52%; height: 20%; object-fit: contain; inset: auto 5% 2% auto; transform: rotate(-6deg); pointer-events: none }
+.question { position: absolute; width: 75%; height: 15%; object-fit: contain; inset: auto 3.5% 1% auto; pointer-events: none }
 
 /* Each drawing breaks independently out of the one text column. */
 article { overflow-x: clip }
@@ -155,18 +155,18 @@ figure svg:not(.counterpoint), footer svg {
 [data-pen] [pathLength] { stroke-dasharray: 1 1 }
 figcaption { font: 14px/1.5 var(--note); color: #403b36 }
 figcaption:lang(ja) { font-family: sans-serif; line-height: 1.7 }
-.corrections { width: min(100%, 460px); transform: rotate(-3deg) }
-.corrections svg { stroke-width: 4; mix-blend-mode: multiply }
-.graphs { width: 94%; margin-block: 1.3em; transform: rotate(2deg) }
-.graphs svg { stroke-width: 3 }
+.corrections { width: min(100%, 530px); transform: rotate(-2deg) }
+.corrections svg, .rewrite svg { stroke: none }
+.graphs { width: 106%; left: -3%; aspect-ratio: 800/626; margin-block: 1.3em }
+.graphs svg { stroke-width: 5 }
 .entry .street { font-size: clamp(29px,3.6vw,41px); line-height: 1.17; letter-spacing: -.035em; margin: 1.09em auto .5em }
 .entry .street:lang(ja) { font-size: clamp(24px,3vw,32px); line-height: 1.56 }
 .neighbours, .branches, .junction { width: min(100vw, 980px); left: 50%; transform: translateX(-50%); margin: .65em 0 1em }
 .neighbours svg { stroke-width: 4.8 }
 .koala { width: min(100vw, 720px); left: 50%; transform: translateX(-50%); margin: 1.35em 0 }
 .koala figcaption { width: 78%; margin: 1em auto 0; text-align: center; font-size: 12px }
-.conversation { width: 90% }
-.conversation svg { stroke-width: 4.5; stroke: var(--blue) }
+.conversation { width: min(88%, 436px); transform: rotate(3deg) }
+.conversation svg { stroke-width: 5.8; stroke: var(--blue) }
 .junction { width: min(100vw, 716px); margin: 1em 0 1.4em }
 [data-paint="duet"] { background-image: url("ink/duet.webp"); aspect-ratio: 600/444 }
 .counterpoint { position: relative; width: 100%; height: 100%; stroke: var(--ink); fill: none; stroke-width: 3.4; stroke-linecap: round }
@@ -196,12 +196,11 @@ figcaption:lang(ja) { font-family: sans-serif; line-height: 1.7 }
 .return .pencil { stroke: #a99786; stroke-width: 1.5; stroke-dasharray: 3 6 }
 .return .opening { stroke: var(--blue) }
 .return circle { fill: var(--ink); stroke: var(--ink) }
-.rewrite { transform: rotate(-5deg); margin: 2em auto; width: 89% }
-.rewrite svg { stroke-width: 4.5 }
+.rewrite { transform: rotate(4deg); margin: 1.6em auto; width: min(88%, 408px) }
 .branches { margin-block: 1.6em }
 [data-paint="grove"] { aspect-ratio: 800/520; background-image: url("ink/grove.webp") }
-.branches img { width: 90%; height: 94%; position: absolute; inset: 3% 5%; object-fit: contain; mix-blend-mode: multiply; pointer-events: none }
-.branches svg { stroke: #f65121; stroke-width: 4.5 }
+.branches svg { stroke: #f65121; stroke-width: 5.2 }
+.branches image:not(:first-child) { filter: drop-shadow(0 0 2px #fffaed) drop-shadow(0 0 6px #fffaed) }
 .opportunities { list-style: none; padding: 0 }
 .opportunities li { position: relative; margin: 1.35em 0; padding-left: 1.35em }
 .opportunities li::before { content: ""; position: absolute; left: 0; top: .44em; width: .52em; height: .47em; border-radius: 60% 47% 69% 44%; background: var(--red); transform: rotate(-12deg) }
@@ -218,8 +217,8 @@ footer p:lang(ja) { font-size: 9.6cqw; line-height: 1.21; width: 96%; margin: au
 footer p:lang(ja) span:first-child { font-size: 9.2cqw }
 footer p:lang(ja) span:last-child { font: inherit; letter-spacing: inherit }
 [data-paint="pool"] { background-image: url("ink/pool.webp"); aspect-ratio: 1; margin-top: 3.7cqw }
-footer img { position: absolute; width: 71%; height: 69%; left: 23%; top: 2%; object-fit: contain; mix-blend-mode: multiply; pointer-events: none }
-footer .poem { width: 13%; height: 44%; left: 9%; top: 2% }
+footer img { position: absolute; width: 79%; height: 74%; left: 22%; top: 13%; object-fit: contain; pointer-events: none }
+footer .poem { width: 19.5%; height: 40%; left: 5.5%; top: 2% }
 footer svg { stroke: #182138; stroke-width: 1.92 }
 
 @media (min-width: 680px), (min-width: 510px) and (orientation: landscape) {
@@ -227,7 +226,7 @@ footer svg { stroke: #182138; stroke-width: 1.92 }
   .mast { width: 54%; margin-left: 1.6%; padding-top: 5% }
   .wire { top: 9%; height: 37% }
   [data-paint="flood"], .lift { inset: 0 -3% auto auto; width: 69%; height: 59cqw; mask-image: linear-gradient(90deg,transparent 13%,#000 43%) }
-  .question { inset: auto 4% 8% auto; width: 35%; height: 23% }
+  .question { inset: auto 4% 4% auto; width: 45%; height: 22% }
   #first-fold { margin-top: 0 }
   nav { padding-top: 5px }
 }
@@ -235,6 +234,8 @@ footer svg { stroke: #182138; stroke-width: 1.92 }
   .needs { display: grid; grid-template-columns: max-content 1fr; gap: .7em 1em }
   .needs dt { font-size: 1.32em }
   .needs dd { margin: 0; align-self: center }
+  footer { max-width: clamp(580px, 86svh, 860px) }
+  [data-paint="pool"] { mask-image: linear-gradient(90deg, transparent, black 5% 95%, transparent) }
 }
 @media (min-width: 910px) {
   h2 small { margin: 0 0 -28px -68px; top: 19px }

@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>A Short Window for Cybersymbiosis · Draft</title>
   <link rel="preload" href="ink/press-anton.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fieldbook.css?press=1">
+  <link rel="stylesheet" href="fieldbook.css?press=2">
   <script type="module" src="fieldbook.mjs?press=1"></script>
 </head>
 <body>
@@ -28,10 +28,10 @@
           <div class="paint" data-paint="flood" aria-hidden="true"><canvas hidden></canvas></div>
           <div class="mast">
             <h1><span>A Short</span> <span>Window <em>for</em></span> <span>Cybersymbiosis</span></h1>
-            <img class="wire" src="ink/wire.webp" alt="A smiling face wired to a circuit board.">
+            <img class="wire" src="ink/wired.webp" alt="A smiling face wired to a circuit board.">
           </div>
           <img class="lift" src="ink/flight.svg" alt="">
-          <img class="question" src="ink/self.webp" alt="How do we change ourselves?">
+          <img class="question" src="ink/ourselves.webp" alt="Do we… crossed out. How do we change ourselves?">
         </div>
       </header>
 
@@ -40,19 +40,35 @@
         <p>At NeurIPS in Sydney, I got talking to someone about AI and education. I wanted to know how education could keep people involved in decisions as AI did more of the work.</p>
         <p>They doubted that education alone could keep us competitive with AI. As I understood it, they thought we might need to extend our own abilities with machines.</p>
         <figure class="corrections" data-pen>
-          <img src="ink/verbs.webp" width="1500" height="1062" alt="How do we support, facilitate, teach, help people to empathise, work, adapt, co-evolve, live with AI? I kept crossing out the verbs.">
-          <svg viewBox="0 0 600 425" aria-hidden="true">
-            <path pathLength="1" data-to=".25" d="M152 117q66-16 386-11L205 118"/>
-            <path pathLength="1" data-from=".17" data-to=".43" d="M17 177l246-9-215 12"/>
-            <path pathLength="1" data-from=".4" data-to=".72" d="M42 250q207-12 519-2-242 9-436 6"/>
-            <path pathLength="1" data-from=".67" d="M120 320q79-9 268-10l-216 15"/>
+          <img src="ink/draft-verbs.webp" width="1001" height="765" alt="How do we support, facilitate, teach, help, train people to empathise, work, adapt, co-evolve, live with AI? I kept crossing out the verbs.">
+          <svg viewBox="0 0 1001 765" aria-hidden="true">
+            <defs>
+              <mask id="revisions" maskUnits="userSpaceOnUse" x="0" y="0" width="1001" height="765">
+                <g stroke="white" stroke-width="39">
+                  <path pathLength="1" data-to=".13" d="M490 73Q548 97 605 81T693 75L757 101"/>
+                  <path pathLength="1" data-from=".1" data-to=".22" d="M498 142L793 149"/>
+                  <path pathLength="1" data-from=".19" data-to=".28" d="M501 231L712 221"/>
+                  <path pathLength="1" data-from=".26" data-to=".34" d="M498 273L679 288"/>
+                  <path pathLength="1" data-from=".32" data-to=".42" d="M703 338L769 297L906 261"/>
+                  <path pathLength="1" data-from=".4" data-to=".56" d="M15 482L155 468L297 435L501 420"/>
+                  <path pathLength="1" data-from=".54" data-to=".67" d="M11 548Q262 526 448 499"/>
+                  <path pathLength="1" data-from=".65" data-to=".77" d="M54 604L379 576"/>
+                  <path pathLength="1" data-from=".74" data-to=".89" d="M7 667Q418 639 541 664"/>
+                  <path pathLength="1" data-from=".87" d="M23 741L225 700L449 701"/>
+                </g>
+              </mask>
+            </defs>
+            <image href="ink/verdict.webp" width="1001" height="765" mask="url(#revisions)"/>
           </svg>
         </figure>
         <p>I could see the argument. If we keep handing over one small decision after another, at what point do we forget how to make them? And by the time we notice, who’s going to ask us? That’s what scares me about gradual disempowerment.</p>
         <figure class="graphs" data-pen>
-          <img src="ink/rates.webp" width="1540" height="506" alt="Two notebook graphs. A line climbs steadily while another bends sharply upwards. How fast can we adapt?">
-          <svg viewBox="0 0 700 230" aria-hidden="true">
-            <path pathLength="1" d="M19 204q116-1 195-30t71-149M297 17q-10 7-14 24l-11-18"/>
+          <svg viewBox="0 0 800 626" role="img" aria-label="How do we create a strategy that is robust to tech acceleration? A sketch of linear adaptation and another asking whether we can adapt exponentially.">
+            <image href="ink/strategy.webp" x="4" y="4" width="503" height="344"/>
+            <image href="ink/linear.webp" x="6" y="367" width="401" height="217"/>
+            <image href="ink/exponential.webp" x="432" y="118" width="356" height="490"/>
+            <path pathLength="1" d="M13 567Q205 542 390 416C470 357 367 604 468 590Q558 584 616 496C696 388 733 246 717 145"/>
+            <path pathLength="1" data-from=".85" d="M694 167Q711 153 718 141L740 158"/>
           </svg>
         </figure>
         <p>But the thought of <em>having</em> to become a cyborg devastated me.</p>
@@ -80,9 +96,9 @@
         <h2><small>02</small> Finding our <em>dancing partners</em></h2>
         <p>I can tell you when I’d like to be a cyborg. It’s when I’m trying to get an idea across to you and I can see, halfway through my sentence, that you’ve got it. I want to skip the rest of the sentence and hear what you’ve just thought of.</p>
         <figure class="conversation" data-pen>
-          <img loading="lazy" src="ink/talk.webp" width="1320" height="462" alt="Three open speech balloons, passing a thought between them.">
-          <svg viewBox="0 0 600 210" aria-hidden="true">
-            <path pathLength="1" d="M60 94c70 20 64-62 123-52s120 150 171 92 66-94 104-81q20 6 19 59t70 27"/>
+          <img loading="lazy" src="ink/speech.webp" width="784" height="451" alt="Three empty speech balloons, passing a thought between them.">
+          <svg viewBox="0 0 784 451" aria-hidden="true">
+            <path pathLength="1" d="M600 68C507 16 435 122 383 121S260 85 202 134C161 176 88 219 125 252S285 143 349 213C378 246 290 384 380 362S482 298 564 360"/>
           </svg>
         </figure>
         <p>Sometimes you work with somebody long enough that you can anticipate what they’re going to need. It feels like having a really good dancing partner. I’d love to be able to think with my colleagues at the speed at which I can now go back and forth with a machine.</p>
@@ -120,7 +136,8 @@
             <path class="pencil" d="M29 159C-5 48 181 25 207 115s-89 130-124 65 36-104 67-69-25 52-26 33M273 139Q399 55 486 145t-20 117M327 139Q427 71 561 142"/>
             <path pathLength="1" data-to=".65" d="M11 76C88 6 237 8 245 143s-205 149-207 0 175-112 174 2S54 229 79 132s134-23 81 28q-32 30-34-22"/>
             <path pathLength="1" data-from=".15" class="opening" d="M126 138C228 103 153 257 354 153Q555 51 554 134c-3 121-269 101-224-14C358 40 554 26 608 148l-3-28m2 31-22-14"/>
-            <circle cx="127" cy="139" r="12"/><circle cx="353" cy="153" r="10"/><circle cx="554" cy="134" r="13"/>
+            <circle cx="127" cy="139" r="12"/><circle cx="353" cy="153" r="10"/>
+            <image href="ink/node.webp" x="502" y="87" width="104" height="95"/>
           </svg>
         </figure>
         <p>Now suppose I try explaining the proof to you. You stop me at the very step I’ve been waving my hands over. We use the model to find the smallest example we can work through on paper. The next time I see a step like that, I know where to look.</p>
@@ -130,10 +147,17 @@
       <section class="entry" id="open">
         <h2><small>04</small> Who gets to change <em>the tools?</em></h2>
         <figure class="rewrite" data-pen>
-          <img loading="lazy" src="ink/ai.webp" width="1440" height="336" alt="How do we change AI?">
-          <svg viewBox="0 0 600 140" aria-hidden="true">
-            <path pathLength="1" data-to=".7" d="M26 116q270-8 542-6"/>
-            <path pathLength="1" data-from=".47" d="M80 130q167-9 423-10"/>
+          <img loading="lazy" src="ink/change-ai.webp" width="576" height="299" alt="How do we change AI?">
+          <svg viewBox="0 0 576 299" aria-hidden="true">
+            <defs>
+              <mask id="twice" maskUnits="userSpaceOnUse" x="0" y="0" width="576" height="299">
+                <g stroke="white" stroke-width="24">
+                  <path pathLength="1" data-to=".58" d="M315 290L383 261L566 153"/>
+                  <path pathLength="1" data-from=".48" d="M367 284L570 164M377 271L545 205"/>
+                </g>
+              </mask>
+            </defs>
+            <image href="ink/underline.webp" width="576" height="299" mask="url(#twice)"/>
           </svg>
         </figure>
         <p>If I rely on a machine to think, remember and talk to you, whoever can change that machine can change quite a lot about me.</p>
@@ -151,10 +175,12 @@
         <figure class="branches">
           <div class="paint" data-paint="grove" data-pen>
             <canvas hidden aria-hidden="true"></canvas>
-            <img loading="lazy" src="ink/tree.webp" alt="A sketch of spanning trees on a hypercube. Separate paths meet again at circled nodes.">
-            <svg viewBox="0 0 800 520" aria-hidden="true">
-              <path pathLength="1" d="M6 417Q164 454 203 348C237 246 348 245 415 238S580 266 663 114Q702 21 787 80"/>
-              <path pathLength="1" data-from=".26" d="M202 347q22 68 87 52c72-18 92 26 124 34m-42-179q30-99-43-173m216 129q-9 172 147 185"/>
+            <svg viewBox="0 0 800 520" role="img" aria-label="Spanning trees of a hypercube from my notebook. Paths branch out. Dotted lines bring them together again.">
+              <image href="ink/trees-title.webp" x="40" y="7" width="458" height="82"/>
+              <image href="ink/branches.webp" x="20" y="108" width="290" height="302"/>
+              <image href="ink/rejoin.webp" x="410" y="134" width="364" height="294"/>
+              <path pathLength="1" d="M74 287L161 278L197 281Q250 284 305 312C353 339 374 301 440 297L545 296L605 314Q702 329 747 266"/>
+              <path pathLength="1" data-from=".32" d="M250 285C362 459 407 357 439 297M439 297Q421 196 329 180T206 154"/>
             </svg>
           </div>
         </figure>
@@ -178,11 +204,11 @@
         <p><span>The aim is</span> <em>flourishing,</em> <span>not coping.</span></p>
         <div class="paint" data-paint="pool" data-pen>
           <canvas hidden aria-hidden="true"></canvas>
-          <img loading="lazy" src="ink/lotus.webp" alt="A pink lotus above a pale turquoise leaf. Roots trail into the blue water.">
-          <img loading="lazy" class="poem" src="ink/poem.webp" alt="泥中乃蓮 — a lotus in the mud.">
+          <img loading="lazy" src="ink/lotus-wash.webp" alt="A pink lotus above a notched lily pad. Two dotted roots trail into the blue water.">
+          <img loading="lazy" class="poem" src="ink/calligraphy.webp" alt="泥中乃蓮 — a lotus in the mud.">
           <svg viewBox="0 0 600 600" aria-hidden="true">
-            <path pathLength="1" d="M334 286c19 94-17 74-42 137s-7 99-73 150m102-196q-23 51 25 90t28 98m-89-124q-50 44-115 21"/>
-            <path pathLength="1" data-from=".34" d="M349 275c-9 93 70 57 77 134s-30 100 68 147m-68-153q-43 37-23 79m-56-18q-44 28-37 97"/>
+            <path pathLength="1" data-to=".54" d="M350 372c-6 55-53 21-74 84s-31 66-111 91m115-99q-28 26-109 5m91 36q15 18-1 49"/>
+            <path pathLength="1" data-from=".12" data-to=".62" d="M365 397c18 53 63 14 66 74s69 64 89 91m-89-90q-35 44-15 91M353 506q-24 35-19 83"/>
           </svg>
         </div>
       </footer>
