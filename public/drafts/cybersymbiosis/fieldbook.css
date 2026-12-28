@@ -1,0 +1,267 @@
+@font-face {
+  font-family: Press;
+  src: url("ink/press-anton.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Kaku;
+  src: url("ink/press-noto.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --paper: #faf7ec url("ink/rag.webp") repeat 50% 0 / 539px auto;
+  --ink: #191b22;
+  --red: #b52911;
+  --blue: #102fa5;
+  --serif: Georgia, "Times New Roman", serif;
+  --note: "Courier New", ui-monospace, monospace;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 62px;
+}
+* { box-sizing: border-box }
+body, h1, h2, figure, dl, dd, ol, p { margin: 0 }
+body { font: clamp(19px, 2.1vw, 22px)/1.54 var(--serif); font-kerning: normal }
+body:lang(ja) {
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  font: clamp(17px, 1.9vw, 20px)/1.94 var(--serif);
+  line-break: strict;
+}
+img, canvas, svg { display: block; max-width: 100% }
+button { border: none; padding: 0; border-radius: 0; background: none; color: inherit; cursor: pointer }
+[hidden] { display: none !important }
+a { color: var(--blue); text-underline-offset: .17em; text-decoration-thickness: .06em }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+::selection { background-color: #ffe090; color: #13121d }
+
+/* A single running head, kept outside the moving ink. */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: env(safe-area-inset-top) max(2.8vw, (100% - 1360px)/2) 0;
+  background: var(--paper);
+  font: bold clamp(12px,1.35vw,15px)/1 var(--note);
+  letter-spacing: .015em;
+}
+nav span { margin: 0 auto 0 2vw; text-transform: uppercase }
+nav i { display: inline-block; width: .5em; height: .5em; background: #dd3815; border-radius: 61% 50% 68% 49%; vertical-align: .08em }
+nav a, nav button { display: grid; place-items: center; min-width: 44px; height: 48px }
+nav a { color: var(--ink); text-decoration-thickness: 1px; font-family: ui-sans-serif,sans-serif; font-size: 14px }
+nav svg { fill: var(--ink) }
+[data-paused="true"] .pause, button:not([data-paused="true"]) .play { display: none }
+
+/* The colour is printed through the type, not on a floating subtitle. */
+header { width: min(100%, 1480px); margin: auto; container-type: inline-size }
+.cover { height: 139cqw; position: relative; overflow: clip }
+.mast { container-type: inline-size; width: 100%; position: relative; padding-top: 1.45%; pointer-events: none }
+h1, footer p {
+  position: relative;
+  font: 400 22.5cqw/.966 Press, Impact, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.018em;
+  mix-blend-mode: multiply;
+  margin-left: 4.2%;
+  pointer-events: auto;
+}
+h1 span, footer p > * { display: block; white-space: nowrap }
+h1 span:last-child { font-size: 14.96cqw; color: var(--blue); margin-top: 1.2cqw }
+h1 em {
+  position: absolute;
+  left: 70.6cqw;
+  top: 27.8cqw;
+  font: italic 14.5cqw/1 var(--serif);
+  letter-spacing: -.084em;
+  color: var(--red);
+  text-transform: lowercase;
+  transform: rotate(-9deg);
+}
+h1 em::after {
+  content: "";
+  position: absolute;
+  inset: 92% -28% auto -21%;
+  height: 10%;
+  background: var(--red);
+  clip-path: polygon(0% 47%, 21% 5%, 73% 28%, 96% 6%, 100% 47%, 82% 55%, 79% 46%, 25% 53%, 3% 96%);
+}
+.wire { position: absolute; top: 2%; left: 72%; width: 25%; height: 42%; object-fit: contain; transform: rotate(6deg) }
+h1:lang(ja), footer p:lang(ja) {
+  font: 400 15.7cqw/1.03 Kaku, "Hiragino Kaku Gothic ProN", sans-serif;
+  letter-spacing: -.062em;
+  margin: 0 0 0 4%;
+}
+h1:lang(ja) span:nth-child(2) { font-size: 13.25cqw; margin: 1.1cqw 0 1cqw }
+h1:lang(ja) span:last-child { font-size: 15.7cqw; margin-top: 2.2cqw }
+h1:lang(ja) { padding-top: 3cqw }
+.paint { position: relative; isolation: isolate; background: 50% 50%/100% 100% no-repeat; mix-blend-mode: multiply }
+.paint canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+[data-paint="flood"], .lift { position: absolute; inset: 53cqw 0 auto; width: 100%; height: 85cqw }
+[data-paint="flood"] { background-image: url("ink/flood.webp") }
+.lift { pointer-events: none; object-fit: fill }
+.cover img:not(.lift), .entry figure { mix-blend-mode: multiply }
+.question { position: absolute; width: 52%; height: 20%; object-fit: contain; inset: auto 5% 2% auto; transform: rotate(-6deg); pointer-events: none }
+
+/* Each drawing breaks independently out of the one text column. */
+article { overflow-x: clip }
+.entry { width: min(86%, 605px); margin: clamp(75px, 10vw, 126px) auto 0 }
+#first-fold { margin-top: clamp(20px, 3vw, 42px) }
+.entry p + p, .entry p + div { margin-top: 1em }
+.entry p, li, dd, figcaption { text-wrap: pretty }
+h2 {
+  font: normal clamp(39px,5.6vw,68px)/1.01 var(--serif);
+  letter-spacing: -.056em;
+  margin: 0 0 .55em;
+  text-wrap: balance;
+}
+h2 em { color: var(--blue); font-weight: normal; letter-spacing: -.05em }
+h2 small {
+  display: block;
+  position: relative;
+  width: fit-content;
+  font: normal 23px/.9 Press, Impact, sans-serif;
+  letter-spacing: .012em;
+  color: var(--red);
+  margin: 0 0 25px 8px;
+}
+h2 small::before, h2 small::after {
+  content: "";
+  position: absolute;
+  inset: -8px -15px -6px -13px;
+  border: 1.6px solid;
+  border-radius: 60% 40% 56% 47%;
+  transform: rotate(-14deg);
+}
+h2 small::after { inset: -7px -13px -9px -10px; border-width: 1px; transform: rotate(-6deg); border-right-color: transparent }
+h2:lang(ja) { font-size: clamp(32px,4vw,48px); line-height: 1.34; letter-spacing: -.05em }
+:lang(ja) em { font-style: normal; color: var(--blue) }
+figure { position: relative; margin: 1.6em auto }
+figure img { width: 100%; height: auto }
+figure svg:not(.counterpoint), footer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #d72d10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.3;
+  pointer-events: none;
+  fill: none;
+}
+[data-pen] [pathLength] { stroke-dasharray: 1 1 }
+figcaption { font: 14px/1.5 var(--note); color: #403b36 }
+figcaption:lang(ja) { font-family: sans-serif; line-height: 1.7 }
+.corrections { width: min(100%, 460px); transform: rotate(-3deg) }
+.corrections svg { stroke-width: 4; mix-blend-mode: multiply }
+.graphs { width: 94%; margin-block: 1.3em; transform: rotate(2deg) }
+.graphs svg { stroke-width: 3 }
+.entry .street { font-size: clamp(29px,3.6vw,41px); line-height: 1.17; letter-spacing: -.035em; margin: 1.09em auto .5em }
+.entry .street:lang(ja) { font-size: clamp(24px,3vw,32px); line-height: 1.56 }
+.neighbours, .branches, .junction { width: min(100vw, 980px); left: 50%; transform: translateX(-50%); margin: .65em 0 1em }
+.neighbours svg { stroke-width: 4.8 }
+.koala { width: min(100vw, 720px); left: 50%; transform: translateX(-50%); margin: 1.35em 0 }
+.koala figcaption { width: 78%; margin: 1em auto 0; text-align: center; font-size: 12px }
+.conversation { width: 90% }
+.conversation svg { stroke-width: 4.5; stroke: var(--blue) }
+.junction { width: min(100vw, 716px); margin: 1em 0 1.4em }
+[data-paint="duet"] { background-image: url("ink/duet.webp"); aspect-ratio: 600/444 }
+.counterpoint { position: relative; width: 100%; height: 100%; stroke: var(--ink); fill: none; stroke-width: 3.4; stroke-linecap: round }
+.counterpoint .halo { stroke: #fff7d9 }
+#meet { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+#meet:focus-visible { outline-offset: -5px }
+.junction figcaption { display: grid; width: min(84%, 440px); margin: .7em auto 0; color: var(--ink); font-weight: bold }
+.junction figcaption p { grid-area: 1/1; margin: 0; align-self: center; text-align: center; text-wrap: balance }
+.junction figcaption [aria-hidden="true"] { visibility: hidden }
+.needs { position: relative; margin: 1.55em 0; padding-left: 2.13em }
+.needs::before {
+  content: "";
+  position: absolute;
+  top: -6%;
+  bottom: -5%;
+  left: -1.23em;
+  width: 3.1em;
+  background: url("ink/glaze.webp") 50% 50% / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+  transform: rotate(-2deg);
+}
+.needs dt { font-size: 1.47em; line-height: 1.23; color: var(--blue); font-style: italic; letter-spacing: -.032em }
+.needs dt:lang(ja) { font-style: normal; font-size: 1.28em }
+.needs dd { margin: .27em 0 1em; font-size: .97em }
+.return { aspect-ratio: 625/274; width: 93% }
+.return svg { stroke-width: 4.4 }
+.return .pencil { stroke: #a99786; stroke-width: 1.5; stroke-dasharray: 3 6 }
+.return .opening { stroke: var(--blue) }
+.return circle { fill: var(--ink); stroke: var(--ink) }
+.rewrite { transform: rotate(-5deg); margin: 2em auto; width: 89% }
+.rewrite svg { stroke-width: 4.5 }
+.branches { margin-block: 1.6em }
+[data-paint="grove"] { aspect-ratio: 800/520; background-image: url("ink/grove.webp") }
+.branches img { width: 90%; height: 94%; position: absolute; inset: 3% 5%; object-fit: contain; mix-blend-mode: multiply; pointer-events: none }
+.branches svg { stroke: #f65121; stroke-width: 4.5 }
+.opportunities { list-style: none; padding: 0 }
+.opportunities li { position: relative; margin: 1.35em 0; padding-left: 1.35em }
+.opportunities li::before { content: ""; position: absolute; left: 0; top: .44em; width: .52em; height: .47em; border-radius: 60% 47% 69% 44%; background: var(--red); transform: rotate(-12deg) }
+.opportunities li:not(:last-child)::after { content: ""; position: absolute; top: .78em; left: .27em; height: calc(100% + 1.2em); border-left: 1.5px solid var(--red); transform: rotate(.7deg) }
+.opportunities strong { display: block; font-weight: normal; color: var(--blue); font-size: 1.22em; line-height: 1.17; margin-bottom: .27em; font-style: italic }
+.opportunities strong:lang(ja) { font-style: normal; margin-bottom: .4em }
+
+footer { max-width: 860px; margin: clamp(80px,11vw,152px) auto 0; container-type: inline-size }
+footer p { font-size: 18.8cqw; width: 91%; margin: auto; letter-spacing: -.028em; text-align: center }
+footer em { color: var(--blue); font-style: normal }
+footer p span:first-child { font-size: 15.45cqw }
+footer p span:last-child { font: italic 14.5cqw/1.2 var(--serif); text-transform: none; letter-spacing: -.058em }
+footer p:lang(ja) { font-size: 9.6cqw; line-height: 1.21; width: 96%; margin: auto }
+footer p:lang(ja) span:first-child { font-size: 9.2cqw }
+footer p:lang(ja) span:last-child { font: inherit; letter-spacing: inherit }
+[data-paint="pool"] { background-image: url("ink/pool.webp"); aspect-ratio: 1; margin-top: 3.7cqw }
+footer img { position: absolute; width: 71%; height: 69%; left: 23%; top: 2%; object-fit: contain; mix-blend-mode: multiply; pointer-events: none }
+footer .poem { width: 13%; height: 44%; left: 9%; top: 2% }
+footer svg { stroke: #182138; stroke-width: 1.92 }
+
+@media (min-width: 680px), (min-width: 510px) and (orientation: landscape) {
+  .cover { height: 60cqw }
+  .mast { width: 54%; margin-left: 1.6%; padding-top: 5% }
+  .wire { top: 9%; height: 37% }
+  [data-paint="flood"], .lift { inset: 0 -3% auto auto; width: 69%; height: 59cqw; mask-image: linear-gradient(90deg,transparent 13%,#000 43%) }
+  .question { inset: auto 4% 8% auto; width: 35%; height: 23% }
+  #first-fold { margin-top: 0 }
+  nav { padding-top: 5px }
+}
+@media (min-width: 680px) {
+  .needs { display: grid; grid-template-columns: max-content 1fr; gap: .7em 1em }
+  .needs dt { font-size: 1.32em }
+  .needs dd { margin: 0; align-self: center }
+}
+@media (min-width: 910px) {
+  h2 small { margin: 0 0 -28px -68px; top: 19px }
+}
+@media (min-width: 990px) {
+  .corrections { float: right; width: 58%; margin: .3em -24% .7em 1.4em }
+  .graphs { width: 80%; clear: both }
+  .koala { float: left; width: 77%; left: auto; transform: none; margin: .21em 1.35em .85em -25% }
+  #koalas-or-cyborgs { display: flow-root }
+  .koala figcaption { width: 95% }
+}
+@media (max-height: 465px) {
+  nav { position: relative }
+}
+@media (min-width: 1481px) {
+  .cover { mask-image: linear-gradient(to left,transparent,black 8%) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #motion, .paint canvas { display: none !important }
+  [pathLength] { stroke-dashoffset: 0 !important }
+}
+@media print {
+  nav { position: static }
+  nav a, button, canvas { display: none !important }
+  [pathLength] { stroke-dashoffset: 0 !important }
+  figure, h2, .needs, footer { break-inside: avoid }
+  h2 { break-after: avoid }
+  .entry { width: 100% }
+  .paint { print-color-adjust: exact }
+}
