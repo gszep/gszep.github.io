@@ -1,5 +1,6 @@
 import { oceanScore } from './solo-ocean-host.mjs?score=nacre';
 import { koala } from './koala-drift.mjs?grain=3';
+import { waterline } from './waterline.mjs?cut=contours';
 
 const clamp = x => Math.max(0, Math.min(1, x));
 const root = document.querySelector('[data-symbiosis-reading]');
@@ -17,16 +18,19 @@ function read(root) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const anchor = root.querySelector('#nonhuman-partnership');
   const prose = root.querySelector('.symbiosis-prose');
+  const first = prose.querySelector('.fragment');
   const finale = document.querySelector('.ocean-finale');
   const ocean = oceanScore(schedule);
   const sea=document.querySelector('#ocean-understory');
   const film = koala(document.querySelector('.koala-film'),sea,reduced,scheduleFilm);
   let raf=0, leftPage=false, layoutPending=false;
+  const tide = waterline(plate,reduced,schedule);
 
   function draw(now) {
     if (document.hidden || leftPage) return;
     const {height:h}=viewport.getBoundingClientRect();
-    const top=prose.getBoundingClientRect().top;
+    const travel=clamp(-cover.getBoundingClientRect().top/h);
+    const line=Math.max(0,Math.min(1.36,first.getBoundingClientRect().top/innerHeight));
     const mobile=small.matches;
     const margin=mobile ? .42*h : 0;
     const exit = anchor.getBoundingClientRect().top - (visualViewport?.offsetTop||0);
@@ -34,24 +38,16 @@ function read(root) {
     const stillLife = reduced.matches;
     root.dataset.sceneExited = String(past);
     film.place(h,now);
-    // One painting from the title to the existing reading edge. The canvas
-    // never resizes on a scroll; just crop it into the old plate's footprint.
-    // On reduced-motion phones the print scrolls away with the title.
-    cover.classList.toggle('turned', top < .66*h);
-    plate.style.height=mobile && !stillLife ? `${Math.max(margin,top)}px` : '';
-    plate.style.width=mobile ? '' : `${100-46*ease(1-top/(.58*h))}%`;
-    // The first lines move up from the right while the top is still full-bleed.
-    const reveal=clamp((top/h-.58)/.42);
-    plate.style.setProperty('--reveal', `${(1.12*reveal-.12)*h}px`);
-    plate.style.clipPath=!mobile && top<h && top>0
-      ? `polygon(0 0,100% 0,100% ${top}px,54vw ${top}px,54vw 100%,0 100%)` : '';
+    // Both uniforms come from layout, not accumulated scroll deltas. This
+    // works for anchors, reverse scroll, orientation and history restoration.
+    const reading=stillLife ? 0 : ease((1.35-line)/.7);
+    cover.style.setProperty('--cue',1-ease(travel/.18));
+    cover.classList.toggle('turned',travel>=.18);
+    plate.style.setProperty('--reading',reading);
+    tide(stillLife ? 0 : clamp(travel/.78),stillLife ? 2 : line,mobile,reading,now);
 
     // Keep the existing handoff to the first painted marks as the heading rises.
     const handoff=stillLife ? Number(past) : ease(1-(exit-margin)/(.29*h));
-    // Keep departing lines behind the reading edge when the plate dissolves.
-    prose.style.clipPath=mobile && !stillLife && handoff>0
-      ? `inset(${Math.max(0,Math.min(margin,exit)-top)}px 0 0)`
-      : '';
     plate.hidden=past;
     plate.style.opacity=String(1-handoff);
     if (handoff>0) {

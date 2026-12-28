@@ -1,55 +1,80 @@
-import { makeIntertidal } from './intertidal.mjs';
+import { makeIntertidal } from './intertidal.mjs?cut=contours';
 
-const plate = document.querySelector('#opening-plate');
-if (plate) watch(plate);
-
-function watch(plate) {
+export function waterline(plate, still, scheduleLayout) {
   const sheet = plate.querySelector('.waterline-full');
   const canvas = plate.querySelector('canvas');
   const button = plate.querySelector('button');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let render, failed = false, paused = still.matches, visible = true;
-  let frame = 0, previous = 0, seconds = 0, resize = true;
+  let render, visible = false, paused = still.matches, away = false;
+  let frame = 0, previous = 0, seconds = 0, dirty = true;
+  let width, height, density, progress = 0, firstLine = 2, narrow = false, rate = 1;
+  const ceiling = 1_300_000;
+  let budget = ceiling, slowFrames = 0;
 
   function stop() {
     cancelAnimationFrame(frame);
-    frame = previous = 0;
+    frame = previous = slowFrames = 0;
   }
   function showPrint() {
     stop();
     canvas.hidden = true;
     button.hidden = true;
     render = null;
-    failed = true;
+    plate.removeAttribute('data-live');
+    plate.setAttribute('data-print','');
+    scheduleLayout();
+  }
+  function open() {
+    try {
+      render = makeIntertidal(canvas);
+    } catch {
+      return showPrint();
+    }
+    if (!render) return showPrint();
+    plate.removeAttribute('data-print');
+    plate.setAttribute('data-live','');
+    dirty = true;
+    scheduleLayout();
+  }
+  function size() {
+    const w = sheet.clientWidth, h = sheet.clientHeight;
+    if (!w || !h) return;
+    density = Math.min(devicePixelRatio, 2, Math.sqrt(ceiling/(w*h)),
+                       Math.max(1,Math.sqrt(budget/(w*h))));
+    width = Math.round(w*density);
+    height = Math.round(h*density);
+    dirty = true;
+    request();
   }
   function request() {
-    if (!frame && visible && !document.hidden && !failed && (!paused || (render && resize))) {
+    if (!frame && visible && !away && !document.hidden && render && (!paused || dirty)) {
       frame = requestAnimationFrame(draw);
     }
   }
   function draw(now) {
     frame = 0;
-    if (previous && now-previous < 1000/30-1 && !resize) {
+    if (previous && now-previous < 1000/30-1 && !dirty) {
       request();
       return;
     }
     try {
-      if (resize) {
-        const w = sheet.clientWidth, h = sheet.clientHeight;
-        if (!w || !h) return;
-        const scale = Math.min(devicePixelRatio, 2, Math.sqrt(1_300_000/(w*h)));
-        canvas.width = Math.round(w*scale);
-        canvas.height = Math.round(h*scale);
-      }
-      if (!render) render = makeIntertidal(canvas);
-      if (!render) return showPrint();
-      const next = seconds + (previous ? Math.min(.25,(now-previous)/1000) : 0);
-      if (render(next)) {
+      // Integrate speed, not phase: a turn back up the page must never
+      // rewind the waves. When paused, scrolling redraws the same instant.
+      const dt = previous && !paused ? Math.min(.2,(now-previous)/1000) : 0;
+      const next = seconds + rate*dt;
+      if (render(next,progress,width,height,density,firstLine,narrow)) {
+        // Shed supersampling only after sustained pressure at rest. Never
+        // oscillate resolution as the cost of the waves changes on scroll.
+        slowFrames = !dirty && dt>.07 && density>1.1 && budget>360_000 ? slowFrames+1 : 0;
         seconds = next;
-        previous = now;
-        resize = false;
+        previous = paused ? 0 : now;
+        dirty = false;
         canvas.hidden = false;
-        button.hidden = false;
+        button.hidden = still.matches;
+        if (slowFrames>=6) {
+          budget = Math.max(360_000,width*height*.5);
+          slowFrames = 0;
+          size();
+        }
       }
     } catch {
       showPrint();
@@ -62,24 +87,38 @@ function watch(plate) {
     button.setAttribute('aria-label', paused ? button.dataset.play : button.dataset.pause);
     button.dataset.paused = String(paused);
     if (paused) stop();
-    else request();
+    request();
   }
 
   button.addEventListener('click', () => toggle(!paused));
-  still.addEventListener('change', () => toggle(still.matches));
+  still.addEventListener('change', () => {
+    dirty = true;
+    toggle(still.matches);
+  });
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); showPrint(); });
-  canvas.addEventListener('webglcontextrestored', () => { failed = false; resize = true; request(); });
-  new ResizeObserver(() => {
-    resize = true;
-    request();
-  }).observe(sheet);
+  canvas.addEventListener('webglcontextrestored', open);
+  new ResizeObserver(size).observe(sheet);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) request();
+    if (visible) size();
     else stop();
   }).observe(plate);
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : request());
-  addEventListener('pagehide', stop);
-  addEventListener('pageshow', request);
+  addEventListener('pagehide', () => { away = true; stop(); });
+  addEventListener('pageshow', () => { away = false; size(); });
+  open();
   toggle(paused);
+  return (amount, line, mobile, reading, now) => {
+    if (progress!==amount || firstLine!==line || narrow!==mobile) dirty = true;
+    progress = amount;
+    firstLine = line;
+    narrow = mobile;
+    rate = 1-.945*reading;
+    // The reading host is already in a layout animation frame. Apply its
+    // latest coordinates here instead of trailing the text by another frame.
+    if (dirty && visible && !away && !document.hidden && render && width) {
+      cancelAnimationFrame(frame);
+      draw(now);
+    } else request();
+  };
 }
