@@ -17,24 +17,26 @@ html .post:has([data-symbiosis-reading]) > header[data-waterline] {
   color: var(--ink);
 }
 [data-waterline] > * { pointer-events: auto; }
-/* Only the crop changes on scroll. The full sheet stays registered, with
-   the swash in the middle, until the original ocean painting takes over. */
+/* The same sheet fills the viewport behind the title and the first
+   passage. Only the live, moving edition needs the extra drawing distance. */
 #opening-plate {
   top: 0;
   width: 100%;
   height: 100vh;
   height: 100dvh;
+  z-index: 0;
+  background: linear-gradient(100deg,#95cfd7,#9fe5da 40%,#fffbe7 52%,#ffe1aa 60%,#ffcb7e);
+  --print: url('./intertidal.webp');
 }
-#opening-plate .waterline-full {
-  position: absolute;
-  top: calc(50% - 50vh);
-  top: calc(50% - 50dvh);
-  left: calc(50% - 50vw);
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+@media (orientation:landscape) {
+  #opening-plate { --print: url('./intertidal-wide.webp'); }
 }
-#opening-plate :is(picture,img,canvas) {
+/* The original static prints are only fetched without a working renderer. */
+#opening-plate[data-print] { background: var(--print) center/100% 100% no-repeat; }
+@media (scripting:none), print {
+  #opening-plate { background: var(--print) center/100% 100% no-repeat; }
+}
+#opening-plate .waterline-full, #opening-plate canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -46,12 +48,25 @@ html .post:has([data-symbiosis-reading]) > header[data-waterline] {
   pointer-events: none;
 }
 #opening-plate [hidden] { display: none; }
-@media (min-width:761px), (orientation:landscape) {
-  /* Let the sand at bottom right fade into the paper as the text rises. */
-  [data-scored] #opening-plate {
-    mask-image: linear-gradient(to right, #000 49vw, transparent 54vw),
-                linear-gradient(to bottom, #000 var(--reveal,100%), transparent calc(var(--reveal,100%) + 12svh));
+[data-scored] #opening-plate:not([data-live]) { position: absolute; }
+[data-scored] #first-fold {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  scroll-margin-top: 0;
+}
+[data-scored] #first-fold > .story-beat { pointer-events: auto; }
+@media screen and (prefers-reduced-motion:no-preference) {
+  html .post:has(#opening-plate[data-live]) > header[data-waterline] {
+    margin-bottom: 92svh;
   }
+  #opening-plate[data-live] + #first-fold { scroll-margin-top: 6svh; }
+  #opening-plate[data-live] + #first-fold > .story-beat:first-child {
+    min-height: 88svh;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-scored] #opening-plate { position: absolute; }
 }
 html .post:has([data-symbiosis-reading]) > header[data-waterline] h1 {
   font: italic 400 clamp(48px, min(6.85vw, 10svh), 128px)/1.01 var(--display);
@@ -111,17 +126,20 @@ html .post:has([data-symbiosis-reading]) [data-waterline] .field-start {
   color: #072c37;
   filter: drop-shadow(0 0 2px #fffdeeb3);
 }
+[data-waterline] .field-start:not(:focus-visible) { opacity: var(--cue,1); }
 [data-waterline].turned .field-start:not(:focus-visible) { visibility: hidden; }
 #opening-plate button {
   position: absolute;
   bottom: calc(env(safe-area-inset-bottom) + 16px);
-  right: max(env(safe-area-inset-right), var(--gutter));
+  right: max(env(safe-area-inset-right), calc(var(--gutter) * (1 - var(--reading,0))));
+  padding-left: calc(14px * var(--reading,0));
   display: grid;
   place-items: center;
   width: 46px;
   height: 46px;
   cursor: pointer;
   color: #072c37;
+  filter: drop-shadow(0 0 1.5px #fffbe5);
   pointer-events: auto;
 }
 #opening-plate button[data-paused=false] .play,
