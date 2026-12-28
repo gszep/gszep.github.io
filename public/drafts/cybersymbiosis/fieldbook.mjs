@@ -93,7 +93,9 @@ function still(plate) {
   plate.last = 0;
 }
 function prepare(node, plate) {
-  if (plate.failed || reduce.matches || !atlas.naturalWidth) return;
+  // The WebP header exposes dimensions before the pixels can be uploaded.
+  // Keep the paper print visible until the complete image is available.
+  if (plate.failed || reduce.matches || !atlas.complete || !atlas.naturalWidth) return;
   try {
     plate.draw = pigment(plate.canvas, atlas, node.dataset.paint);
     plate.failed = !plate.draw;
